@@ -207,9 +207,11 @@ Keep your recovery phrase offline and confirm a supported recovery path before r
 
 ## Key concepts
 
-### What is delegate proof generation?
+### What is delegated proof generation?
 
-Delegated proof generation lets Bread Wallet use a remote prover to handle heavy computation. Your device still signs transactions with your key. The prover only helps generate the cryptographic proof, so the wallet can work faster.
+Delegated proof generation lets Bread Wallet use a remote prover to handle heavy computation. The prover helps generate the cryptographic proof, so the wallet can work faster. It is on by default. If the remote service is unavailable, the wallet proves the transaction on your device instead.
+
+You can turn it off with the **Delegate Proof Generation** setting. Bread then proves transactions on your device.
 
 ### What is Guardian?
 
@@ -243,7 +245,7 @@ For the private version, see [*What is a private note?*](#public-and-private-tra
 
 ### What is a private note?
 
-A private note is the privacy-preserving version of a note. Instead of publishing the full contents on-chain, only the note's commitment is stored publicly, and the actual details stay off-chain. That means only the people who have the note's details can see and use it.
+A private note is the privacy-preserving version of a note. Instead of publishing the full contents on-chain, only the note's commitment is stored publicly, and the actual details stay off-chain. That means only the people who have the note's details can see and use it. The exception is your Guardian, which can see your account and payment details but can't move your funds on its own.
 
 **Important note:** Keep your wallet backed up with Guardian. Since private notes rely on off-chain data, keep your wallet and its data safe.
 

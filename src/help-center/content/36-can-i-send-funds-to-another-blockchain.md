@@ -8,7 +8,7 @@ platforms: [extension-desktop, mobile]
 
 Yes. You can send USDCX from Bread to an address on **Ethereum**, **Base**, **Arbitrum One** or **Arc**. It arrives there as USDC, through Circle's xReserve route. To **Polygon**, which Circle's route doesn't serve, USDCX goes through the Fast route instead.
 
-Other supported assets use the Fast route or the Ethereum ↔ Miden Agglayer bridge when that exact route is offered. NEAR Intents transfers are not enabled on Partner Mainnet.
+Other supported assets use the Fast route or the Ethereum ↔ Miden Agglayer bridge when that exact route is offered. On Mainnet, Bread can also offer a **NEAR Intents** route where it's available to you.
 
 Circle takes a fee from the amount you send, so you receive less than you send. Check the address before you confirm: on Circle's route, once it is sent, the transfer can't be reclaimed.
 

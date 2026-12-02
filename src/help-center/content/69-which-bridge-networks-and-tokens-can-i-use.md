@@ -30,7 +30,7 @@ Native ETH is handled separately; use its route only when Bread offers it. Bread
 
 Bread labels the route **Slow · Agglayer** and shows an arrival estimate of about 30 minutes. This is an estimate, not a guaranteed arrival time; check the estimate shown when you review your transfer.
 
-WSOL, WBNB and NEAR here are the versions of those tokens that live on Ethereum. You can't send to or from the Solana, BNB Chain or NEAR networks themselves. Learn more about [Agglayer](https://docs.polygon.technology/interoperability/agglayer).
+WSOL, WBNB and NEAR here are the versions of those tokens that live on Ethereum. Bread may also offer a **NEAR Intents** route to other networks; check the networks it lists. Learn more about [Agglayer](https://docs.polygon.technology/interoperability/agglayer).
 
 **Fast route: Ethereum, Base, Arbitrum, Polygon and Robinhood Chain**
 
@@ -42,9 +42,9 @@ Bread labels this route **Fast · Epoch**. A third party delivers your funds on 
 
 USDC sent through this route arrives in Bread as USDCX. If a Fast transfer gets stuck, see [*How do I get my funds back from a locked or failed transfer in Bread?*](#common-issues-and-support/how-do-i-get-my-funds-back-from-a-stuck-bridge-in-transfer) or [*How do I recover a locked deposit on Miden Bridge?*](#common-issues-and-support/how-do-i-recover-a-locked-deposit-on-miden-bridge)
 
-**Not available on Partner Mainnet**
+**NEAR Intents**
 
-- **NEAR Intents**: transfers through [NEAR Intents](https://docs.near-intents.org/) are disabled in the current Partner Mainnet configuration. There is no announced availability date.
+Bread labels this route **NEAR Intents**. Availability depends on your region, so the route may not appear for you.
 
 **Before you move funds**
 

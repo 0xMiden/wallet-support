@@ -72,6 +72,7 @@ Revised for Brian's 2026-10-23 launch support audit. Sixty-six articles. Existin
 | 64 | How do I change when Bread locks? | Manage wallet | Security and recovery |
 | 65 | Why don't I see a token on Home? | Troubleshooting | Common issues |
 | 66 | How do I use my wallet on more than one device? | Manage wallet | Security and recovery |
+| 67 | What is local proving? | Manage wallet | Activity and transaction status |
 
 ## Articles
 
@@ -255,7 +256,7 @@ Category: Crosschain › Moving across chains
 
 Yes. You can send USDCX from Bread to an address on **Ethereum**, **Base**, **Arbitrum One** or **Arc**. It arrives there as USDC, through Circle's xReserve route. To **Polygon**, which Circle's route doesn't serve, USDCX goes through the Fast route instead.
 
-Other supported assets use the Fast route or the Ethereum ↔ Miden Agglayer bridge when that exact route is offered. NEAR Intents transfers are not enabled on Partner Mainnet.
+Other supported assets use the Fast route or the Ethereum ↔ Miden Agglayer bridge when that exact route is offered. On Mainnet, Bread can also offer a **NEAR Intents** route where it's available to you.
 
 Circle takes a fee from the amount you send, so you receive less than you send. Check the address before you confirm: on Circle's route, once it is sent, the transfer can't be reclaimed.
 
@@ -315,7 +316,7 @@ Category: Earn › Earning yield
 
 Earn does not provide the same privacy as holding assets in your private Miden account.
 
-- **On Miden:** the private account state is hidden from the public chain; Guardian can see its backup.
+- **On Miden:** the private account state is hidden from the public chain, but your Guardian can see the account state.
 - **Leaving Miden:** the deposit is sent as a public note, so its amount and destination can be seen on the Miden chain.
 - **In an external lending market:** the amount, activity and rewards may be publicly visible.
 - **On return:** the assets go back to your Miden account after the route completes and the transfer is accepted.
@@ -374,7 +375,7 @@ If accepting a transfer fails, the transfer stays in your **Activity** list and 
    ![Bread Wallet's Activity page, with the Pending tab selected and the Retry button](E31-accept-fails-pending-tab.png)
 
 3. Let the wallet sync and check the transfer status and your balance. A failed or interrupted screen does not prove that nothing reached the network. Wait while an acceptance is still processing.
-4. Select **Retry** only when those checks confirm the acceptance failed. If the outcome is uncertain, contact [support](/feedback) before trying again. If the card shows **You can retry after** a time, Guardian is holding the transaction, and **Retry** works once that countdown ends.
+4. If the card shows **Claim queued**, Bread will retry by itself, so wait. Select **Retry** only when those checks confirm the acceptance failed. If the outcome is uncertain, contact [support](/feedback) before trying again. If the card shows **You can retry after** a time, Guardian is holding the transaction, and **Retry** works once that countdown ends.
 
 If the expanded card shows an expiration date, accept the transfer before then. After that date, a recallable transfer can be reclaimed by the sender; after expiry, a USDCX transfer may return to the sender automatically if it is worth more than its network fee and they have **Auto-accept USDCX transfers** on. If the card shows **Accept Transfer** rather than **Retry**, it is a pending transfer awaiting acceptance.
 
@@ -821,7 +822,7 @@ Category: Manage wallet › Security and recovery
 
 On the browser extension, if Bread shows **Browser storage is not responding**, your wallet data is not lost. Quit and reopen the browser completely to restore it. Don't reset Bread or reinstall the extension to fix it.
 
-A reset can erase this installation's wallet keys, local history, contacts and settings. Signing out to recover a forgotten password and resetting developer endpoints can also replace local wallet data.
+A reset can erase this installation's wallet keys, local history, contacts and settings. Resetting developer endpoints can also replace local wallet data. If you use **Forgot password?**, your current wallet stays on this device until you confirm **Replace your existing wallet?**. Choosing **Erase and restore wallet** then permanently erases it.
 
 If your old device was lost or stolen, choose **Make this device the main one** when you recover, so that device can no longer sign for your account. When you recover with your recovery phrase on another device, Bread asks how this device should join your wallet. **Add this device** keeps your other devices working, so you can use the account on both. **Make this device the main one** removes every other device. Either way, this device gets its own everyday key, and a small network fee is paid from the account. A removed device shows **Another device holds this account**. If it still holds the recovery phrase, it can take the account back with **Make this device the main one**, which removes the other devices in turn.
 
@@ -832,7 +833,7 @@ Before you continue:
 3. Check **Activity**, balances and any in-flight bridge or Earn transfers. Record non-secret references you may need to follow up.
 4. Keep any working installation until you have confirmed a supported recovery path. Do not assume an encrypted-file guide applies to your released version.
 
-If you forgot the wallet password, use the wallet's recovery flow to reimport the account and choose new protection. Support cannot reset your recovery phrase. If the phrase is missing, do not sign out or reset; contact [support](/feedback).
+If you forgot the wallet password, use the wallet's recovery flow to reimport the account and choose new protection. Until you choose **Erase and restore wallet**, **Back to sign in** leaves your current wallet as it was. Support cannot reset your recovery phrase. If the phrase is missing, do not sign out or reset; contact [support](/feedback).
 
 If your installed version offers **Profile** → **Security** → **Encrypted Wallet File**, treat that file as a sensitive backup. It is a snapshot, not a continuously updated copy; save a new snapshot after account changes. Keep it protected and never attach it to a support report. Availability depends on your wallet version and account type.
 
@@ -975,7 +976,7 @@ Native ETH is handled separately; use its route only when Bread offers it. Bread
 
 Bread labels the route **Slow · Agglayer** and shows an arrival estimate of about 30 minutes. This is an estimate, not a guaranteed arrival time; check the estimate shown when you review your transfer.
 
-WSOL, WBNB and NEAR here are the versions of those tokens that live on Ethereum. You can't send to or from the Solana, BNB Chain or NEAR networks themselves. Learn more about [Agglayer](https://docs.polygon.technology/interoperability/agglayer).
+WSOL, WBNB and NEAR here are the versions of those tokens that live on Ethereum. Bread may also offer a **NEAR Intents** route to other networks; check the networks it lists. Learn more about [Agglayer](https://docs.polygon.technology/interoperability/agglayer).
 
 **Fast route: Ethereum, Base, Arbitrum, Polygon and Robinhood Chain**
 
@@ -987,9 +988,9 @@ Bread labels this route **Fast · Epoch**. A third party delivers your funds on 
 
 USDC sent through this route arrives in Bread as USDCX. If a Fast transfer gets stuck, see *How do I get my funds back from a locked or failed transfer in Bread?* or *How do I recover a locked deposit on Miden Bridge?*
 
-**Not available on Partner Mainnet**
+**NEAR Intents**
 
-- **NEAR Intents**: transfers through [NEAR Intents](https://docs.near-intents.org/) are disabled in the current Partner Mainnet configuration. There is no announced availability date.
+Bread labels this route **NEAR Intents**. Availability depends on your region, so the route may not appear for you.
 
 **Before you move funds**
 
@@ -1066,7 +1067,7 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
    ![Bread's Send to page, with Paste, Address Book, Scan QR code and the Recent list](M15-send-out-send-to.png)
 
-2. Under **Network**, tap the network and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. Then tap **Continue**.
+2. Under **Network**, which reads **Select network** until you choose one, tap it and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. Then tap **Continue**.
 
    ![Bread's Send to page, with a MetaMask address and Network set to Ethereum](M15a-send-out-network.png)
 
@@ -1080,7 +1081,7 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
    ![Bread's Enter amount page, with 5 USDCX going to MetaMask on Ethereum](M15d-send-out-enter-amount.png)
 
-5. Under **Choose a route**, check the **Circle fee** and **Estimated arrival**, then tap **Confirm**. Circle's fee comes out of the amount you send, so you receive less than you send.
+5. Under **Choose a route**, check the **Circle fee** and **Estimated arrival**, then tap **Confirm**. If Bread offers more than one route, you can sort them by **Best Price** or **Fastest**. Circle's fee comes out of the amount you send, so you receive less than you send.
 
    ![Bread's Choose a route page, with the Circle xReserve route, the Circle fee and You Receive](M16-send-out-choose-route.png)
 
@@ -1456,3 +1457,14 @@ A revoked device can no longer sign transactions. It can regain access with the 
 
 - **This device was revoked**: it was removed from the devices that can sign. Use the recovery phrase to make it the main device again, or remove the wallet from this device.
 - **Another device holds this account**: another device was made the main one. Choose **Make this device the main one** to take the account back, or **Remove wallet from this device**.
+
+### 67. What is local proving?
+Category: Manage wallet › Activity and transaction status
+
+Local proving means Bread generates your transaction's proof on your own device instead of sending it to a remote service.
+
+Bread uses delegated proof generation by default. To prove on your device instead, select **Profile** (the person icon), then **General**, and turn off **Delegate Proof Generation**. Bread then proves transactions on your device, except bridge withdrawals and Earn deposits, which still try the remote service.
+
+Even with delegated proof generation on, Bread proves on your device when the remote service can't be reached. It shows **Proving service unavailable** and uses local proving until the service is back.
+
+See *What is delegated proof generation?*

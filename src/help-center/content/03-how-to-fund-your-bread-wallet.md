@@ -79,7 +79,7 @@ You add funds to Bread by bridging them from your MetaMask wallet. MetaMask need
    ![Bread's Select network list, with Arc, Ethereum, Base and Arbitrum One](M05e-fund-select-network.png)
 
 5. Enter the amount and tap **Continue**.
-6. Under **Choose a route**, check the **Bridge fee** and **Estimated arrival**, then tap **Continue**.
+6. Under **Choose a route**, Bread picks the Fast route when it's available for your amount. Keep it or choose another, check the **Bridge fee** and **Estimated arrival**, then tap **Continue**.
 
    ![Bread's Choose a route page, with the bridge fee and estimated arrival](M06-fund-choose-route.png)
 

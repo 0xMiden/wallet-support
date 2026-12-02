@@ -149,8 +149,10 @@ describe('verified wallet behavior', () => {
     expect(text).not.toContain('needs one more step');
   });
 
-  // Mainnet config v18 (2026-11-13): Epoch deposits and withdrawals are on for these networks; NEAR Intents is off.
-  it('lists the Fast route as available on its Mainnet networks and NEAR Intents as disabled', () => {
+  // Mainnet config v18 (2026-11-13): Epoch deposits and withdrawals are on for these networks.
+  // Mainnet config v24 (2026-11-30) turned NEAR Intents on; Ivan saw the route in the mobile app on 2026-12-02.
+  // The wallet offers it only where its region check allows (one-click/config.ts at v1.18.3).
+  it('lists the Fast route as available on its Mainnet networks and NEAR Intents as region-dependent', () => {
     const networks = 'Ethereum, Base, Arbitrum, Polygon and Robinhood Chain';
     expect(body('what-is-the-difference-between-a-solver-route-and-a-canonical-bridge')).toContain(
       `The Fast route works on ${networks}.`
@@ -158,10 +160,12 @@ describe('verified wallet behavior', () => {
     const bridge = helpCenterArticles.find(article => article.id === 'which-bridge-networks-and-tokens-can-i-use');
     for (const text of Object.values(bridge?.bodies ?? {})) {
       expect(text).toContain(`**Fast route: ${networks}**`);
-      const unavailable = text.slice(text.indexOf('**Not available on Partner Mainnet**'));
-      expect(unavailable).not.toContain('Fast · Epoch');
-      expect(unavailable.split('\n').find(line => line.startsWith('- **NEAR Intents**:'))).toMatch(/\bdisabled\b/);
+      expect(text).not.toContain('**Not available on Partner Mainnet**');
+      const near = text.slice(text.indexOf('**NEAR Intents**'));
+      expect(near).toContain('Availability depends on your region');
+      expect(text).not.toMatch(/NEAR Intents[^.]*disabled/);
     }
+    expect(body('can-i-send-funds-to-another-blockchain')).not.toContain('NEAR Intents transfers are not enabled');
     expect(Object.keys(bridge?.bodies ?? {}).length).toBeGreaterThan(0);
     for (const id of [
       'what-is-the-difference-between-a-solver-route-and-a-canonical-bridge',

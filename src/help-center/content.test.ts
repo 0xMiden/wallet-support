@@ -200,11 +200,11 @@ describe('coverage', () => {
    * The totals, written down rather than derived, so adding a category or an
    * article is a decision this file has to be told about.
    */
-  it('spans 7 main categories, 9 subcategories and 89 articles', () => {
+  it('spans 7 main categories, 9 subcategories and 90 articles', () => {
     const navigation = createHelpCenterNavigation(helpCenterMainCategories);
     expect(navigation.mainCategories).toHaveLength(7);
     expect(navigation.categories).toHaveLength(9);
-    expect(helpCenterAllArticles).toHaveLength(89);
+    expect(helpCenterAllArticles).toHaveLength(90);
   });
 
   it('resolves every article to exactly one position, through navigation.ts', () => {
@@ -234,16 +234,16 @@ describe('coverage', () => {
       taken.set(position, article.id);
     }
 
-    expect(taken.size).toBe(89);
+    expect(taken.size).toBe(90);
   });
 
-  it('keeps Activity and transaction status in the hierarchy, with its one FAQ article after the first', () => {
-    // It holds the article filed before the FAQ, then FAQ 18 (2026-09-23).
+  it('keeps Activity and transaction status in the hierarchy, with its FAQ articles after the first', () => {
+    // It holds the article filed before the FAQ, then FAQ 18 (2026-09-23) and FAQ 67 (2026-12-02).
     const navigation = createHelpCenterNavigation(helpCenterMainCategories);
     expect(navigation.has('activity-and-transaction-status')).toBe(true);
     expect(
       articlesInSubcategory(helpCenterAllArticles, 'activity-and-transaction-status').map(article => article.id)
-    ).toEqual(['what-is-delegate-proof-generation', 'how-do-i-accept-a-pending-transfer']);
+    ).toEqual(['what-is-delegate-proof-generation', 'how-do-i-accept-a-pending-transfer', 'what-is-local-proving']);
   });
 });
 
@@ -411,7 +411,7 @@ describe('article sources', () => {
     }
 
     expect(helpCenterAllArticles.filter(article => pages.has(article.title))).toHaveLength(23);
-    expect(helpCenterAllArticles.filter(article => FAQ_TITLES.has(article.title))).toHaveLength(66);
+    expect(helpCenterAllArticles.filter(article => FAQ_TITLES.has(article.title))).toHaveLength(67);
   });
 });
 
@@ -438,7 +438,7 @@ const FAQ_PLACEMENT: Readonly<Record<string, readonly number[]>> = {
   'guardian-protection': [2, 3, 4, 5, 6, 7, 8, 32],
   'moving-across-chains': [13, 14, 15, 36, 43, 46, 49, 56],
   earn: [16, 17, 20, 21, 22, 23, 24, 25, 26, 27, 28, 51],
-  'activity-and-transaction-status': [18],
+  'activity-and-transaction-status': [18, 67],
   'common-issues-and-support': [19, 40, 41, 47, 48, 50, 53, 54, 55, 57, 58, 59, 60, 61, 62, 65]
 };
 
@@ -537,7 +537,7 @@ describe('fidelity to the FAQ', () => {
   };
 
   it('reads fifty-six articles, numbered in order, that agree with the placement table', () => {
-    expect(FAQ.entries.map(entry => entry.number)).toEqual(Array.from({ length: 66 }, (_, index) => index + 1));
+    expect(FAQ.entries.map(entry => entry.number)).toEqual(Array.from({ length: 67 }, (_, index) => index + 1));
     expect(FAQ.placement).toEqual(
       FAQ.entries.map(({ number, title, mainCategory, subcategory }) => ({ number, title, mainCategory, subcategory }))
     );
@@ -965,13 +965,13 @@ describe('fidelity to the FAQ', () => {
  */
 describe('the migrated article set', () => {
   it('carries every article in the approved mapping', () => {
-    expect(helpCenterAllArticles).toHaveLength(89);
-    expect(helpCenterAllArticles.filter(a => a.platforms.includes('extension-desktop'))).toHaveLength(89);
-    expect(helpCenterAllArticles.filter(a => a.platforms.includes('mobile'))).toHaveLength(79);
+    expect(helpCenterAllArticles).toHaveLength(90);
+    expect(helpCenterAllArticles.filter(a => a.platforms.includes('extension-desktop'))).toHaveLength(90);
+    expect(helpCenterAllArticles.filter(a => a.platforms.includes('mobile'))).toHaveLength(80);
   });
 
   it('publishes every article except the ones held back', () => {
-    expect(helpCenterArticles).toHaveLength(86);
+    expect(helpCenterArticles).toHaveLength(87);
     const published = helpCenterArticles.map(article => article.id);
     expect(published).not.toContain('how-to-restore-the-wallet-using-an-encrypted-file');
     expect(published).not.toContain('how-to-download-the-encrypted-file');

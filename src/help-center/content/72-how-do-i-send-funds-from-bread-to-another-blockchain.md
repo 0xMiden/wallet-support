@@ -35,7 +35,7 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
    ![Bread's Send to page, with Paste, Address Book, Scan QR code and the Recent list](M15-send-out-send-to.png)
 
-2. Under **Network**, tap the network and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. Then tap **Continue**.
+2. Under **Network**, which reads **Select network** until you choose one, tap it and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. Then tap **Continue**.
 
    ![Bread's Send to page, with a MetaMask address and Network set to Ethereum](M15a-send-out-network.png)
 
@@ -49,7 +49,7 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
    ![Bread's Enter amount page, with 5 USDCX going to MetaMask on Ethereum](M15d-send-out-enter-amount.png)
 
-5. Under **Choose a route**, check the **Circle fee** and **Estimated arrival**, then tap **Confirm**. Circle's fee comes out of the amount you send, so you receive less than you send.
+5. Under **Choose a route**, check the **Circle fee** and **Estimated arrival**, then tap **Confirm**. If Bread offers more than one route, you can sort them by **Best Price** or **Fastest**. Circle's fee comes out of the amount you send, so you receive less than you send.
 
    ![Bread's Choose a route page, with the Circle xReserve route, the Circle fee and You Receive](M16-send-out-choose-route.png)
 

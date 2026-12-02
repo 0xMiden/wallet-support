@@ -67,13 +67,14 @@ test('the Crosschain and Earn cards each open their own subcategory, and the sid
   await expect(page.locator(TITLE)).toHaveText('Earning yield');
 });
 
-test('Activity and transaction status still routes, with its one FAQ article after the first', async ({ page }) => {
+test('Activity and transaction status still routes, with its FAQ articles after the first', async ({ page }) => {
   await page.goto('/#activity-and-transaction-status');
 
   await expect(page.locator(TITLE)).toHaveText('Activity and transaction status');
   await expect(page.locator('.help-center-card-link')).toHaveText([
-    'What is delegate proof generation?',
-    'How do I accept a pending transfer?'
+    'What is delegated proof generation?',
+    'How do I accept a pending transfer?',
+    'What is local proving?'
   ]);
 });
 
