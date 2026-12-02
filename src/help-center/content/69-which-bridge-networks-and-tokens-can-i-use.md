@@ -44,7 +44,7 @@ USDC sent through this route arrives in Bread as USDCX. If a Fast transfer gets 
 
 **NEAR Intents**
 
-Bread labels this route **NEAR Intents**. Availability depends on your region, so the route may not appear for you.
+In **Send**, Bread labels this route **NEAR Intents**. In **Receive**, it's the **Near Intents** tab. Availability depends on your region, so the route may not appear for you.
 
 **Before you move funds**
 
@@ -53,6 +53,6 @@ Bread labels this route **NEAR Intents**. Availability depends on your region, s
 3. On Partner Mainnet, the current deposit cap is $1,232.462 USD for your total wallet balance after a deposit. If a deposit would take you over, Bread asks for a smaller amount. This is not a per-transfer allowance or a daily deposit limit. See [*What is the Partner Mainnet deposit limit?*](#moving-across-chains/what-is-the-partner-mainnet-deposit-limit)
 4. Keep enough for the network fee on the network you send from: ETH on Ethereum, Base, Arbitrum and Robinhood Chain, POL on Polygon, or USDC on Arc. See [*Why do I need USDCX for network fees?*](#common-issues-and-support/why-do-i-need-usdcx-for-network-fees)
 
-Only move funds through Bread or [Miden Bridge](https://bridge.miden.xyz/), and never send tokens straight to a bridge contract address. Miden Bridge can offer different choices from your installed wallet; check its route separately.
+Only move funds through Bread or [Miden Bridge](https://bridge.miden.xyz/), and never send tokens straight to a bridge contract address. Miden Bridge can offer different choices from your installed wallet; for example, it doesn't offer NEAR Intents. Check its route separately.
 
 If a transfer is taking longer than expected, see [*What should I check if a bridge deposit or withdrawal is delayed?*](#common-issues-and-support/what-should-i-check-if-a-bridge-deposit-or-withdrawal-is-delayed)
