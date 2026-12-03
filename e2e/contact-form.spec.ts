@@ -83,6 +83,19 @@ test('a sent report reaches the Worker and the page confirms it', async ({ page 
   await expect(page.locator('#contact-title')).toHaveValue('');
 });
 
+// /feedback is the form's old address and opens the same form (publicRoute.ts), under its own
+// policy (security-headers.ts). A report sent from there must reach the Worker too.
+test('a report sent from the old /feedback address reaches the Worker', async ({ page }) => {
+  const requests = await worker(page, 200, { ok: true });
+  await page.goto('/feedback');
+  await fillRequired(page);
+  await page.getByRole('button', { name: 'Submit feedback' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Sent. Thanks for your feedback.' })).toBeVisible();
+  expect(requests).toHaveLength(1);
+  expect(requests[0]!.postData()).toContain(`name="cf-turnstile-response"\r\n\r\n${TEST_TOKEN}`);
+});
+
 test('a refused report keeps what was typed and says what to fix', async ({ page }) => {
   await worker(page, 422, { ok: false, error: 'secret' });
   await page.goto('/contact');
