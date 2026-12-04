@@ -31,6 +31,9 @@ describe('combined support routes', () => {
     }
     const contact = await callWorker(new Request('https://support.miden.xyz/contact'));
     expect(contact.headers.get('content-security-policy')).toContain("connect-src 'self' https://contact.miden.xyz;");
+    // The old address opens the same form, so it may send to the contact Worker too.
+    const feedback = await callWorker(new Request('https://support.miden.xyz/feedback'));
+    expect(feedback.headers.get('content-security-policy')).toContain("connect-src 'self' https://challenges.cloudflare.com https://contact.miden.xyz;");
     const ordinary = await callWorker(new Request('https://support.miden.xyz/not-real'));
     expect(ordinary.headers.get('content-security-policy')).not.toContain('https://challenges.cloudflare.com');
   });
