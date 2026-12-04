@@ -294,7 +294,8 @@ test('a cited article opens without a reload, keeping the chat and the chosen pl
     await ask(page, 'How do I restore my wallet?');
 
     await panel(page).getByRole('link', { name: ARTICLE }).click();
-    await expect(page.locator('h1')).toHaveText(ARTICLE);
+    // By role: while a search is showing, the page also holds the category view's heading, hidden.
+    await expect(page.getByRole('heading', { level: 1, name: ARTICLE })).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { marker?: string }).marker), start).toBe('same page');
     expect(new URL(page.url()).searchParams.get('platform'), start).toBe(new URL(start, 'http://x').searchParams.get('platform'));
     await expect(panel(page).locator('.help-ask-question')).toHaveCount(1);
