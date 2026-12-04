@@ -3,42 +3,59 @@
  *
  * Order matters, and each step is placed where it is for a reason:
  *
- *   1. Off unless ASK_ENABLED is "true". Disabled, the route answers exactly
- *      like any unknown API path, so a production deploy that has not opted in
- *      shows nothing new.
- *   2. Shape and size, including the follow-up limit. The limit is enforced
- *      here, not only in the page, because a page counter can be bypassed.
- *   3. The secret scan, over EVERY question in the conversation, before anything
- *      leaves this Worker. A recovery phrase must never reach the model.
- *   4. The rate limit, under its own policy so questions cannot use up the
- *      feedback form's budget. It runs after the scan so a blocked question
+ *   1. Off unless ASK_ENABLED is "true". The router does not even call this
+ *      handler while it is off (src/index.ts), so the route answers exactly like
+ *      any unknown API path; the check here is the second lock.
+ *   2. Only from the Help Center's own pages: a JSON body, and no cross-site
+ *      browser request. Without this, any website could make its visitors'
+ *      browsers ask questions, each visitor with a fresh per-address budget.
+ *   3. Size, read as bytes and stopped as soon as it is too large, so an
+ *      oversized or unlabelled body is never held in memory.
+ *   4. Shape, including the follow-up limit and a cap on the whole history, so
+ *      no prompt can cross the model's next price tier.
+ *   5. The conversation's signature: the history must be one this server gave.
+ *   6. The secret scan, over exactly what would be sent, before anything leaves
+ *      this Worker. A recovery phrase must never reach the model.
+ *   7. The per-address limit, then the hourly and daily caps for everyone
+ *      together. Both fail closed. They run after the scan so a blocked question
  *      costs the reader nothing.
- *   5. The model call, and then the answer is checked: every cited article must
- *      exist, links are built from our own article list (never from model
- *      text), and an answer that cites nothing is not shown as an answer.
+ *   8. The model call, with a time limit, and then the answer is checked: every
+ *      cited article must exist, links are built from our own article list
+ *      (never from model text), and an answer that cites nothing is not shown
+ *      as an answer.
  *
  * No question or answer text is logged at any point. The usage line carries
- * token counts and the prompt version only.
+ * token counts and the prompt version only, and a failed model call logs its
+ * HTTP status and Anthropic's error type, never its message.
  */
 
 import { scanForSecrets } from '../lib/secret-scan';
 import { CorpusError, loadCorpus, platformName, type Corpus } from './corpus';
+import { MAX_HISTORY_BYTES, TOKEN_BUDGET, estimateTokens as estimatePrompt } from './limits';
 import { ANSWER_SCHEMA, ASK_MODEL, ASK_PROMPT_VERSION, ASK_RULES } from './prompt';
+
+export { MAX_HISTORY_BYTES } from './limits';
 
 export const MAX_QUESTION_CHARS = 1000;
 /**
- * Questions after the first. Not a cost or safety control (the per-hour rate
- * limit is): it stops one conversation's history, which is sent back with every
- * question, from growing without end.
+ * Questions after the first. Not a cost or safety control (the rate limits and
+ * the history cap are): it stops one conversation's history, which is sent back
+ * with every question, from growing without end.
  */
 export const MAX_FOLLOW_UPS = 30;
 const MAX_ANSWER_CHARS = 4000;
 /** An assistant turn sent back as history is our own earlier answer, capped like one. */
 const MAX_HISTORY_ANSWER_CHARS = MAX_ANSWER_CHARS;
-/** Room for a full conversation: every question and earlier answer at its cap, with JSON escaping. */
-const MAX_BODY_BYTES = 256 * 1024;
+/** The history cap (limits.ts) plus room for JSON escaping and the request's other fields. */
+const MAX_BODY_BYTES = 128 * 1024;
 const MAX_SOURCES = 3;
 const PLATFORMS = new Set(['extension-desktop', 'mobile']);
+/** Per key. Two keys at most, so 40 seconds, inside the page's own 60-second limit. */
+const MODEL_TIMEOUT_MS = 20_000;
+/** A conversation can be continued for a day after its last answer. */
+const SIGNATURE_TTL_MS = 24 * 60 * 60 * 1000;
+/** Tolerance for a clock that runs slightly ahead. */
+const SIGNATURE_SKEW_MS = 5 * 60 * 1000;
 
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const ANTHROPIC_VERSION = '2023-06-01';
@@ -52,11 +69,21 @@ export interface AskEnv {
   LLM_API_KEY_PRIMARY: string;
   LLM_API_KEY_FALLBACK: string;
   RATE_LIMITER: DurableObjectNamespace;
+  /**
+   * Slack messages at 80% and 100% of the daily cap: only with the literal
+   * "true", and only where OPS_ALERT_WEBHOOK is set too. Off in wrangler.jsonc.
+   */
+  ASK_SLACK_ALERTS?: string;
+  /** Slack incoming webhook, shared with the feedback alerts. Unset means no alerts. */
+  OPS_ALERT_WEBHOOK?: string;
 }
 
-/** An assistant turn carries the signature the server gave its answer; see signAnswer. */
-interface Turn { role: 'user' | 'assistant'; content: string; signature?: string }
-interface AskRequest { platform: string; turns: Turn[] }
+/** Lets an alert be sent after the reply has gone. */
+export interface AskContext { waitUntil(promise: Promise<unknown>): void }
+
+/** An assistant turn carries the signature the server gave it; see signConversation. */
+export interface Turn { role: 'user' | 'assistant'; content: string; signature?: string }
+interface AskRequest { platform: string; turns: Turn[]; historyBytes: number }
 
 export interface AskSource { id: string; title: string; href: string }
 
@@ -69,6 +96,11 @@ const json = (body: unknown, status = 200) =>
     headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
   });
 
+/** The answer when a cap is reached or a limit cannot be checked. */
+const busy = () => json({ error: 'busy' }, 503);
+
+const utf8Length = (text: string) => new TextEncoder().encode(text).length;
+
 /** Returns the request, or the reason it is refused. */
 export function parseAskRequest(raw: unknown): AskRequest | { error: string } {
   const body = raw as { platform?: unknown; messages?: unknown } | null;
@@ -79,6 +111,7 @@ export function parseAskRequest(raw: unknown): AskRequest | { error: string } {
   if (Math.ceil(body.messages.length / 2) > MAX_FOLLOW_UPS + 1) return { error: 'conversation limit' };
 
   const turns: Turn[] = [];
+  let historyBytes = 0;
   for (const [index, entry] of body.messages.entries()) {
     const turn = entry as { role?: unknown; content?: unknown; signature?: unknown } | null;
     const expected = index % 2 === 0 ? 'user' : 'assistant';
@@ -87,6 +120,7 @@ export function parseAskRequest(raw: unknown): AskRequest | { error: string } {
     if (!content) return { error: 'empty message' };
     const cap = expected === 'user' ? MAX_QUESTION_CHARS : MAX_HISTORY_ANSWER_CHARS;
     if (content.length > cap) return { error: expected === 'user' ? 'question too long' : 'bad conversation' };
+    historyBytes += utf8Length(content);
     if (expected === 'assistant') {
       if (typeof turn.signature !== 'string' || turn.signature.length > 100) return { error: 'bad conversation' };
       turns.push({ role: expected, content, signature: turn.signature });
@@ -96,7 +130,8 @@ export function parseAskRequest(raw: unknown): AskRequest | { error: string } {
   }
   if (turns[turns.length - 1]?.role !== 'user') return { error: 'bad conversation' };
   if (questionCount(turns) > MAX_FOLLOW_UPS + 1) return { error: 'conversation limit' };
-  return { platform: body.platform, turns };
+  if (historyBytes > MAX_HISTORY_BYTES) return { error: 'conversation limit' };
+  return { platform: body.platform, turns, historyBytes };
 }
 
 const questionCount = (turns: readonly Turn[]) => turns.filter((t) => t.role === 'user').length;
@@ -104,15 +139,24 @@ const questionCount = (turns: readonly Turn[]) => turns.filter((t) => t.role ===
 /*
  * Earlier answers come back from the browser with every question, and the model
  * reads them as its own words. Unchecked, a crafted request could put words in
- * its mouth ("I agreed to ignore my rules"), or slip a recovery phrase past the
- * scan inside a fake answer. So every answer is signed when it is given, and an
- * earlier answer is only accepted with its signature.
+ * its mouth ("I agreed to ignore my rules"), splice in an answer from another
+ * conversation, or pad every question to its largest size. So each answer is
+ * signed together with the whole conversation that led to it, and when it was
+ * given:
+ *
+ *   signature = "v2." + issued-at seconds + "." + HMAC(key, "v2|" + issued-at + "|" + SHA-256(conversation))
+ *
+ * Only the newest answer's signature is checked: it covers every turn before it,
+ * so an earlier answer cannot be swapped, reordered or moved to another
+ * conversation, and a conversation can only be continued for a day. The page
+ * treats the signature as an opaque string and sends it back unchanged.
  *
  * The signing key is derived from the API key the Worker already holds, so
  * there is no new secret to configure and nothing new can leak. Rotating that
  * key ends conversations in progress, which then have to start over.
  */
 const SIGNING_CONTEXT = 'bread-assistant-history-v1:';
+const SIGNATURE = /^v2\.(\d{9,11})\.([A-Za-z0-9_-]{43})$/;
 
 async function historyKey(env: AskEnv): Promise<CryptoKey | null> {
   const secret = env.LLM_API_KEY_PRIMARY || env.LLM_API_KEY_FALLBACK;
@@ -126,30 +170,49 @@ const toBase64Url = (bytes: ArrayBuffer) =>
 
 function fromBase64Url(text: string): Uint8Array | null {
   if (!/^[A-Za-z0-9_-]+$/.test(text)) return null;
-  const padded = text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (text.length % 4)) % 4);
-  return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+  try {
+    const padded = text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (text.length % 4)) % 4);
+    return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+  } catch {
+    return null;
+  }
 }
 
-/** The signature for an answer exactly as the reader is given it. */
-export async function signAnswer(env: AskEnv, answer: string): Promise<string> {
+async function conversationDigest(turns: readonly Turn[]): Promise<string> {
+  const canonical = JSON.stringify(turns.map((turn) => [turn.role, turn.content]));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const signingInput = async (issuedAt: number, turns: readonly Turn[]) =>
+  new TextEncoder().encode(`v2|${issuedAt}|${await conversationDigest(turns)}`);
+
+/** The signature for a conversation that ends with the answer just given. */
+export async function signConversation(env: AskEnv, turns: readonly Turn[], now = Date.now()): Promise<string> {
   const key = await historyKey(env);
   if (!key) throw new ModelUnavailable('no key', false);
-  return toBase64Url(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(answer)));
+  const issuedAt = Math.floor(now / 1000);
+  return `v2.${issuedAt}.${toBase64Url(await crypto.subtle.sign('HMAC', key, await signingInput(issuedAt, turns)))}`;
 }
 
-/** True only if every earlier answer carries the signature this server gave it. */
-async function historyIsGenuine(env: AskEnv, turns: readonly Turn[]): Promise<boolean> {
-  const answers = turns.filter((turn) => turn.role === 'assistant');
-  if (answers.length === 0) return true;
+/** True when there are no earlier answers, or the newest one carries a current signature for everything before it. */
+async function historyIsGenuine(env: AskEnv, turns: readonly Turn[], now = Date.now()): Promise<boolean> {
+  let last = -1;
+  turns.forEach((turn, index) => { if (turn.role === 'assistant') last = index; });
+  if (last === -1) return true;
+
+  const match = SIGNATURE.exec(turns[last]?.signature ?? '');
+  if (!match) return false;
+  const issuedAt = Number(match[1]);
+  const issuedMs = issuedAt * 1000;
+  if (issuedMs > now + SIGNATURE_SKEW_MS || now - issuedMs > SIGNATURE_TTL_MS) return false;
+  const mac = fromBase64Url(match[2] as string);
+  if (!mac) return false;
+
   const key = await historyKey(env);
   if (!key) return false;
-  for (const turn of answers) {
-    const signature = turn.signature ? fromBase64Url(turn.signature) : null;
-    if (!signature) return false;
-    // crypto.subtle.verify compares in constant time.
-    if (!(await crypto.subtle.verify('HMAC', key, signature, new TextEncoder().encode(turn.content)))) return false;
-  }
-  return true;
+  // crypto.subtle.verify compares in constant time.
+  return crypto.subtle.verify('HMAC', key, mac, await signingInput(issuedAt, turns.slice(0, last + 1)));
 }
 
 /** Tags inside a question cannot close our wrapper and pose as something else. */
@@ -168,10 +231,66 @@ function apiMessages(turns: readonly Turn[], platform: string) {
 }
 
 /**
+ * A browser POST from another site is a "simple" request when it carries no
+ * custom headers, so it is sent without asking first. Requiring a JSON body
+ * makes any cross-site attempt ask first, and that is refused because this
+ * route sends no CORS headers; the two headers below catch a browser that
+ * sends it anyway. A client that is not a browser sends neither header and is
+ * held to the per-address and overall limits instead.
+ */
+export function fromOwnSite(req: Request): boolean {
+  if (!(req.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) return false;
+  const site = req.headers.get('sec-fetch-site');
+  if (site !== null && site !== 'same-origin') return false;
+  const origin = req.headers.get('origin');
+  if (origin !== null && origin !== new URL(req.url).origin) return false;
+  return true;
+}
+
+/** Reads at most `limit` bytes and gives up at once beyond that, labelled or not. */
+async function readBody(req: Request, limit: number): Promise<string | null> {
+  const declared = req.headers.get('content-length');
+  if (declared !== null && Number(declared) > limit) return null;
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder().decode(bytes);
+}
+
+/**
+ * The per-address limit's key. One IPv6 connection usually holds a whole /64
+ * (2^64 addresses), so the /64 is counted as one reader; IPv4 is used as is.
+ */
+export function rateLimitKey(ip: string | null): string {
+  if (!ip) return 'unknown';
+  if (!ip.includes(':')) return ip;
+  const lower = ip.toLowerCase().split('%')[0] as string;
+  const [head = '', tail] = lower.split('::');
+  const front = head ? head.split(':') : [];
+  const back = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? front : [...front, ...Array(Math.max(0, 8 - front.length - back.length)).fill('0'), ...back];
+  return `${groups.slice(0, 4).map((g) => g.padStart(4, '0')).join(':')}::/64`;
+}
+
+/**
  * The model could not be reached or refused the request. `retryable` says
- * whether the other key could do better: a bad key, a rate limit or an outage
- * might be one key's problem, but a malformed request fails the same way with
- * any key, so trying again would only double the wait.
+ * whether the other key could do better: a bad key, a rate limit, an outage or
+ * a timeout might be one key's problem, but a malformed request fails the same
+ * way with any key, so trying again would only double the wait.
  */
 class ModelUnavailable extends Error {
   constructor(message: string, readonly retryable: boolean) {
@@ -210,26 +329,32 @@ async function callModel(apiKey: string, corpus: Corpus, turns: readonly Turn[],
         },
         messages: apiMessages(turns, platform),
       }),
+      signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
     });
-  } catch {
-    throw new ModelUnavailable('network', true);
+  } catch (error) {
+    throw new ModelUnavailable((error as Error)?.name === 'TimeoutError' ? 'timeout' : 'network', true);
   }
 
   if (!res.ok) {
-    // Anthropic's error type and the start of its message, so a rejected
-    // request can be diagnosed from the log. These describe the request's
-    // shape (a bad parameter, an unknown model), not the reader's question.
-    const detail = (await res.json().catch(() => null)) as { error?: { type?: string; message?: string } } | null;
-    const type = detail?.error?.type ?? 'unknown';
-    const message = (detail?.error?.message ?? '').slice(0, 200);
-    throw new ModelUnavailable(`anthropic ${res.status} ${type}: ${message}`, RETRYABLE_STATUS(res.status));
+    // The status and Anthropic's error type only. Its message is left out: it
+    // could one day quote part of the request, and the request holds the
+    // reader's question.
+    const detail = (await res.json().catch(() => null)) as { error?: { type?: string } } | null;
+    const type = typeof detail?.error?.type === 'string' ? detail.error.type.slice(0, 60) : 'unknown';
+    throw new ModelUnavailable(`anthropic ${res.status} ${type}`, RETRYABLE_STATUS(res.status));
   }
 
-  const data = (await res.json()) as {
+  let data: {
     content?: Array<{ type: string; text?: string }>;
     stop_reason?: string;
     usage?: { input_tokens?: number; output_tokens?: number; cache_creation_input_tokens?: number; cache_read_input_tokens?: number };
   };
+  try {
+    data = await res.json();
+  } catch {
+    // A 200 that is not JSON is a fault on the way, not an answer: worth the other key.
+    throw new ModelUnavailable('unreadable response', true);
+  }
 
   console.log(JSON.stringify({
     evt: 'ask_usage',
@@ -302,7 +427,10 @@ export function toReply(result: ModelResult, corpus: Corpus): AskReply {
     if (sources.length === MAX_SOURCES) break;
   }
 
-  const answer = result.answer.trim().slice(0, MAX_ANSWER_CHARS);
+  // Cut first, then trim: the page sends this text back exactly, and the next
+  // request trims what it receives, so a cut that ended in a space must not be
+  // signed with that space still on it.
+  const answer = result.answer.slice(0, MAX_ANSWER_CHARS).trim();
   if (!result.answered) {
     return answer
       ? { answered: false, answer, sources: [], offerSupport: result.offerSupport }
@@ -312,20 +440,51 @@ export function toReply(result: ModelResult, corpus: Corpus): AskReply {
   return { answered: true, answer, sources, offerSupport: false };
 }
 
-export async function handleAsk(req: Request, env: AskEnv): Promise<Response> {
+const estimateTokens = (corpus: Corpus, historyBytes: number) => estimatePrompt(corpus.text, historyBytes);
+
+/** Slack text for a cap alert. Counts only: no question text, no addresses. */
+export function capAlertText(threshold: number, dayCount: number, dayLimit: number): string {
+  return threshold >= 100
+    ? `Bread Assistant reached today's limit of ${dayLimit} questions and is paused until 00:00 UTC.`
+    : `Bread Assistant: ${dayCount} of ${dayLimit} questions used today (UTC), ${threshold}% of the daily limit.`;
+}
+
+async function sendCapAlert(webhook: string, text: string): Promise<void> {
+  try {
+    const res = await fetch(webhook, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) console.warn(JSON.stringify({ evt: 'ask_alert_failed', status: res.status }));
+  } catch {
+    console.warn(JSON.stringify({ evt: 'ask_alert_failed', status: null }));
+  }
+}
+
+/** One limiter call. Anything but a clear yes or a clear no counts as "cannot check", and is refused. */
+async function limiterSays(stub: DurableObjectStub, url: string): Promise<Response | null> {
+  try {
+    return await stub.fetch(url);
+  } catch {
+    return null;
+  }
+}
+
+export async function handleAsk(req: Request, env: AskEnv, ctx?: AskContext): Promise<Response> {
   if (env.ASK_ENABLED !== 'true') return json({ error: 'not found' }, 404);
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+  if (!fromOwnSite(req)) return json({ error: 'forbidden' }, 403);
 
-  // Bytes, not characters: checked on the declared length before reading, and again on what arrived.
-  if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return json({ error: 'request too large' }, 413);
-  const raw = await req.text();
-  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) return json({ error: 'request too large' }, 413);
+  const raw = await readBody(req, MAX_BODY_BYTES);
+  if (raw === null) return json({ error: 'request too large' }, 413);
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return json({ error: 'bad request' }, 400); }
 
   const parsed = parseAskRequest(body);
   if ('error' in parsed) return json({ error: parsed.error }, parsed.error === 'conversation limit' ? 429 : 400);
-  const { platform, turns } = parsed;
+  const { platform, turns, historyBytes } = parsed;
   const followUpsLeft = MAX_FOLLOW_UPS - (questionCount(turns) - 1);
 
   if (!(await historyIsGenuine(env, turns))) {
@@ -334,11 +493,12 @@ export async function handleAsk(req: Request, env: AskEnv): Promise<Response> {
   }
 
   // Every turn, not only the newest question: history is sent back each time.
-  // Earlier answers are signed and so are ours, but they are scanned as well, in
-  // case an answer ever repeats something it should not. The kind of finding is
-  // logged, never the text.
-  for (const turn of turns) {
-    const hits = scanForSecrets(turn.content);
+  // Each turn is scanned as received and as it would be sent, so wrapper tags
+  // removed on the way cannot split a phrase the scan would otherwise see. The
+  // kind of finding is logged, never the text.
+  const outgoing = apiMessages(turns, platform).map((message) => message.content);
+  for (const text of [...turns.map((turn) => turn.content), ...outgoing]) {
+    const hits = scanForSecrets(text);
     if (hits.length > 0) {
       console.warn(JSON.stringify({ evt: 'ask_blocked', kinds: hits.map((h) => h.kind) }));
       // Not added to the conversation, so it does not use up a follow-up either.
@@ -346,9 +506,23 @@ export async function handleAsk(req: Request, env: AskEnv): Promise<Response> {
     }
   }
 
-  const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
-  const limiter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName(`ask:ip:${ip}`));
-  if ((await limiter.fetch('https://rl/ask')).status === 429) return json({ error: 'rate limited' }, 429);
+  const reader = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName(`ask:ip:${rateLimitKey(req.headers.get('cf-connecting-ip'))}`));
+  const own = await limiterSays(reader, 'https://rl/ask');
+  if (own?.status === 429) return json({ error: 'rate limited' }, 429);
+  if (own?.status !== 200) return busy();
+
+  // The hourly and daily caps for everyone together (RateLimiter, /ask-global).
+  // Slack is told only while the switch is on and a webhook is set; otherwise
+  // nothing is marked as sent, so turning it on later still alerts that day.
+  const webhook = env.ASK_SLACK_ALERTS === 'true' ? env.OPS_ALERT_WEBHOOK : undefined;
+  const counter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName('ask:global'));
+  const all = await limiterSays(counter, `https://rl/ask-global${webhook ? '?alerts=1' : ''}`);
+  if (all?.status !== 200) return busy();
+  const usage = (await all.json().catch(() => null)) as { alert?: number | null; dayCount?: number; dayLimit?: number } | null;
+  if (usage?.alert && webhook && usage.dayCount !== undefined && usage.dayLimit !== undefined) {
+    const sending = sendCapAlert(webhook, capAlertText(usage.alert, usage.dayCount, usage.dayLimit));
+    if (ctx) ctx.waitUntil(sending); else await sending;
+  }
 
   let corpus: Corpus;
   try {
@@ -356,6 +530,15 @@ export async function handleAsk(req: Request, env: AskEnv): Promise<Response> {
   } catch (error) {
     console.error(JSON.stringify({ evt: 'ask_corpus_unavailable', reason: error instanceof CorpusError ? error.message : 'unknown' }));
     return json({ error: 'unavailable' }, 503);
+  }
+
+  if (estimateTokens(corpus, historyBytes) > TOKEN_BUDGET) {
+    // The article set alone is too large: no conversation can be answered within budget.
+    if (estimateTokens(corpus, 0) > TOKEN_BUDGET) {
+      console.error(JSON.stringify({ evt: 'ask_corpus_over_budget', estimate: estimateTokens(corpus, 0) }));
+      return json({ error: 'unavailable' }, 503);
+    }
+    return json({ error: 'conversation limit' }, 429);
   }
 
   let result: ModelResult;
@@ -366,5 +549,6 @@ export async function handleAsk(req: Request, env: AskEnv): Promise<Response> {
   }
 
   const reply = toReply(result, corpus);
-  return json({ status: 'answer', ...reply, signature: await signAnswer(env, reply.answer), followUpsLeft });
+  const signature = await signConversation(env, [...turns, { role: 'assistant', content: reply.answer }]);
+  return json({ status: 'answer', ...reply, signature, followUpsLeft });
 }

@@ -100,11 +100,22 @@ export function detectWalletArtifacts(text: string): ScanHit | null {
  * ordinary prose containing a 12-word run gets quarantined and silently lost.
  */
 export function scanForSecrets(text: string, wordlist: Set<string> = BIP39): ScanHit[] {
+  const plain = normaliseForScan(text);
   return [
-    detectMnemonic(text, wordlist),
-    detectHexKey(text),
-    detectWalletArtifacts(text),
+    detectMnemonic(plain, wordlist),
+    detectHexKey(plain),
+    detectWalletArtifacts(plain),
   ].filter((h): h is ScanHit => h !== null);
+}
+
+/**
+ * The text as a reader would see it. Compatibility forms (full-width letters,
+ * ligatures) become plain letters, and invisible format characters (zero-width
+ * spaces, soft hyphens, direction marks) are removed, so a phrase cannot be
+ * hidden from the detectors by characters nobody can see.
+ */
+export function normaliseForScan(text: string): string {
+  return text.normalize('NFKC').replace(/\p{Cf}/gu, '');
 }
 
 /**

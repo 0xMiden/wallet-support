@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { answerBlocks } from './ask';
-import { buildAskCorpus } from './askCorpus';
-import { helpCenterArticles } from './content';
-import { articleHref } from './routing';
+import { ASK_CORPUS_FILE, buildAskCorpus } from './askCorpus';
+import { findArticle, helpCenterArticles } from './content';
+import { parseRoute } from './routing';
+import type { HelpCenterRouteLookups } from './routing';
 import { scanForSecrets } from '../../worker/feedback/src/lib/secret-scan';
+import { ASK_CORPUS_PATH, parseCorpus } from '../../worker/feedback/src/ask/corpus-format';
+import { MAX_HISTORY_BYTES, TOKEN_BUDGET, estimateTokens } from '../../worker/feedback/src/ask/limits';
 
 const sources = import.meta.glob<string>('./content/*.md', { query: '?raw', import: 'default', eager: true });
 
@@ -14,24 +17,56 @@ describe('Ask assistant article set', () => {
     expect(corpus.articles.map(article => article.id)).toEqual(helpCenterArticles.map(article => article.id));
   });
 
-  it('links each article to the address the Help Center opens it at', () => {
+  it('links each article to the address the Help Center actually opens it at', () => {
+    // Checked through the router the page uses, not the helper that made the link.
+    const lookups: HelpCenterRouteLookups = {
+      hasCategory: categoryId => helpCenterArticles.some(article => article.subcategory === categoryId),
+      hasArticle: (categoryId, articleId) => findArticle(helpCenterArticles, categoryId, articleId) !== undefined,
+      hasGlossaryEntry: () => false
+    };
     for (const article of corpus.articles) {
       const page = helpCenterArticles.find(entry => entry.id === article.id);
-      expect(article.href).toBe(articleHref(page?.subcategory ?? '', article.id));
+      expect(parseRoute(article.href, lookups), article.href).toEqual({ view: 'category', categoryId: page?.subcategory, articleId: article.id });
     }
   });
 
-  it('keeps the article text, with images reduced to their descriptions', () => {
+  it('is read by the Worker exactly as the site writes it', () => {
+    // The file goes through JSON, as it does on its way to the Worker.
+    const read = parseCorpus(JSON.parse(JSON.stringify(corpus)));
+    expect(read.articles.map(article => article.id)).toEqual(corpus.articles.map(article => article.id));
+    expect(ASK_CORPUS_PATH).toBe(`/${ASK_CORPUS_FILE}`);
+  });
+
+  it('carries only the fields the assistant needs, nothing from the frontmatter', () => {
+    for (const article of corpus.articles) {
+      expect(Object.keys(article).sort(), article.id).toEqual(['bodies', 'href', 'id', 'platforms', 'section', 'title']);
+    }
+  });
+
+  it('stays small enough that a full conversation keeps the prompt under the model\'s next price tier', () => {
+    // The Worker's own estimate, with the longest history it accepts.
+    expect(estimateTokens(parseCorpus(corpus).text, MAX_HISTORY_BYTES)).toBeLessThanOrEqual(TOKEN_BUDGET);
+  });
+
+  it('keeps the article text, with no image left in it', () => {
     for (const article of corpus.articles) {
       const page = helpCenterArticles.find(entry => entry.id === article.id);
       expect(article.platforms).toEqual(page?.platforms);
       for (const platform of article.platforms) {
-        const body = article.bodies[platform] ?? '';
-        expect(body, `${article.id} (${platform})`).not.toMatch(/!\[[^\]]*\]\(/);
-        const original = (page?.bodies[platform] ?? '').replace(/!\[([^\]]*)\]\([^)]*\)/g, (_m, alt: string) => (alt.trim() ? `[Image: ${alt.trim()}]` : ''));
-        expect(body, `${article.id} (${platform})`).toBe(original);
+        expect(article.bodies[platform] ?? '', `${article.id} (${platform})`).not.toMatch(/!\[[^\]]*\]\(/);
       }
     }
+  });
+
+  it('reduces an image to its description, drops one without, and leaves other brackets alone', () => {
+    const one = buildAskCorpus({
+      './content/99-sample.md': [
+        '---', 'id: sample', 'title: Sample', 'mainCategory: getting-started', 'subcategory: setup-and-basic-use',
+        'platforms: [extension-desktop]', '---', '',
+        'Before ![The Send button](E01-send.png) after.', '', 'Gone: ![](E02-x.png) here.', '', 'See [the guide](#a/b) and [this].'
+      ].join('\n')
+    }).articles[0];
+    expect(one?.bodies['extension-desktop']).toBe('Before [Image: The Send button] after.\n\nGone:  here.\n\nSee [the guide](#a/b) and [this].');
   });
 });
 

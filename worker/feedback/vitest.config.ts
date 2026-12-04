@@ -66,6 +66,9 @@ export default defineConfig({
           // .dev.vars, which the pool also reads. The Ask tests opt in with
           // their own env.
           ASK_ENABLED: 'false',
+          // Small, so the cap tests reach them; each Ask test gets its own counter.
+          ASK_GLOBAL_PER_HOUR: '12',
+          ASK_GLOBAL_PER_DAY: '12',
           FLOOD_THRESHOLD: '4',
           FLOOD_WINDOW_MS: '3600000',
           // High enough that the publish gate never closes by accident;

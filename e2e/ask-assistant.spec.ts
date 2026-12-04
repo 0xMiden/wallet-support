@@ -60,9 +60,35 @@ async function answer(page: Page, ...replies: Reply[]) {
   return sent;
 }
 
+const PHRASE = 'abandon ability able about above absent absorb abstract absurd abuse access accident';
+const ARTICLE = 'How do I restore my wallet with a recovery phrase?';
+const DARK_RING = 'rgb(168, 74, 24)';
+
 const launcher = (page: Page) => page.getByRole('button', { name: 'Ask a Question' });
 const panel = (page: Page) => page.getByRole('dialog', { name: 'Ask a Question' });
 const field = (page: Page) => panel(page).getByRole('textbox', { name: 'Your question' });
+
+/**
+ * Tabs through a modal: focus is always inside `selector`, or past its last
+ * control on the browser's own toolbar (the page shows <body> focused then),
+ * never on the page behind. Two rounds, so it comes back in after leaving.
+ */
+async function expectTabStaysIn(page: Page, selector: string, label: string) {
+  let returned = 0;
+  let left = false;
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press('Tab');
+    const where = await page.evaluate(sel => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return 'browser';
+      return el.closest(sel) ? 'inside' : `outside: ${el.outerHTML.slice(0, 80)}`;
+    }, selector);
+    expect(where, `${label}, Tab ${i + 1}`).toMatch(/^(inside|browser)$/);
+    if (where === 'browser') left = true;
+    else if (left) returned++;
+  }
+  expect(returned, `${label}: focus comes back into the panel`).toBeGreaterThan(0);
+}
 
 async function ask(page: Page, question: string) {
   await field(page).fill(question);
@@ -84,7 +110,7 @@ test('opens from the launcher with the field focused, and answers with steps and
   const reply = panel(page).locator('.help-ask-answer').last();
   await expect(reply.locator('ol > li')).toHaveCount(3);
   await expect(reply.getByRole('link', { name: 'How do I restore my wallet with a recovery phrase?' }))
-    .toHaveAttribute('href', '/#security-and-recovery/how-do-i-restore-my-wallet-with-a-recovery-phrase');
+    .toHaveAttribute('href', '#security-and-recovery/how-do-i-restore-my-wallet-with-a-recovery-phrase');
   await expect(reply.getByRole('link', { name: /Contact Support/ })).toHaveCount(0);
 });
 
@@ -116,13 +142,31 @@ test('sends each earlier answer back with its signature', async ({ page }) => {
   });
 });
 
-test('takes a blocked recovery phrase off the screen and out of the conversation', async ({ page }) => {
+test('keeps a recovery phrase on the device: never sent, never shown, never announced', async ({ page }) => {
+  const sent = await answer(page, GREETING);
+  await page.goto('/');
+  await launcher(page).click();
+
+  await field(page).fill(`Is this right? ${PHRASE}`);
+  await field(page).press('Enter');
+  await expect(panel(page).getByRole('alert')).toContainText("so it wasn't sent");
+  await expect(panel(page).locator('.help-ask-question')).toHaveCount(0);
+  await expect(field(page)).toHaveValue('');
+  await expect(panel(page).locator('.help-ask-log')).not.toContainText('abandon');
+  expect(sent).toHaveLength(0);
+
+  await ask(page, 'hi');
+  expect((sent[0] as { messages: unknown[] }).messages).toEqual([{ role: 'user', content: 'hi' }]);
+});
+
+test('takes a question the server blocked off the screen and out of the conversation', async ({ page }) => {
+  // The server checks again; this is the rare case it catches what the page did not.
   const sent = await answer(page, { status: 'blocked' }, GREETING);
   await page.goto('/');
   await launcher(page).click();
 
-  await ask(page, 'abandon ability able about above absent absorb abstract absurd abuse access accident');
-  await expect(panel(page).getByRole('alert')).toContainText("wasn't sent");
+  await ask(page, 'Something the server refuses');
+  await expect(panel(page).getByRole('alert')).toContainText("wasn't answered or kept");
   await expect(panel(page).locator('.help-ask-question')).toHaveCount(0);
 
   await ask(page, 'hi');
@@ -238,4 +282,186 @@ test('the open panel and the End chat card pass axe', async ({ page }) => {
   await panel(page).getByRole('button', { name: 'End chat' }).click();
   const cardAxe = await new AxeBuilder({ page }).include('.help-ask-confirm').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(cardAxe.violations.map(v => v.id)).toEqual([]);
+});
+
+test('a cited article opens without a reload, keeping the chat and the chosen platform', async ({ page }) => {
+  // Opening an article clears a search (?q=), as every article link in the Help Center does; the platform stays.
+  for (const start of ['/?platform=mobile', '/?q=restore']) {
+    await answer(page, RESTORE);
+    await page.goto(start);
+    await page.evaluate(() => { (window as unknown as { marker: string }).marker = 'same page'; });
+    await launcher(page).click();
+    await ask(page, 'How do I restore my wallet?');
+
+    await panel(page).getByRole('link', { name: ARTICLE }).click();
+    await expect(page.locator('h1')).toHaveText(ARTICLE);
+    expect(await page.evaluate(() => (window as unknown as { marker?: string }).marker), start).toBe('same page');
+    expect(new URL(page.url()).searchParams.get('platform'), start).toBe(new URL(start, 'http://x').searchParams.get('platform'));
+    await expect(panel(page).locator('.help-ask-question')).toHaveCount(1);
+    await page.unroute('**/api/ask');
+  }
+});
+
+test('an arriving answer does not pull focus back from where the reader went', async ({ page }) => {
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/api/ask', async route => {
+    await gate;
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...RESTORE, followUpsLeft: 30 }) });
+  });
+  await page.goto('/');
+  await launcher(page).click();
+  await field(page).fill('How do I restore my wallet?');
+  await field(page).press('Enter');
+
+  const elsewhere = page.locator('#help-center-content a[href^="#"]').first();
+  await elsewhere.focus();
+  release();
+  await expect(panel(page).locator('.help-ask-pending')).toHaveCount(0);
+  await expect(elsewhere).toBeFocused();
+});
+
+test('the darker focus ring shows on the header, answer links and the send button', async ({ page }) => {
+  await answer(page, RESTORE);
+  await page.goto('/');
+  await launcher(page).click();
+  await ask(page, 'How do I restore my wallet?');
+  const ring = () => page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineColor);
+
+  await field(page).focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(panel(page).getByRole('link', { name: ARTICLE })).toBeFocused();
+  expect(await ring()).toBe(DARK_RING);
+
+  await field(page).fill('And on my phone?');
+  await page.keyboard.press('Tab');
+  await expect(panel(page).getByRole('button', { name: 'Send question' })).toBeFocused();
+  expect(await ring()).toBe(DARK_RING);
+
+  await panel(page).getByRole('button', { name: 'End chat' }).focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(panel(page).getByRole('button', { name: 'End chat' })).toBeFocused();
+  expect(await ring()).toBe(DARK_RING);
+});
+
+test('where the panel fills the screen it is modal: Tab stays inside it', async ({ page }) => {
+  for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    await answer(page, RESTORE);
+    await page.setViewportSize(size);
+    await page.goto('/');
+    await launcher(page).click();
+    await expect(panel(page)).toHaveAttribute('aria-modal', 'true');
+    expect(await panel(page).boundingBox(), JSON.stringify(size)).toMatchObject({ x: 0, y: 0, ...size });
+
+    // The article behind is out of reach: it, or an element around it, is inert.
+    expect(await page.evaluate(() => !!document.getElementById('help-center-content')?.closest('[inert]'))).toBe(true);
+    await expectTabStaysIn(page, '.help-ask', JSON.stringify(size));
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[inert]').filter({ hasNot: page.locator('.help-ask') })).toHaveCount(0);
+    await page.unroute('**/api/ask');
+  }
+});
+
+test('on a wide screen the panel is not modal, except while End chat? is asked', async ({ page }) => {
+  await answer(page, RESTORE);
+  await page.goto('/');
+  await launcher(page).click();
+  await expect(panel(page)).toHaveAttribute('aria-modal', 'false');
+  await ask(page, 'How do I restore my wallet?');
+
+  await panel(page).getByRole('button', { name: 'End chat' }).click();
+  await expect(panel(page)).toHaveAttribute('aria-modal', 'true');
+  await expectTabStaysIn(page, '.help-ask-confirm', 'End chat?');
+});
+
+test('Back to top steps out while the panel is open', async ({ page }) => {
+  await answer(page, RESTORE);
+  await page.goto('/#security-and-recovery/how-do-i-restore-my-wallet-with-a-recovery-phrase');
+  await page.mouse.wheel(0, 4000);
+  const toTop = page.locator('.help-center-to-top');
+  await expect(toTop).toHaveClass(/is-visible/);
+  await launcher(page).click();
+  await expect(toTop).toHaveCSS('visibility', 'hidden');
+});
+
+test('says busy when the limit for everyone is reached, and keeps the question', async ({ page }) => {
+  await page.route('**/api/ask', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"busy"}' }));
+  await page.goto('/');
+  await launcher(page).click();
+  await field(page).fill('How do I restore my wallet?');
+  await field(page).press('Enter');
+  await expect(panel(page).getByRole('alert')).toContainText('is busy right now');
+  await expect(field(page)).toHaveValue('How do I restore my wallet?');
+});
+
+test('a conversation the server no longer accepts ends cleanly instead of asking to retry', async ({ page }) => {
+  let n = 0;
+  await page.route('**/api/ask', route => (n++ === 0
+    ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...RESTORE, followUpsLeft: 30 }) })
+    : route.fulfill({ status: 400, contentType: 'application/json', body: '{"error":"bad conversation"}' })));
+  await page.goto('/');
+  await launcher(page).click();
+  await ask(page, 'How do I restore my wallet?');
+  await ask(page, 'And then?');
+
+  await expect(panel(page).getByRole('status')).toContainText("This chat can't continue. End it to start a new one");
+  await expect(field(page)).toBeDisabled();
+  await expect(panel(page).getByRole('button', { name: 'End chat' })).toBeFocused();
+  await expect(panel(page).getByText('Shorten it')).toHaveCount(0);
+});
+
+test('at the last follow-up the limit is announced and End chat takes focus', async ({ page }) => {
+  await page.route('**/api/ask', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...RESTORE, followUpsLeft: 0 }) }));
+  await page.goto('/');
+  await launcher(page).click();
+  await ask(page, 'How do I restore my wallet?');
+
+  await expect(panel(page).getByRole('status')).toContainText('That is the limit for this conversation');
+  await expect(field(page)).toBeDisabled();
+  await expect(panel(page).getByRole('button', { name: 'End chat' })).toBeFocused();
+
+  // Reopened at the limit, focus lands on End chat, not on the disabled field.
+  await page.keyboard.press('Escape');
+  await launcher(page).click();
+  await expect(panel(page).getByRole('button', { name: 'End chat' })).toBeFocused();
+});
+
+test('ending the chat stops an answer still on its way', async ({ page }) => {
+  const requests: import('@playwright/test').Request[] = [];
+  await page.route('**/api/ask', async route => { requests.push(route.request()); /* never answered */ });
+  await page.goto('/');
+  await launcher(page).click();
+  await field(page).fill('How do I restore my wallet?');
+  await field(page).press('Enter');
+  await expect.poll(() => requests.length).toBe(1);
+
+  const failed = page.waitForEvent('requestfailed', request => request.url().endsWith('/api/ask'));
+  await panel(page).getByRole('button', { name: 'End chat' }).click();
+  await page.getByRole('alertdialog', { name: 'End chat?' }).getByRole('button', { name: 'Yes' }).click();
+  expect((await failed).failure()).not.toBeNull();
+});
+
+test('the header search points to the assistant only on pages that have it', async ({ page }) => {
+  await page.goto('/topics');
+  await page.getByRole('button', { name: 'Search the Help Center' }).click();
+  await page.getByRole('combobox').fill('zzqx');
+  await expect(page.getByRole('dialog')).toContainText('No articles match “zzqx”. Try another word.');
+  await expect(page.getByRole('dialog')).not.toContainText('Bread Assistant');
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Search the Help Center' }).click();
+  await page.getByRole('combobox').fill('zzqx');
+  await expect(page.getByRole('dialog')).toContainText('or ask Bread Assistant');
+});
+
+test('the question box has an edge you can see, which turns orange while you type', async ({ page }) => {
+  await page.goto('/');
+  await launcher(page).click();
+  const box = panel(page).locator('.help-ask-form');
+
+  await panel(page).getByRole('button', { name: 'End chat' }).focus();
+  await expect(box).toHaveCSS('border-top-color', 'rgb(148, 148, 148)');
+  await field(page).focus();
+  await expect(box).toHaveCSS('border-top-color', DARK_RING);
 });

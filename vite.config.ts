@@ -7,6 +7,7 @@ import { loadEnv } from 'vite';
 
 import { routeCsp } from './worker/feedback/src/lib/security-headers';
 import { ASK_CORPUS_FILE, buildAskCorpus } from './src/help-center/askCorpus';
+import { parseCorpus } from './worker/feedback/src/ask/corpus-format';
 
 /*
  * The articles the Ask assistant answers from, read from the same Markdown files
@@ -20,7 +21,10 @@ function askCorpusSource(): string {
       .filter(file => file.endsWith('.md'))
       .map(file => [`./content/${file}`, readFileSync(`${directory}${file}`, 'utf8')])
   );
-  return JSON.stringify(buildAskCorpus(modules));
+  const json = JSON.stringify(buildAskCorpus(modules));
+  // Read back with the Worker's own parser: a file it would refuse fails the build, not production.
+  parseCorpus(JSON.parse(json));
+  return json;
 }
 
 /*
@@ -65,6 +69,11 @@ export default defineConfig(({ command, mode }) => {
   }
 
   const { 'Content-Security-Policy': siteCsp = '', ...headers } = pagesHeaders();
+  // Bread Assistant ships only in a build made with VITE_ASK_ENABLED=true
+  // (src/help-center/askFlag.ts). Without it, the assistant's component is
+  // swapped for an empty one and its article set is not written, so the site
+  // carries none of its code, styles or files.
+  const askEnabled = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_').VITE_ASK_ENABLED === 'true';
 
   return {
     plugins: [react(), {
@@ -84,7 +93,7 @@ export default defineConfig(({ command, mode }) => {
     }, {
       name: 'ask-corpus',
       generateBundle() {
-        this.emitFile({ type: 'asset', fileName: ASK_CORPUS_FILE, source: askCorpusSource() });
+        if (askEnabled) this.emitFile({ type: 'asset', fileName: ASK_CORPUS_FILE, source: askCorpusSource() });
       }
     }, {
       name: 'route-csp',
@@ -98,6 +107,12 @@ export default defineConfig(({ command, mode }) => {
         });
       }
     }],
+    resolve: {
+      alias: askEnabled ? [] : [{
+        find: /^\.\/AskAssistant$/,
+        replacement: fileURLToPath(new URL('./src/help-center/AskAssistantOff.tsx', import.meta.url))
+      }]
+    },
     build: {
       target: 'es2022'
     },

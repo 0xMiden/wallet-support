@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 
 /**
@@ -20,4 +23,26 @@ test('the shipped build has no assistant, and nothing points to one', async ({ p
   await page.getByRole('combobox').fill('zzqx');
   await expect(page.getByRole('dialog')).toContainText('No articles match “zzqx”. Try another word.');
   await expect(page.getByRole('dialog')).not.toContainText('Bread Assistant');
+});
+
+/**
+ * The page above could pass while the assistant's code still ships unused. So
+ * the built files themselves are read: no script or stylesheet may carry the
+ * assistant's styles, its endpoint, its name or its recovery-phrase wordlist,
+ * and its article set is not written. (dist/ is what `yarn build` made for this
+ * suite, the same files a deploy uploads.)
+ */
+test('the shipped build carries none of the assistant: no code, styles, wordlist or article set', () => {
+  const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+  const assets = readdirSync(join(dist, 'assets')).filter(file => /\.(js|css)$/.test(file));
+  expect(assets.length).toBeGreaterThan(0);
+  for (const file of assets) {
+    const text = readFileSync(join(dist, 'assets', file), 'utf8');
+    for (const marker of ['help-ask', '/api/ask', 'Bread Assistant', 'Ask a Question']) {
+      expect(text, `${file}: ${marker}`).not.toContain(marker);
+    }
+    // The BIP-39 list the assistant checks questions against starts with "abandon" and ends with "zoo".
+    expect(/["'`]abandon["'`]/.test(text) && /["'`]zoo["'`]/.test(text), `${file}: wordlist`).toBe(false);
+  }
+  expect(readdirSync(dist)).not.toContain('ask-corpus.json');
 });

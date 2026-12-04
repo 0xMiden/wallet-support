@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { FormEvent, KeyboardEvent } from 'react';
+import type { FormEvent, KeyboardEvent, MouseEvent } from 'react';
+import { scanForSecrets } from '../../worker/feedback/src/lib/secret-scan';
 import { AskError, MAX_FOLLOW_UPS, MAX_QUESTION_CHARS, answerBlocks, askQuestion } from './ask';
-import type { AskSource, AskTurn } from './ask';
+import type { AskErrorKind, AskSource, AskTurn } from './ask';
 import logo from './assets/bread-logo.svg';
 import { ArrowIcon } from './HelpCenterHome';
 import { CONTACT_SUPPORT_URL } from './links';
@@ -21,18 +22,26 @@ interface AnswerEntry {
 }
 type Entry = QuestionEntry | AnswerEntry;
 
-type Notice = 'blocked' | 'rate-limited' | 'unavailable' | 'invalid' | null;
+type Notice = 'kept-back' | 'blocked' | Exclude<AskErrorKind, 'limit' | 'ended'> | null;
 
 const NOTICES: Readonly<Record<Exclude<Notice, null>, string>> = {
-  blocked:
+  // Caught on this device: it never left it.
+  'kept-back':
     "That looks like a recovery phrase or key, so it wasn't sent. Never share it with anyone, including Bread support.",
+  // Caught by the server's own check, which runs as well: it reached Bread, but was not answered or kept.
+  blocked:
+    "That looks like a recovery phrase or key, so it wasn't answered or kept. Never share it with anyone, including Bread support.",
   'rate-limited': "You've asked a lot of questions in the last hour. Try again later, or contact support.",
+  busy: `${ASSISTANT_NAME} is busy right now. Try again later, search the Help Center, or contact support.`,
   unavailable: `${ASSISTANT_NAME} isn't available right now. Search the Help Center, or contact support.`,
   invalid: "That question couldn't be sent. Shorten it and try again."
 };
 
-/** The width at which the panel fills the screen (the 620 breakpoint in ask.css). */
-const FULL_SCREEN = '(max-width: 620px)';
+/**
+ * When the panel fills the screen (ask.css): a phone held upright, or a short
+ * screen on its side. There it is modal, and the page behind it is made inert.
+ */
+const FULL_SCREEN = '(max-width: 620px), (max-height: 500px) and (orientation: landscape)';
 
 /** What the server is sent: the conversation so far, never a blocked question. */
 function history(entries: readonly Entry[]): AskTurn[] {
@@ -71,7 +80,37 @@ function MinimiseIcon() {
 /** React 18 does not know `inert` yet; passed as an empty string it is set as a plain attribute. */
 const inertWhile = (on: boolean) => (on ? ({ inert: '' } as Record<string, string>) : {});
 
-function Answer({ entry, onFollowLink }: { readonly entry: AnswerEntry; readonly onFollowLink: () => void }) {
+/**
+ * Makes everything on the page except `keep` inert: each sibling of `keep` and
+ * of every element above it, up to <body>. Returns the undo. Elements that were
+ * already inert are left as they were.
+ */
+function inertOutside(keep: HTMLElement): () => void {
+  const made: Element[] = [];
+  for (let node: HTMLElement | null = keep; node && node !== document.body; node = node.parentElement) {
+    for (const sibling of Array.from(node.parentElement?.children ?? [])) {
+      if (sibling === node || sibling.hasAttribute('inert') || sibling.tagName === 'SCRIPT') continue;
+      sibling.setAttribute('inert', '');
+      made.push(sibling);
+    }
+  }
+  return () => { for (const element of made) element.removeAttribute('inert'); };
+}
+
+/** The focused element is the page itself, or inside `container`: a safe place to move focus from. */
+const focusIsIdleOrIn = (container: HTMLElement | null) =>
+  document.activeElement === document.body || document.activeElement === null || !!container?.contains(document.activeElement);
+
+/** Browsers without `field-sizing: content` grow the question field by script instead. */
+const FIELD_SIZING = typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content');
+
+function fitField(field: HTMLTextAreaElement | null) {
+  if (FIELD_SIZING || !field) return;
+  field.style.height = 'auto';
+  field.style.height = `${field.scrollHeight}px`;
+}
+
+function Answer({ entry, onFollowLink }: { readonly entry: AnswerEntry; readonly onFollowLink: (event: MouseEvent<HTMLAnchorElement>, href: string) => void }) {
   return (
     <li className="help-ask-answer">
       <span className="help-center-visually-hidden">{ASSISTANT_NAME}: </span>
@@ -85,11 +124,14 @@ function Answer({ entry, onFollowLink }: { readonly entry: AnswerEntry; readonly
           <p className="help-ask-sources-label">From the Help Center</p>
           <ul>
             {entry.sources.map(source => (
-              <li key={source.id}><a href={`/${source.href}`} onClick={onFollowLink}>{source.title}</a></li>
+              // A bare #route: the page's own address and settings (?platform=, ?q=) stay, so
+              // following it is a step inside the Help Center, not a reload that ends the chat.
+              <li key={source.id}><a href={source.href} onClick={event => onFollowLink(event, source.href)}>{source.title}</a></li>
             ))}
           </ul>
         </div>
       ) : entry.offerSupport ? (
+        // A new tab on purpose: the contact form is a page of its own, and opening it here would end the chat.
         <a className="help-ask-contact" href={CONTACT_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
           Contact Support<ArrowIcon />
         </a>
@@ -106,24 +148,33 @@ export interface AskAssistantProps {
  * Bread Assistant: a floating "Ask a Question" button that opens a chat panel,
  * answered from the Help Center articles.
  *
- * The panel is not modal on a wide screen, so the article behind it stays
- * readable and usable; on a phone it fills the screen. It is mounted once by the
- * Help Center shell, so the conversation survives opening a cited article.
+ * On a wide screen the panel is not modal, so the article behind it stays
+ * readable and usable. Where it fills the screen (a phone, or a short screen on
+ * its side) it is modal and the page behind it is inert, as it is behind the
+ * "End chat?" question at any size. It is mounted once by the Help Center
+ * shell, so the conversation survives opening a cited article.
  *
- * Answers are plain text, rendered as text, and their links come from the
- * server's own article list. A conversation allows MAX_FOLLOW_UPS questions
- * after the first; the server enforces the same limit.
+ * A question is checked for a recovery phrase on this device before it is sent;
+ * the server checks again. Answers are plain text, rendered as text, and their
+ * links come from the server's own article list. A conversation allows
+ * MAX_FOLLOW_UPS questions after the first; the server enforces the same limit
+ * and says how many are left.
  */
 export function AskAssistant({ platform }: AskAssistantProps) {
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<readonly Entry[]>([]);
   const [limitReached, setLimitReached] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [serverLeft, setServerLeft] = useState<number | null>(null);
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [confirmingEnd, setConfirmingEnd] = useState(false);
+  const [fullScreen, setFullScreen] = useState(() => window.matchMedia?.(FULL_SCREEN).matches ?? false);
   // Bumped when a chat ends, so an answer still on its way to the old chat is dropped.
   const conversation = useRef(0);
+  const request = useRef<AbortController | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const keepRef = useRef<HTMLButtonElement>(null);
   const endRef = useRef<HTMLButtonElement>(null);
@@ -134,12 +185,33 @@ export function AskAssistant({ platform }: AskAssistantProps) {
   const titleId = useId();
 
   const asked = entries.filter(entry => entry.kind === 'question').length;
-  const followUpsLeft = Math.max(0, MAX_FOLLOW_UPS - Math.max(0, asked - 1));
-  const closed = limitReached || (asked > 0 && followUpsLeft === 0);
+  // The server's count once it has given one; until then, the page's own.
+  const followUpsLeft = serverLeft ?? Math.max(0, MAX_FOLLOW_UPS - Math.max(0, asked - 1));
+  const closed = ended || limitReached || (asked > 0 && followUpsLeft === 0);
+  const modal = open && (fullScreen || confirmingEnd);
 
-  // Opening puts the reader in the question field.
+  // Follows the screen: the panel is modal only while it fills it.
   useEffect(() => {
-    if (open) inputRef.current?.focus();
+    const query = window.matchMedia?.(FULL_SCREEN);
+    if (!query) return;
+    const update = () => setFullScreen(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  // While modal, nothing behind the panel can be reached by Tab, swipe or a screen reader.
+  useEffect(() => {
+    if (!modal || !panelRef.current) return;
+    return inertOutside(panelRef.current);
+  }, [modal]);
+
+  // Opening puts the reader in the question field, or on End chat once the chat can take no more.
+  useEffect(() => {
+    if (!open) return;
+    if (closed) endRef.current?.focus();
+    else inputRef.current?.focus();
+    // Only on opening: later changes move focus themselves.
   }, [open]);
 
   // The newest message stays in view.
@@ -147,6 +219,9 @@ export function AskAssistant({ platform }: AskAssistantProps) {
     const log = logRef.current;
     if (log) log.scrollTop = log.scrollHeight;
   }, [entries, pending, notice, open]);
+
+  // The field shrinks back when it is emptied, where the browser cannot size it itself.
+  useEffect(() => { fitField(inputRef.current); }, [draft]);
 
   /** Minimise: the panel goes, the conversation stays for when the reader comes back. */
   const close = () => {
@@ -160,7 +235,7 @@ export function AskAssistant({ platform }: AskAssistantProps) {
    * but only when there is something to lose: an empty chat just closes.
    */
   const askToEnd = () => {
-    if (entries.length === 0 && !limitReached && !draft.trim()) {
+    if (entries.length === 0 && !limitReached && !ended && !draft.trim()) {
       close();
       return;
     }
@@ -169,8 +244,13 @@ export function AskAssistant({ platform }: AskAssistantProps) {
 
   const endChat = () => {
     conversation.current += 1;
+    // An answer still on its way is no longer wanted: stop it, so it is not paid for or counted.
+    request.current?.abort();
+    request.current = null;
     setEntries([]);
     setLimitReached(false);
+    setEnded(false);
+    setServerLeft(null);
     setDraft('');
     setNotice(null);
     setPending(false);
@@ -188,24 +268,56 @@ export function AskAssistant({ platform }: AskAssistantProps) {
     if (confirmingEnd) keepRef.current?.focus();
   }, [confirmingEnd]);
 
-  // On a phone the panel covers the article a source link opens, so it steps aside.
-  const followLink = () => {
-    if (window.matchMedia?.(FULL_SCREEN).matches) setOpen(false);
+  /**
+   * A cited article. On a full screen the panel covers the article, so it steps
+   * aside and the article takes focus. An article that is already open does not
+   * change the address, so it is brought into view instead.
+   */
+  const followLink = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    const already = window.location.hash === href;
+    if (already) {
+      event.preventDefault();
+      window.scrollTo({ top: 0 });
+    }
+    if (!fullScreen) return;
+    setOpen(false);
+    requestAnimationFrame(() => document.getElementById('help-center-content')?.focus());
+  };
+
+  /** After an answer or a refusal: back to the field, unless the reader has moved on. */
+  const settleFocus = (nowClosed: boolean) => {
+    requestAnimationFrame(() => {
+      if (!focusIsIdleOrIn(panelRef.current)) return;
+      if (nowClosed) endRef.current?.focus();
+      else inputRef.current?.focus();
+    });
   };
 
   const send = async () => {
     const question = draft.trim();
     if (!question || pending || closed) return;
 
+    // Checked here first, so a recovery phrase never leaves this device. It is
+    // not shown in the conversation or announced, and the field is cleared.
+    if (scanForSecrets(question).length > 0) {
+      setDraft('');
+      setNotice('kept-back');
+      settleFocus(false);
+      return;
+    }
+
     const before = entries;
     const thisConversation = conversation.current;
+    const controller = new AbortController();
+    request.current = controller;
     setNotice(null);
     setPending(true);
     setEntries([...before, { kind: 'question', text: question }]);
     setDraft('');
 
+    let nowClosed = false;
     try {
-      const result = await askQuestion(platform, [...history(before), { role: 'user', content: question }]);
+      const result = await askQuestion(platform, [...history(before), { role: 'user', content: question }], controller.signal);
       if (conversation.current !== thisConversation) return;
       if (result.status === 'blocked') {
         // The question is taken off the screen as well as out of the
@@ -214,20 +326,32 @@ export function AskAssistant({ platform }: AskAssistantProps) {
         setNotice('blocked');
       } else {
         setEntries([...before, { kind: 'question', text: question }, { kind: 'answer', answered: result.answered, text: result.answer, sources: result.sources, offerSupport: result.offerSupport, signature: result.signature }]);
+        if (result.followUpsLeft !== null) {
+          setServerLeft(result.followUpsLeft);
+          nowClosed = result.followUpsLeft === 0;
+        }
       }
     } catch (error) {
       if (conversation.current !== thisConversation) return;
       setEntries(before);
-      if (error instanceof AskError && error.kind === 'limit') {
+      const kind = error instanceof AskError ? error.kind : 'unavailable';
+      if (kind === 'limit') {
         setLimitReached(true);
+        nowClosed = true;
+      } else if (kind === 'ended') {
+        // The server no longer accepts this conversation (it is over a day old, or
+        // the service changed its key). Retrying cannot help: the chat has to end.
+        setEnded(true);
+        nowClosed = true;
       } else {
         setDraft(question);
-        setNotice(error instanceof AskError && error.kind !== 'limit' ? error.kind : 'unavailable');
+        setNotice(kind);
       }
     } finally {
       if (conversation.current === thisConversation) {
+        request.current = null;
         setPending(false);
-        inputRef.current?.focus();
+        settleFocus(nowClosed);
       }
     }
   };
@@ -245,21 +369,24 @@ export function AskAssistant({ platform }: AskAssistantProps) {
     }
   };
 
-  // Esc minimises; while "End chat?" is showing, it answers No.
+  // Esc minimises; while "End chat?" is showing, it answers No. Not while a
+  // character is still being composed (Japanese, Chinese, Korean input), where
+  // Esc cancels the composition.
   const onPanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      if (confirmingEnd) keepChatting();
-      else close();
-    }
+    if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;
+    event.stopPropagation();
+    if (confirmingEnd) keepChatting();
+    else close();
   };
 
   // Counted down only near the end; a running count from 30 is noise.
-  const status = asked === 0 || (!closed && followUpsLeft > 5)
-    ? null
-    : closed
-      ? 'That is the limit for this conversation. End the chat to start a new one'
-      : `${followUpsLeft} follow-up ${followUpsLeft === 1 ? 'question' : 'questions'} left`;
+  const status = ended
+    ? "This chat can't continue. End it to start a new one"
+    : asked === 0 || (!closed && followUpsLeft > 5)
+      ? null
+      : closed
+        ? 'That is the limit for this conversation. End the chat to start a new one'
+        : `${followUpsLeft} follow-up ${followUpsLeft === 1 ? 'question' : 'questions'} left`;
 
   return (
     <>
@@ -276,10 +403,11 @@ export function AskAssistant({ platform }: AskAssistantProps) {
       </button>
 
       <div
+        ref={panelRef}
         id={panelId}
         className={`help-ask${confirmingEnd ? ' is-confirming' : ''}`}
         role="dialog"
-        aria-modal="false"
+        aria-modal={modal ? 'true' : 'false'}
         aria-labelledby={titleId}
         hidden={!open}
         onKeyDown={onPanelKeyDown}
@@ -343,7 +471,8 @@ export function AskAssistant({ platform }: AskAssistantProps) {
             </button>
           </form>
           <p className="help-ask-meta">
-            {status ? <span>{status}. </span> : null}
+            {/* Always present, so a change to it is announced: the countdown, the limit, a chat that can't continue. */}
+            <span role="status">{status ? `${status}. ` : ''}</span>
             {ASSISTANT_NAME} is AI and can make mistakes. Check the linked articles.
           </p>
         </div>

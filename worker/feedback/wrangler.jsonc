@@ -145,6 +145,14 @@
     // Questions per IP per hour once it is on. The fallback in the
     // RateLimiter is lower, so a missing value fails tight.
     "ASK_RATE_LIMIT_PER_HOUR": "60",
+    // Questions from everyone together, so the bill has a ceiling. When a cap is
+    // reached the assistant answers "busy" until the next UTC hour or day.
+    "ASK_GLOBAL_PER_HOUR": "1000",
+    "ASK_GLOBAL_PER_DAY": "5000",
+    // Slack messages at 80% and 100% of the daily cap. Off for now (Ivan,
+    // 2026-12-04): on only with the literal "true" AND OPS_ALERT_WEBHOOK set,
+    // so setting the webhook for the feedback alerts does not turn these on.
+    "ASK_SLACK_ALERTS": "false",
 
     // Sign-in STARTS allowed per IP per 10 minutes. Read by the RateLimiter
     // Durable Object from its own env, never from a request -- see the note on

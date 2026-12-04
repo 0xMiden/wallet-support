@@ -18,6 +18,8 @@
   --help-panel-subtle: #f3f0ec;
   --help-fill-pressed: #e9e5e0;
   --help-line: rgb(63 63 63 / 10%);
+  /* The edge of a box the reader types into: 3.03:1 on the white panel, the 3:1 a field's edge needs (Ivan, 2026-12-04). */
+  --field-line: #949494;
   --help-muted: #6b6b6b;
   --help-copy: #3f3f3f;
   --text-strong: #3f3f3f;

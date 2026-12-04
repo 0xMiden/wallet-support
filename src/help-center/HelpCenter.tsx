@@ -8,7 +8,7 @@ import { helpCenterMainCategories } from './categories';
 import { HelpCenterBackToTop } from './HelpCenterBackToTop';
 import { HelpCenterFooter } from './HelpCenterFooter';
 import { HelpCenterGlossary } from './HelpCenterGlossary';
-import { ASK_ENABLED } from './ask';
+import { ASK_ENABLED } from './askFlag';
 import { AskAssistant } from './AskAssistant';
 import { HelpCenterHome } from './HelpCenterHome';
 import {

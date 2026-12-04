@@ -5,8 +5,8 @@ import { Search } from 'lucide-react';
 import { helpCenterMainCategories } from './categories';
 import { helpCenterArticles } from './content';
 import { articleHref, defaultPlatform, parsePlatform } from './routing';
-import { ASK_ENABLED } from './ask';
 import { searchHelpCenter } from './search';
+import { ASK_ENABLED } from './askFlag';
 
 /** Short enough to scan without scrolling on a laptop; the rest are a scroll away. */
 const SHOWN = 30;
@@ -35,7 +35,8 @@ function openArticle(href: string) {
  * one, Esc closes. It searches the same articles, the same way, as the search
  * on the home page.
  */
-export function HeaderSearch() {
+/** `askAvailable`: Bread Assistant is on this page, so an empty search can point to it. */
+export function HeaderSearch({ askAvailable = false }: { readonly askAvailable?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -151,7 +152,7 @@ export function HeaderSearch() {
             ) : (
               <div className="public-search-empty">
                 <Search aria-hidden="true" />
-                <p>{typed ? `No articles match “${query.trim()}”. ${ASK_ENABLED ? 'Try another word, or ask Bread Assistant.' : 'Try another word.'}` : 'Start typing to search'}</p>
+                <p>{typed ? `No articles match “${query.trim()}”. ${ASK_ENABLED && askAvailable ? 'Try another word, or ask Bread Assistant.' : 'Try another word.'}` : 'Start typing to search'}</p>
               </div>
             )}
           </div>
