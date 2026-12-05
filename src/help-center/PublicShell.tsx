@@ -4,6 +4,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Menu, X } from 'lucide-react';
 import { BreadBrand } from './BreadBrand';
 import { HeaderSearch } from './HeaderSearch';
+import { ASK_ENABLED } from './askFlag';
 import { CONTACT_SUPPORT_URL } from './links';
 import type { PublicRoute } from './publicRoute';
 
@@ -22,7 +23,8 @@ export function PublicShell({ active, children }: { active: PublicRoute; childre
           <a className="help-center-brand public-brand" href="/" aria-label="Bread Wallet Help Center home"><BreadBrand /><span className="help-center-visually-hidden">Bread Wallet</span></a>
           <div className="public-header-actions">
           <nav className="public-nav" aria-label="Primary navigation">{links}</nav>
-          <HeaderSearch />
+          {/* The assistant is mounted on the Help Center pages only, not on All topics or the contact form. */}
+          <HeaderSearch askAvailable={ASK_ENABLED && active === 'help'} />
           <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
             <Dialog.Trigger asChild><button type="button" className="public-menu-trigger" aria-label="Open site navigation"><Menu aria-hidden="true" /></button></Dialog.Trigger>
             <Dialog.Portal><Dialog.Overlay className="public-menu-overlay" /><Dialog.Content className="public-menu-content" aria-describedby={undefined}><div className="help-drawer-heading"><Dialog.Title>Help Center</Dialog.Title><Dialog.Close asChild><button type="button" className="help-drawer-close" aria-label="Close site navigation"><X aria-hidden="true" /></button></Dialog.Close></div><nav aria-label="Site navigation" onClick={() => setMenuOpen(false)}>{links}</nav></Dialog.Content></Dialog.Portal>

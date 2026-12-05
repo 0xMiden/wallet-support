@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import react from '@vitejs/plugin-react';
@@ -6,6 +6,26 @@ import { defineConfig } from 'vitest/config';
 import { loadEnv } from 'vite';
 
 import { routeCsp } from './worker/feedback/src/lib/security-headers';
+import { ASK_CORPUS_FILE, buildAskCorpus } from './src/help-center/askCorpus';
+import { parseCorpus } from './worker/feedback/src/ask/corpus-format';
+
+/*
+ * The articles the Ask assistant answers from, read from the same Markdown files
+ * the pages render (src/help-center/askCorpus.ts explains the shape). Written on
+ * every build, so a deploy can never pair new pages with an old article set.
+ */
+function askCorpusSource(): string {
+  const directory = fileURLToPath(new URL('./src/help-center/content/', import.meta.url));
+  const modules = Object.fromEntries(
+    readdirSync(directory)
+      .filter(file => file.endsWith('.md'))
+      .map(file => [`./content/${file}`, readFileSync(`${directory}${file}`, 'utf8')])
+  );
+  const json = JSON.stringify(buildAskCorpus(modules));
+  // Read back with the Worker's own parser: a file it would refuse fails the build, not production.
+  parseCorpus(JSON.parse(json));
+  return json;
+}
 
 /*
  * The headers Cloudflare Pages serves, read from public/_headers (the build
@@ -49,6 +69,11 @@ export default defineConfig(({ command, mode }) => {
   }
 
   const { 'Content-Security-Policy': siteCsp = '', ...headers } = pagesHeaders();
+  // Bread Assistant ships only in a build made with VITE_ASK_ENABLED=true
+  // (src/help-center/askFlag.ts). Without it, the assistant's component is
+  // swapped for an empty one and its article set is not written, so the site
+  // carries none of its code, styles or files.
+  const askEnabled = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_').VITE_ASK_ENABLED === 'true';
 
   return {
     plugins: [react(), {
@@ -66,6 +91,11 @@ export default defineConfig(({ command, mode }) => {
         }
       }
     }, {
+      name: 'ask-corpus',
+      generateBundle() {
+        if (askEnabled) this.emitFile({ type: 'asset', fileName: ASK_CORPUS_FILE, source: askCorpusSource() });
+      }
+    }, {
       name: 'route-csp',
       // The production Worker gives /feedback and /contact their own policy, for
       // Turnstile (worker/feedback/src/lib/security-headers.ts). Preview applies
@@ -77,6 +107,12 @@ export default defineConfig(({ command, mode }) => {
         });
       }
     }],
+    resolve: {
+      alias: askEnabled ? [] : [{
+        find: /^\.\/AskAssistant$/,
+        replacement: fileURLToPath(new URL('./src/help-center/AskAssistantOff.tsx', import.meta.url))
+      }]
+    },
     build: {
       target: 'es2022'
     },

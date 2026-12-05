@@ -29,6 +29,7 @@ import { withTheme } from './lib/theme';
 import { alertOverdue, purgeSpamAttachments, overdueCounts, opsConfig } from './lib/review-ops';
 import { assertWalletTarget, getGitHubToken, verifyGitHubInstallation } from './lib/github-auth';
 import { withRouteSecurityHeaders } from './lib/security-headers';
+import { handleAsk } from './ask/handler';
 
 export interface Env {
   ASSETS?: Fetcher;
@@ -124,6 +125,14 @@ export interface Env {
   ADMIN_EMAIL_DOMAINS?: string;
   /** Sign-in starts allowed per IP per 10 minutes. Floored at 1 in code. */
   ADMIN_AUTH_PER_WINDOW?: string;
+  /** The Help Center Ask assistant. Off unless exactly "true"; see src/ask/handler.ts. */
+  ASK_ENABLED?: string;
+  /** Questions allowed per IP per hour. Read by the RateLimiter, never from a request. */
+  ASK_RATE_LIMIT_PER_HOUR?: string;
+  /** Questions allowed per UTC hour from everyone together. Read by the RateLimiter, never from a request. */
+  ASK_GLOBAL_PER_HOUR?: string;
+  /** Questions allowed per UTC day from everyone together. */
+  ASK_GLOBAL_PER_DAY?: string;
   /**
    * Store Reviews classification. OFF unless the literal "true", the
    * convention PUBLISH_ENABLED and SPAM_GATE_ENABLED already follow, so a typo
@@ -220,14 +229,14 @@ const worker = {
     return withRouteSecurityHeaders(req, response);
   },
 
-  async fetchRaw(req: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
+  async fetchRaw(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     assertWalletTarget(env.TARGET_REPO);
     const url = new URL(req.url);
     const requestedPath = url.pathname;
     if (requestedPath === '/submit' || requestedPath === '/status') {
       const canonical = new URL(req.url);
       canonical.pathname = requestedPath === '/submit' ? '/api/feedback/submit' : '/api/feedback/status';
-      const response = await worker.fetchRaw(new Request(canonical, req), env, _ctx);
+      const response = await worker.fetchRaw(new Request(canonical, req), env, ctx);
       const headers = new Headers(response.headers);
       headers.set('deprecation', 'true');
       headers.set('link', `<${canonical.pathname}>; rel="successor-version"`);
@@ -604,6 +613,11 @@ const worker = {
       });
     }
 
+    // Matched before the catch-all below, which answers every other /api/ path
+    // with a 404. While ASK_ENABLED is not "true" it is never reached, so the
+    // route answers exactly like any unknown path, headers included.
+    if (requestedPath === '/api/ask' && env.ASK_ENABLED === 'true') return handleAsk(req, env, ctx);
+
     if (url.pathname !== '/submit' || req.method !== 'POST') {
       if (requestedPath.startsWith('/api/')) return json({ error: 'not found' }, 404);
       if (requestedPath.startsWith('/admin/')) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -933,7 +947,13 @@ export function positiveIntOr(raw: unknown, fallback: number): number {
 export class RateLimiter {
   constructor(
     private state: DurableObjectState,
-    private env: { RATE_LIMIT_PER_HOUR?: string; ADMIN_AUTH_PER_WINDOW?: string }
+    private env: {
+      RATE_LIMIT_PER_HOUR?: string;
+      ADMIN_AUTH_PER_WINDOW?: string;
+      ASK_RATE_LIMIT_PER_HOUR?: string;
+      ASK_GLOBAL_PER_HOUR?: string;
+      ASK_GLOBAL_PER_DAY?: string;
+    }
   ) {}
 
   /**
@@ -970,6 +990,17 @@ export class RateLimiter {
         windowMs: 3_600_000,
         limit: positiveIntOr(this.env.RATE_LIMIT_PER_HOUR, 5),
       };
+    } else if (path === '/ask') {
+      // Help Center questions. A conversation is up to 31 of them, so this
+      // is looser than /check, and kept apart so asking can never use up the
+      // feedback form's budget (or the other way round).
+      policy = {
+        key: 'hits:ask',
+        windowMs: 3_600_000,
+        limit: positiveIntOr(this.env.ASK_RATE_LIMIT_PER_HOUR, 20),
+      };
+    } else if (path === '/ask-global') {
+      return this.askGlobal(now, new URL(req.url).searchParams.get('alerts') === '1');
     } else {
       return new Response('unknown rate limit policy', { status: 400 });
     }
@@ -983,6 +1014,51 @@ export class RateLimiter {
     hits.push(now);
     await this.state.storage.put(policy.key, hits);
     return new Response('ok');
+  }
+
+  /**
+   * Help Center questions from everyone together: a cap per UTC hour and per
+   * UTC day, on one instance ("ask:global"). Fixed windows, so the whole state
+   * is one small record however many questions arrive, and the day resets at
+   * 00:00 UTC as the cap alert says.
+   *
+   * With `alerts`, the first question to reach 80% and 100% of the day's cap is
+   * marked, once each per UTC day, and the answer says which; the caller sends
+   * the alert. Without it nothing is marked, so turning alerts on later does
+   * not find the day already spent (the overdue alerts follow the same rule).
+   */
+  private async askGlobal(now: number, alerts: boolean): Promise<Response> {
+    // Fallbacks sit below the configured values: a missing var must fail tight.
+    const hourLimit = positiveIntOr(this.env.ASK_GLOBAL_PER_HOUR, 100);
+    const dayLimit = positiveIntOr(this.env.ASK_GLOBAL_PER_DAY, 500);
+    const stamp = new Date(now).toISOString();
+    const day = stamp.slice(0, 10);
+    const hour = stamp.slice(0, 13);
+
+    type Count = { day: string; dayCount: number; hour: string; hourCount: number; alerted: number[] };
+    const stored = await this.state.storage.get<Count>('ask:global');
+    const count: Count = stored ? { ...stored } : { day, dayCount: 0, hour, hourCount: 0, alerted: [] };
+    if (count.day !== day) Object.assign(count, { day, dayCount: 0, alerted: [] });
+    if (count.hour !== hour) Object.assign(count, { hour, hourCount: 0 });
+
+    const answer = (status: number, body: Record<string, unknown>) =>
+      new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+    if (count.dayCount >= dayLimit) return answer(429, { scope: 'day' });
+    if (count.hourCount >= hourLimit) return answer(429, { scope: 'hour' });
+
+    count.dayCount += 1;
+    count.hourCount += 1;
+    let alert: number | null = null;
+    if (alerts) {
+      for (const threshold of [80, 100]) {
+        if (count.dayCount >= Math.ceil((dayLimit * threshold) / 100) && !count.alerted.includes(threshold)) {
+          count.alerted = [...count.alerted, threshold];
+          alert = threshold;
+        }
+      }
+    }
+    await this.state.storage.put('ask:global', count);
+    return answer(200, { dayCount: count.dayCount, dayLimit, hourCount: count.hourCount, hourLimit, alert });
   }
 }
 
