@@ -73,6 +73,7 @@ Revised for Brian's 2026-10-23 launch support audit. Sixty-six articles. Existin
 | 65 | Why don't I see a token on Home? | Troubleshooting | Common issues |
 | 66 | How do I use my wallet on more than one device? | Manage wallet | Security and recovery |
 | 67 | What is local proving? | Manage wallet | Activity and transaction status |
+| 68 | How do I switch to post-quantum signing? | Guardian | Guardian protection |
 
 ## Articles
 
@@ -1097,7 +1098,7 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
    ![Bread's Burn submitted page, with the Done and View in Activities buttons](M17-send-out-burn-submitted.png)
 
-9. In **Activity**, tap the transfer to open it. The transfer is complete when its **Status** reads **Confirmed**. The USDC is then in your MetaMask wallet. If it shows **Burn confirmed**, or after two hours **Payout delayed**, and the USDC doesn't arrive, see *My USDC or USDCX bridge transfer hasn't arrived. Who can help?*
+9. In **Activity**, tap the transfer to open it. When its **Status** reads **Confirmed**, Circle reports the withdrawal as confirmed. When Circle also reports the payout transaction, **Receiving Tx** links to it. If it shows **Payout failed**, or the USDC doesn't arrive while it shows **Burn confirmed** or, after two hours, **Payout delayed**, see *My USDC or USDCX bridge transfer hasn't arrived. Who can help?*
 
    ![Bread's Transaction page for the transfer, with the status Confirmed](M17a-send-out-confirmed.png)
 
@@ -1120,7 +1121,7 @@ If you're unsure what happened, work through *What should I check if a bridge de
 
 Contact Circle when one side of the transfer is done and the other never arrived:
 
-- **Sending out of Bread:** Bread shows **Burn confirmed** or **Payout delayed**, or Miden Bridge shows **Withdrawal submitted**, but the USDC still hasn't reached the address on the other network.
+- **Sending out of Bread:** Bread shows **Burn confirmed**, **Payout delayed** or **Payout failed**, or Miden Bridge shows **Withdrawal submitted**, but the USDC still hasn't reached the address on the other network.
 - **Adding funds to Bread:** your external wallet shows the USDC deposit as successful, but Bread is still waiting for Circle to attest it, long after the arrival time Bread estimated.
 
 Circle Customer Care:
@@ -1468,3 +1469,32 @@ Bread uses delegated proof generation by default. To prove on your device instea
 Even with delegated proof generation on, Bread proves on your device when the remote service can't be reached. It shows **Proving service unavailable** and uses local proving until the service is back.
 
 See *What is delegated proof generation?*
+
+### 68. How do I switch to post-quantum signing?
+Category: Guardian › Guardian protection
+
+Post-quantum signing switches your everyday key and emergency key from ECDSA to Falcon, a signature scheme designed to resist attacks from quantum computers. Your address and funds stay the same.
+
+**Which Guardians support it**
+
+On Mainnet, only **LambdaClass** and **Para** support it right now. If your Guardian is **Koda** or **Gateway Operator**, switch Guardian first. See *How do I switch Guardian operators?*
+
+**Before you start**
+
+- Use Bread on only one device. If you've added others, remove them first. See *How do I use my wallet on more than one device?*
+- Keep some USDCX for the network fee.
+
+**Steps**
+
+1. Select **Profile** (the person icon), then select **Cryptography** under **Security**.
+2. Select **Switch signature scheme**. Next to it, Bread shows the scheme your keys use now, **ECDSA** or **Falcon**.
+3. Choose **Falcon**, marked **Post-quantum signing**, then select **Review switch**.
+4. On **Switch to Falcon**, check that **Everyday key** and **Recovery key** read **Falcon**, and that **Guardian acknowledgement** reads **ECDSA**. **Recovery key** is your emergency key. Check the **Maximum network fee**, then select **Confirm switch**.
+5. Wait while Bread switches your keys. If you removed your recovery phrase from this device, Bread asks you to enter it.
+6. When **Signature scheme switched** appears, select **Back to homepage**.
+
+If you leave before the switch finishes, **Cryptography** shows **View switch progress** until it's done.
+
+**Switch back to ECDSA**
+
+Follow the same steps, and choose **ECDSA** in step 3. The review page then reads **Switch to ECDSA**.
