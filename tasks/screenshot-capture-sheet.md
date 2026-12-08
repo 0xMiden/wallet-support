@@ -44,9 +44,46 @@ given screenshot came from, and "the store release" stops meaning anything as so
 | Extension, Settings FAQs | **1.17.1** | done, 2026-10-09, automated; E48 to E65, see *M. Settings* below |
 | Extension, mainnet audit | **1.17.6** | done, 2026-10-25, automated on mainnet; 23 retaken, see *Extension mainnet audit on 1.17.6* below |
 | Extension, 1.17.7 update | **1.17.7** | done, 2026-10-26, automated on mainnet; 22 retaken, see *Extension update to 1.17.7* below. Earn withdrawal not captured |
+| Mobile, 1.19.1 update | **1.19.1** | done, 2026-12-08, on Android over adb, M17a and M01 on Ivan's iPhone; 18 retaken, see *Mobile update to 1.19.1* below |
+| FAQ 91, post-quantum signing | **1.19.1** | done, 2026-12-08, Extension side panel; four new, E83 to E86, see *Post-quantum signing, FAQ 91* below |
 
 1.16.1 is what Settings reports in the build being captured. It supersedes the 1.16.0 this sheet carried,
 which came from the store listing — the installed build is the authority, not the listing.
+
+## Post-quantum signing, FAQ 91 (2026-12-08)
+
+Four new positions for FAQ 91, taken on **1.19.1** in the capture profile's side panel (360 × 858 at 1.5x, so
+540 × 1287, whole panel, registered full height like the other Extension captures):
+
+- **E83-pq-cryptography** (step 2): **Cryptography**, with **Switch signature scheme** reading **ECDSA**
+  (taken 2026-12-07, before the switch).
+- **E84-pq-choose-scheme** (step 3): the scheme choice with **Falcon** selected and **Review switch**.
+- **E85-pq-review-switch** (step 4): **Switch to Falcon**. The full account address under **Address** is
+  painted out with the card's white; the label stays.
+- **E86-pq-switched** (step 6): **Signature scheme switched**, after a real switch (Ivan's yes, 2026-12-08).
+
+**The capture wallet now uses Falcon.** Its **Cryptography** row reads **Falcon** from here on. To retake E83
+or E84 as they are, switch it back to ECDSA first (the same steps, choosing **ECDSA**).
+
+## Mobile update to 1.19.1 (2026-12-08)
+
+Taken on **1.19.1** on mainnet, on a Samsung SM-A276B running a debug build of the `v1.19.1` tag (the
+release plus the intercom fallback and a `.debug` app id), with `adb exec-out screencap`. Each capture is
+cropped of the status and navigation bars and scaled to 540 wide. Addresses are removed rather than
+blurred (Ivan); the QR code on M05 stays as the wallet shows it. M17a is Ivan's own iPhone screenshot on
+1.19.1, because on Android a USDCX withdrawal can't reach **Confirmed** until 0xMiden/wallet#2576 is fixed.
+File names and IDs are unchanged.
+
+- Retaken for article 03: M05, M05a, M05b, M05d, M05e, M06 and M06a. No deposit was sent; the run stopped
+  on the review and left with Back. M06a shows the Circle fee on the Fast route, as 1.19.1 does; Ivan kept
+  it as the screen reads (2026-12-08). Retake it once the wallet fixes that.
+- Retaken for article 72: M15 to M16a with 5 USDCX, stopped on **Review Details**; M16b and M17 from a real
+  5 USDCX send to Ivan's MetaMask on Ethereum; M17a.
+- Retaken for article 01: M01, from Ivan's own iPhone screenshot of the App Store listing with **Get**
+  (2026-12-08). Cropped of the status bar, the back and share buttons and the tab bar, scaled to 540 wide
+  (it was 530), with the box on **Get** redrawn to the Annotation spec (6px, #E61B1B) so it matches the
+  old M01 and its caption. His install-sheet screenshot was not used: it shows his Apple account email.
+- Not retaken in this run: M05c, M06b, M07 and M07a.
 
 ## Extension update to 1.17.7 (2026-10-26)
 
@@ -572,6 +609,7 @@ captures (E19 onward) on the **Extension** tab.
 - **Save as:** `M01-install-app-store.png`
 - **Capture as:** phone, see *Phone capture spec* above
 - **Then register:** `'M01-install-app-store.png': [width, height],` in `SCREENSHOT_SIZES`, `src/help-center/content.ts`
+- **Retaken (2026-12-08):** Ivan's iPhone screenshot of the listing with **Get**, the box redrawn to the spec, 540 × 869.
 - **Done (2026-09-24):** Ivan's App Store capture in light mode with his box on **Get** (get2.jpg), scaled to 530 × 888. iOS only by his
   call: a side-by-side iOS + Android image was previewed and was too small to read on a phone.
 

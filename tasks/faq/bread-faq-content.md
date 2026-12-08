@@ -1070,13 +1070,13 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
 2. Under **Network**, which reads **Select network** until you choose one, tap it and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. Then tap **Continue**.
 
-   ![Bread's Send to page, with a MetaMask address and Network set to Ethereum](M15a-send-out-network.png)
+   ![Bread's Send to page, with a saved MetaMask contact and Network set to Ethereum](M15a-send-out-network.png)
 
-   ![Bread's Select network list, with Ethereum, Base, Arbitrum One and Arc](M15b-send-out-select-network.png)
+   ![Bread's Select network list, with Ethereum, Base, Arbitrum One, Arc, Polygon and Robinhood Chain](M15b-send-out-select-network.png)
 
 3. Tap the token and choose **USDCX**.
 
-   ![Bread's Select a token list, with ETH and USDCX](M15c-send-out-select-token.png)
+   ![Bread's Select a token list, with Gamecoin, ETH, USDT and USDCX](M15c-send-out-select-token.png)
 
 4. Enter the amount and tap **Continue**.
 
@@ -1084,11 +1084,11 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
 5. Under **Choose a route**, check the **Circle fee** and **Estimated arrival**, then tap **Confirm**. If Bread offers more than one route, you can sort them by **Best Price** or **Fastest**. Circle's fee comes out of the amount you send, so you receive less than you send.
 
-   ![Bread's Choose a route page, with the Circle xReserve route, the Circle fee and You Receive](M16-send-out-choose-route.png)
+   ![Bread's Choose a route page, with the Circle xReserve route, the Circle fee and a NEAR Intents route](M16-send-out-choose-route.png)
 
 6. On **Review Details**, check the address, **Network**, **Route**, **Minimum burn**, **Max network fee** and **Circle fee**, then tap **Send Payment**. Once it is sent, the transfer can't be reclaimed, so check the address carefully.
 
-   ![Bread's Review Details page, with the address, network, route, fees and the Send Payment button](M16a-send-out-review.png)
+   ![Bread's Review Details page, with the network, route, fees and the Send Payment button](M16a-send-out-review.png)
 
 7. While Bread shows **Generating Transaction**, you can tap **Hide**. Bread notifies you when it's done.
 
@@ -1488,10 +1488,21 @@ On Mainnet, only **LambdaClass** and **Para** support it right now. If your Guar
 
 1. Select **Profile** (the person icon), then select **Cryptography** under **Security**.
 2. Select **Switch signature scheme**. Next to it, Bread shows the scheme your keys use now, **ECDSA** or **Falcon**.
+
+   ![Bread's Cryptography page, with Switch signature scheme reading ECDSA](E83-pq-cryptography.png)
+
 3. Choose **Falcon**, marked **Post-quantum signing**, then select **Review switch**.
+
+   ![Bread's Switch signature scheme page, with Falcon selected, marked Post-quantum signing, and the Review switch button](E84-pq-choose-scheme.png)
+
 4. On **Switch to Falcon**, check that **Everyday key** and **Recovery key** read **Falcon**, and that **Guardian acknowledgement** reads **ECDSA**. **Recovery key** is your emergency key. Check the **Maximum network fee**, then select **Confirm switch**.
+
+   ![Bread's Switch to Falcon page, with both Wallet keys reading Falcon, Guardian acknowledgement reading ECDSA, the Maximum network fee and the Confirm switch button](E85-pq-review-switch.png)
+
 5. Wait while Bread switches your keys. If you removed your recovery phrase from this device, Bread asks you to enter it.
 6. When **Signature scheme switched** appears, select **Back to homepage**.
+
+   ![Bread's Signature scheme switched screen, with the Back to homepage button](E86-pq-switched.png)
 
 If you leave before the switch finishes, **Cryptography** shows **View switch progress** until it's done.
 

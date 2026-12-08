@@ -830,7 +830,12 @@ describe('fidelity to the FAQ', () => {
       'E73-recover-request-withdrawal.png',
       'E74-recover-withdrawal-countdown.png',
       'E75-recover-withdrawal-available.png',
-      'E76-recover-metamask-withdraw.png'
+      'E76-recover-metamask-withdraw.png',
+      // Post-quantum signing (FAQ 91), whole side panel like the other Extension captures, 2026-12-08.
+      'E83-pq-cryptography.png',
+      'E84-pq-choose-scheme.png',
+      'E85-pq-review-switch.png',
+      'E86-pq-switched.png'
     ]);
     for (const name of FULL_HEIGHT_BY_IVAN) expect(SCREENSHOT_SIZES[name], `${name}: not a registered screenshot`).toBeDefined();
 

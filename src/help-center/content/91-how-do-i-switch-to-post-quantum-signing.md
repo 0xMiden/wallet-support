@@ -21,10 +21,21 @@ On Mainnet, only **LambdaClass** and **Para** support it right now. If your Guar
 
 1. Select **Profile** (the person icon), then select **Cryptography** under **Security**.
 2. Select **Switch signature scheme**. Next to it, Bread shows the scheme your keys use now, **ECDSA** or **Falcon**.
+
+   ![Bread's Cryptography page, with Switch signature scheme reading ECDSA](E83-pq-cryptography.png)
+
 3. Choose **Falcon**, marked **Post-quantum signing**, then select **Review switch**.
+
+   ![Bread's Switch signature scheme page, with Falcon selected, marked Post-quantum signing, and the Review switch button](E84-pq-choose-scheme.png)
+
 4. On **Switch to Falcon**, check that **Everyday key** and **Recovery key** read **Falcon**, and that **Guardian acknowledgement** reads **ECDSA**. **Recovery key** is your emergency key. Check the **Maximum network fee**, then select **Confirm switch**.
+
+   ![Bread's Switch to Falcon page, with both Wallet keys reading Falcon, Guardian acknowledgement reading ECDSA, the Maximum network fee and the Confirm switch button](E85-pq-review-switch.png)
+
 5. Wait while Bread switches your keys. If you removed your recovery phrase from this device, Bread asks you to enter it.
 6. When **Signature scheme switched** appears, select **Back to homepage**.
+
+   ![Bread's Signature scheme switched screen, with the Back to homepage button](E86-pq-switched.png)
 
 If you leave before the switch finishes, **Cryptography** shows **View switch progress** until it's done.
 
