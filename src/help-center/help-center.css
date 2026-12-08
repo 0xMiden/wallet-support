@@ -941,6 +941,62 @@
   margin-left: calc(-1 * var(--list-indent));
 }
 
+/*
+ * Paired steps (DESIGN.md, "Step screenshots"). The renderer marks a step whose
+ * screenshots are all phone-width. On an article column under 37.5rem it stacks
+ * like any other step: text, then each screenshot centred on the column.
+ * From 37.5rem one screenshot sits beside its text, top-aligned, at the
+ * column's right edge; two sit side by side under the text, centred.
+ *
+ * The container is each top-level list, not the article body: a container is a
+ * formatting context, and on the body it stopped the first paragraph's margin
+ * merging with the space above and moved every article's text down. A list's
+ * first item had only ever merged its margin into the list's, so it drops it.
+ * A container query measures the list's content box, the column less the list
+ * indent, so the threshold is the 37.5rem column less the 1.35rem indent;
+ * e2e/paired-steps.spec.ts holds the switch to the column's own width.
+ */
+.help-center-article-body > :is(ol, ul) {
+  container: help-center-steps / inline-size;
+}
+
+.help-center-article-body > :is(ol, ul) > li:first-child {
+  margin-top: 0;
+}
+
+.help-center-step-shots {
+  margin-left: calc(-1 * var(--list-indent));
+}
+
+@container help-center-steps (min-width: calc(37.5rem - 1.35rem)) {
+  .help-center-article-body li + li:has(> .help-center-step),
+  .help-center-article-body li:has(> .help-center-step) + li {
+    margin-top: var(--space-6);
+  }
+
+  .help-center-step[data-screenshots='1'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+
+  .help-center-step[data-screenshots='1'] > .help-center-step-shots {
+    margin-left: 0;
+  }
+
+  .help-center-step[data-screenshots='1'] figure {
+    margin-top: var(--space-1);
+  }
+
+  .help-center-step:not([data-screenshots='1']) > .help-center-step-shots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: var(--space-4);
+  }
+}
+
 .help-center-article-body img {
   display: block;
   max-width: 100%;
