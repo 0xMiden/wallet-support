@@ -8,6 +8,8 @@ shows MetaMask on a phone. The wallet release was not supplied. Keep the Bread c
 including their full height and existing highlight. The article identifies the platform and treats
 addresses, networks and amounts as examples.
 
+E72 to E75 were replaced on 2026-12-08 by wallet 1.19.1 captures (see *Extension update to 1.19.1*).
+
 | Original | Shipped file | Dimensions |
 |---|---|---|
 | `2.png` | `E71-recover-advanced-settings.png` | 555 × 865 |
@@ -46,6 +48,7 @@ given screenshot came from, and "the store release" stops meaning anything as so
 | Extension, 1.17.7 update | **1.17.7** | done, 2026-10-26, automated on mainnet; 22 retaken, see *Extension update to 1.17.7* below. Earn withdrawal not captured |
 | Mobile, 1.19.1 update | **1.19.1** | done, 2026-12-08, on Android over adb, M17a and M01 on Ivan's iPhone; 18 retaken, see *Mobile update to 1.19.1* below |
 | FAQ 91, post-quantum signing | **1.19.1** | done, 2026-12-08, Extension side panel; four new, E83 to E86, see *Post-quantum signing, FAQ 91* below |
+| Extension, 1.19.1 update | **1.19.1** | done, 2026-12-08, automated on mainnet, Miden Bridge with real funds; see *Extension update to 1.19.1* below. MetaMask side-panel retakes (E66b, E67b, E67c) and E80 the same day; E67, E69b, E70 and E82 placed once their captions were approved (u191-03e, u191-72e, u191-72g, u191-85a) |
 
 1.16.1 is what Settings reports in the build being captured. It supersedes the 1.16.0 this sheet carried,
 which came from the store listing — the installed build is the authority, not the listing.
@@ -87,6 +90,45 @@ File names and IDs are unchanged.
   from Ethereum with Ivan's MetaMask app (Ivan, 2026-12-08), so M07a now follows the Fast route of M06 and
   M06a. On M06b MetaMask shows **High-risk approval** for the spender, Epoch's contract (checked against
   Epoch's live service and the wallet code), capped at 1.010506 USDC; reported to Ivan.
+## Extension update to 1.19.1 (2026-12-08)
+
+Taken on **1.19.1** on mainnet in the capture profile. File names and IDs are unchanged; the sizes are in
+`SCREENSHOT_SIZES`.
+
+- Retaken: E19 to E28, E32 to E34 and E48 to E65 (the side panel, 360 x 858 at 1.5x); E71, without the red
+  box; E01 and E01a (see their positions).
+- Miden Bridge, articles 03 and 72: E66d, E67a, E68, E69 and E69a, from a real 1 USDC deposit from Ethereum
+  (Circle, delivered in 1m 8s) and a real 1 USDCx withdrawal to Arbitrum, with Ivan's MetaMask installed in the
+  capture profile (Ivan, 2026-12-08). The bridge is captured at 1360 x 1100 and 1.5x and cropped to an
+  840-wide column around its card, never scaled. Bread's connect window (E66d) is the window's own page at
+  1.5x, 663 x 1110, without the Windows frame of the hand captures. MetaMask 13.60 opens its requests in
+  Chrome's side panel by default; they were read and confirmed there.
+- Recovery, articles 84 and 85, from a simulated stuck Fast deposit (Ivan, 2026-12-08: "Cant we do this in
+  simulation? I think its fine"). The capture driver's `mockLock` step answers only The Compact's two reads,
+  `balanceOf` and `getForcedWithdrawalStatus`, in the test browser; every other request reaches the network, and no
+  step presses a button that asks for a transaction, so nothing is signed or sent.
+  - E72 to E75: Bread's own Recover page, 5.451398 USDC locked on Polygon (the example of the earlier pictures and
+    E76), with Ivan's phone MetaMask connected over WalletConnect, the only way the extension page connects. Side
+    panel captures, 540 x 1287. On E73 to E75 the full wallet address under **Wallet** is removed, filled with the
+    card's colour as on the phone captures; the shortened address in the warning stays.
+  - E77 to E81: Miden Bridge's Recovery page, 250 USDC on Polygon, with the MetaMask installed in the test browser,
+    cropped to the page column like the other bridge pictures. E77 is taken after **Disconnect**.
+- Taken, placed once their captions are approved: E67 and E69b (review cards u191-03e and u191-72e), and E82
+  (u191-85a): the bridge shows its **Withdrawal complete.** note only right after a real withdrawal confirms.
+- MetaMask's side panel, article 03 (Ivan, 2026-12-08: retake them the new way): E66b, E67b and E67c, from a
+  second real 1 USDC deposit from Ethereum (Circle, delivered in 44s). Page automation can't see the side panel,
+  so `winshot.ps1 -Panel` has the capture Chrome draw its own window (PrintWindow) and cuts the picture to
+  MetaMask's page, without Chrome's panel header: 540 x 1287 at 1.5x. Each request was read, checked and
+  confirmed with `ui.ps1`.
+- E80 retaken in the same simulation with `inSeconds` 3890, so it reads 64m 47s, under the article's 65 minutes.
+- E76, MetaMask's phone app, still matches: its layout is the one on M07, taken on Android the same day. It can't
+  be retaken from the simulated lock.
+- E70 by simulation (Ivan, 2026-12-08), from the real 1 USDCx withdrawal to Arbitrum that Circle paid. The bridge's
+  own withdrawal-ID lookup returns 502 while Miden's service answers for the same burn note, so the receipt stays at
+  **Waiting for withdrawal ID**. In the test browser only that lookup was answered, with Miden's own live reply; the
+  receipt then reads **Complete** with every step ticked. Cropped to the card down to the burn note ID, 840 x 575.
+- E82 cropped from the same recovery simulation as E77 to E81, 840 x 611.
+- Not retaken: E35 to E47 (Earn).
 
 ## Extension update to 1.17.7 (2026-10-26)
 
