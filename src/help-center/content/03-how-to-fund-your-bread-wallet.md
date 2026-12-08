@@ -8,7 +8,7 @@ platforms: [extension-desktop, mobile]
 
 <!-- platform: extension-desktop -->
 
-You add funds to Bread from your computer on [Miden Bridge](https://bridge.miden.xyz/). You need the MetaMask extension in Chrome, holding the tokens you want to bring in, plus enough to pay that network's fee: ETH on Ethereum, Base or Arbitrum, or USDC on Arc.
+You add funds to Bread from your computer on [Miden Bridge](https://bridge.miden.xyz/). You need the MetaMask extension in Chrome, holding the tokens you want to bring in, plus enough to pay that network's fee: ETH on Ethereum, Base, Arbitrum or Robinhood, POL on Polygon, or USDC on Arc.
 
 1. Go to [Miden Bridge](https://bridge.miden.xyz/). On the **Bridge** tab, select **Deposit**.
 
@@ -30,7 +30,7 @@ You add funds to Bread from your computer on [Miden Bridge](https://bridge.miden
 
    ![Bread's window asking to connect bridge.miden.xyz, with the risk checkbox ticked and the Connect button](E66d-fund-bread-connect.png)
 
-6. Choose the token, and next to **From**, the network your funds are on. Enter the amount, check **Your route**, then select **Review transfer**.
+6. Choose the token, and next to **From**, the network your funds are on. Enter the amount, check the route under **Routes**, then select **Review transfer**.
 
    ![Miden Bridge's Select network list next to From, with Arc, Ethereum, Base and Arbitrum, and Your route below](E67-fund-amount-network.png)
 
@@ -56,7 +56,7 @@ The Partner Mainnet cap is $1,232.462 for the total wallet balance after a depos
 
 <!-- platform: mobile -->
 
-You add funds to Bread by bridging them from your MetaMask wallet. MetaMask needs the tokens you want to bring in, plus enough to pay that network's fee: ETH on Ethereum, Base or Arbitrum One, or USDC on Arc.
+You add funds to Bread by bridging them from your MetaMask wallet. MetaMask needs the tokens you want to bring in, plus enough to pay that network's fee: ETH on Ethereum, Base, Arbitrum One or Robinhood Chain, POL on Polygon, or USDC on Arc.
 
 1. Tap **Receive**, then **Cross-chain**.
 

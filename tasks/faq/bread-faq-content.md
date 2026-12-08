@@ -1044,7 +1044,7 @@ Category: Crosschain › Moving across chains
 These steps send USDCx from Bread to your MetaMask wallet on [Miden Bridge](https://bridge.miden.xyz/). It arrives in MetaMask as USDC.
 
 1. Go to [Miden Bridge](https://bridge.miden.xyz/), connect MetaMask and Bread as in steps 2 to 5 of *How to add funds into Bread?*, and select **Withdraw**.
-2. Next to **To**, choose where you want to receive the funds: **Arc**, **Ethereum**, **Base** or **Arbitrum**. Enter the amount and select **Review transfer**.
+2. Next to **To**, choose where you want to receive the USDC: **Arc**, **Ethereum**, **Base** or **Arbitrum**. You can also choose **Polygon**, **Solana** or **NEAR**, but they use a different route, so the fees differ. You can't send USDCx to **Robinhood** or **Bitcoin**. Enter the amount and select **Review transfer**.
 
    ![Miden Bridge's Withdraw tab, with the Select network list next to To](E69-send-out-withdraw.png)
 
@@ -1056,7 +1056,7 @@ These steps send USDCx from Bread to your MetaMask wallet on [Miden Bridge](http
 
    ![Bread's Confirm Transaction window for bridge.miden.xyz, with the asset change and the Confirm button](E69b-send-out-confirm.png)
 
-5. The bridge shows **Withdrawal submitted**. It doesn't track the payout yet, so check MetaMask for the USDC. If it doesn't arrive, see *My USDC or USDCX bridge transfer hasn't arrived. Who can help?*
+5. The bridge follows the withdrawal step by step, up to **USDC payout confirmed**. Then check MetaMask for the USDC. If it doesn't arrive, see *My USDC or USDCX bridge transfer hasn't arrived. Who can help?*
 
    ![Miden Bridge's transfer card, marked Withdrawal submitted](E70-send-out-submitted.png)
 
@@ -1068,7 +1068,7 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
    ![Bread's Send to page, with Paste, Address Book, Scan QR code and the Recent list](M15-send-out-send-to.png)
 
-2. Under **Network**, which reads **Select network** until you choose one, tap it and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. Then tap **Continue**.
+2. Under **Network**, which reads **Select network** until you choose one, tap it and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. The list also shows **Polygon** and **Robinhood Chain**, which Circle's route doesn't serve. Then tap **Continue**.
 
    ![Bread's Send to page, with a saved MetaMask contact and Network set to Ethereum](M15a-send-out-network.png)
 
