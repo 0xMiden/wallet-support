@@ -83,7 +83,10 @@ File names and IDs are unchanged.
   (2026-12-08). Cropped of the status bar, the back and share buttons and the tab bar, scaled to 540 wide
   (it was 530), with the box on **Get** redrawn to the Annotation spec (6px, #E61B1B) so it matches the
   old M01 and its caption. His install-sheet screenshot was not used: it shows his Apple account email.
-- Not retaken in this run: M05c, M06b, M07 and M07a.
+- Retaken for article 03, later the same day: M05c, M06b, M07 and M07a, from a real 1.02 USDC Fast deposit
+  from Ethereum with Ivan's MetaMask app (Ivan, 2026-12-08), so M07a now follows the Fast route of M06 and
+  M06a. On M06b MetaMask shows **High-risk approval** for the spender, Epoch's contract (checked against
+  Epoch's live service and the wallet code), capped at 1.010506 USDC; reported to Ivan.
 
 ## Extension update to 1.17.7 (2026-10-26)
 
