@@ -322,6 +322,8 @@ not exactly 1360px, or a stroke that is not 3px on screen, is still yours to che
   rating and **Add to Chrome**. This replaces the earlier whole-page framing.
 - **Save as:** `E01-install-web-store.png`
 - **Capture as:** **A · part of a tab** — OS screenshot at 150% scaling, cropped to the top of the listing
+- **Retaken 2026-12-08:** Ivan's own screenshot of the live listing (the new icon, 4.5 from 8 ratings, 3,000
+  users), 1782 × 325, not resized; 8px box on **Add to Chrome**, drawn to the Annotation spec.
 - **Captured:** 1783 × 363, 8px box. The 8px is Ivan's 6px box thickened inward by 2px, so its outer
   edge is where he drew it.
 - **Then register:** `'E01-install-web-store.png': [width, height],` in `SCREENSHOT_SIZES`, `src/help-center/content.ts`
@@ -331,9 +333,19 @@ not exactly 1360px, or a stroke that is not 3px on screen, is still yours to che
 - Added 2026-09-16 on Ivan's call, after the capture run began: §7 had no position for step 3. It is a
   33rd position, not a renumbering — E02 onwards keep the IDs this sheet already gave them.
 - **Save as:** `E01a-install-add-extension.png`
+- **Retaken 2026-12-08, automated:** Chrome 158, the new icon. 870 × 486 at 200%, shown at 435 × 243 as
+  before. Taken by the capture skill's `store` command, no person needed: a throwaway Chrome profile drawing its
+  own UI at 200% (`--force-device-scale-factor=2`, Windows scaling untouched) opens the Web Store listing and
+  presses **Add to Chrome**; the dialog's own window is drawn into a picture (PrintWindow), never the screen;
+  **Cancel** is pressed and the run checks nothing was installed. Cropped 13 × 11px inside the dialog's
+  896 × 508 body, past its rounded corners, cutting off only background. Focus is taken off the dialog first,
+  as a screenshot tool does, so **Cancel** shows no focus ring and the 6px box (the narrow-surface stroke)
+  on **Add extension** sits 4px clear of the button and 6px clear of **Cancel**. Replaces Ivan's 150%
+  screenshot of the same day, which showed at 330px and failed the narrow-capture check. Command:
+  `capture.sh store -Out E01a-install-add-extension -Size 870x486 -Box 6 -Gap 4 -Inactive`.
 - **Captured 2026-09-17:** 870 × 486 at 200%, shown at 435 × 243. The box is 8px, so 4px on screen, and
   **Cancel** shows Chrome's focus ring; Ivan accepted both.
-- **Capture as:** **B · narrow surface** — OS screenshot at 200% scaling, cropped tight
+- **Capture as:** **B · narrow surface** — the `store` command above (until 2026-12-08: OS screenshot at 200% scaling, cropped tight)
 - **Then register:** `'E01a-install-add-extension.png': [width, height, 'narrow'],` in `SCREENSHOT_SIZES`, `src/help-center/content.ts`
 
 #### E02 · How to install Bread Wallet · Ext · step after 3

@@ -196,7 +196,7 @@ export const SCREENSHOT_SIZES: Readonly<Record<string, ScreenshotSize>> = {
   'M16b-send-out-generating.png': [540, 1050, 'narrow'],
   'M17-send-out-burn-submitted.png': [540, 1050, 'narrow'],
   'M17a-send-out-confirmed.png': [540, 1048, 'narrow'],
-  'E01-install-web-store.png': [1783, 363],
+  'E01-install-web-store.png': [1782, 325],
   'E01a-install-add-extension.png': [870, 486, 'narrow'],
   'E02-install-pin.png': [870, 487, 'narrow'],
   'E03-create-get-started.png': [822, 825, 'narrow'],
@@ -269,7 +269,7 @@ export const SCREENSHOT_SIZES: Readonly<Record<string, ScreenshotSize>> = {
   'E69b-send-out-confirm.png': [576, 1026, 'narrow'],
   'E70-send-out-submitted.png': [840, 706, 'narrow'],
   // Recovery walkthrough supplied on 2026-11-10; the phone capture uses the 540px Mobile standard.
-  'E71-recover-advanced-settings.png': [555, 865, 'narrow'],
+  'E71-recover-advanced-settings.png': [540, 1287, 'narrow'],
   'E72-recover-locked-balance.png': [544, 1392, 'narrow'],
   'E73-recover-request-withdrawal.png': [547, 1384, 'narrow'],
   'E74-recover-withdrawal-countdown.png': [550, 1389, 'narrow'],
