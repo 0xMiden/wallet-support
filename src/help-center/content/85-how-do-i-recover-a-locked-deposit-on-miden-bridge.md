@@ -46,7 +46,7 @@ Both check the same locked deposit. Withdrawing it on either one returns it to t
 
 7. Select **Cancel withdrawal** and approve. Until you do, Fast deposits of that token from this wallet stay paused, even though the funds are already out. Bread calls this button **Disable withdrawal**.
 
-   ![Withdrawal complete, 0 USDC left and Cancel the withdrawal to resume Epoch deposits](E82-bridge-recover-complete.png)
+   ![Withdrawal active with 0 USDC left, and Cancel withdrawal to resume Epoch deposits](E82-bridge-recover-complete.png)
 
 If more than one deposit is locked, repeat steps 4 to 7 for each.
 

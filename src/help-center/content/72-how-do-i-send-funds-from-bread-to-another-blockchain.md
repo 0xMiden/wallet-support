@@ -21,11 +21,11 @@ These steps send USDCx from Bread to your MetaMask wallet on [Miden Bridge](http
 
 4. Bread opens **Confirm Transaction**. Check the amount under **You pay**, marked **Leaves your account**, and the **Network Fee**, then select **Confirm**.
 
-   ![Bread's Confirm Transaction window for bridge.miden.xyz, with the asset change and the Confirm button](E69b-send-out-confirm.png)
+   ![Bread's Confirm Transaction window for bridge.miden.xyz, with You pay marked Leaves your account and the Network Fee](E69b-send-out-confirm.png)
 
 5. The bridge follows the withdrawal step by step, up to **USDC payout confirmed**. Then check MetaMask for the USDC. If it doesn't arrive, see [*My USDC or USDCX bridge transfer hasn't arrived. Who can help?*](#common-issues-and-support/my-usdc-or-usdcx-bridge-transfer-has-not-arrived)
 
-   ![Miden Bridge's transfer card, marked Withdrawal submitted](E70-send-out-submitted.png)
+   ![Miden Bridge's transfer card, marked Complete, with every step ticked up to USDC payout confirmed](E70-send-out-submitted.png)
 
 <!-- platform: mobile -->
 

@@ -73,7 +73,7 @@ You add funds to Bread from your computer on [Miden Bridge](https://bridge.miden
 
 6. Choose the token, and next to **From**, the network your funds are on. Enter the amount, check the route under **Routes**, then select **Review transfer**.
 
-   ![Miden Bridge's Select network list next to From, with Arc, Ethereum, Base and Arbitrum, and Your route below](E67-fund-amount-network.png)
+   ![Miden Bridge's Select network list next to From, with Ethereum ticked, and Routes below](E67-fund-amount-network.png)
 
 7. Check **You receive**, the fees and **Total USDC**, then select **Confirm in wallet**.
 
