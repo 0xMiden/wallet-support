@@ -20,6 +20,8 @@ Authentic wallet SVG brand assets. Pill buttons and search; 16px contained surfa
 
 Mobile collapses the hero and directory to one column. The article navigation opens in the existing accessible drawer. Header, content, and footer share a consistent brand treatment.
 
+The header and the footer run the full width on every page. Above 900px, where topic pages have the side menu, the header logo starts on the footer logo's line at the page's left edge, over the side menu, 1.5rem in (`--space-5`). PR #9 had it there; it moved into the centred frame on 2026-10-14 and came back on 2026-12-09 (Ivan). At 900px and under there is no side menu, and the header keeps `--gutter`, so the logo lines up with the content under it. The page content keeps `--frame` and `--gutter`. `e2e/navigation.spec.ts` checks both lines on every page at every breakpoint.
+
 ## Step screenshots
 
 The house standard for every screenshot in a step, on every article (Ivan, 2026-12-08: paired steps, chosen over a vertical stack, two or three screenshots per row, and a selective show-screenshot disclosure). The renderer (`markdown.ts`) and the stylesheet (`help-center.css`) decide it for all articles at once. An article carries no layout of its own, and nothing is fixed page by page.

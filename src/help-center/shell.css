@@ -1,7 +1,10 @@
 /* Public chrome and Radix navigation surfaces. */
 .public-shell { min-height: 100vh; background: var(--help-bg); color: var(--help-copy); font-family: var(--font-body); }
 .public-header { container: public-header / inline-size; position: sticky; z-index: var(--z-header); top: 0; background: var(--help-bg); border-bottom: 1px solid var(--help-line); }
-.public-header-inner { min-height: var(--header-height); width: min(100%, var(--frame)); margin: 0 auto; padding: var(--space-3) var(--gutter); display: flex; align-items: center; gap: var(--space-6); }
+/* Full width on the footer's side padding, so on a computer the logo starts on the footer logo's
+   line at the page's left edge, over the side menu (Ivan, 2026-12-09, as PR #9 had it). At 900px
+   and under, with no side menu, it keeps --gutter and lines up with the content under it. */
+.public-header-inner { min-height: var(--header-height); padding: var(--space-3) var(--space-5); display: flex; align-items: center; gap: var(--space-6); }
 .help-center-brand { display: inline-flex; align-items: center; width: fit-content; color: inherit; text-decoration: none; flex-shrink: 0; }
 .bread-brand-art { display: flex; align-items: center; gap: var(--space-2); }
 .bread-brand-art .bread-brand-mark { height: 2.25rem; width: auto; }
@@ -46,6 +49,7 @@
 .all-topics-subcategory a span:last-child { color: var(--card-ink); flex-shrink: 0; }
 .all-topics-subcategory a:hover { color: var(--accent-text); background: var(--help-panel-subtle); }
 @media (max-width: 900px) {
+  .public-header-inner { padding-inline: var(--gutter); }
   .public-nav { display: none; }
   .public-menu-trigger { display: grid; }
   .help-center-brand.help-center-desktop-brand { display: inline-flex; margin-bottom: var(--space-5); }

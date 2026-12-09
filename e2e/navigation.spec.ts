@@ -178,6 +178,29 @@ test('the footer brand sits at the left edge of the page, not in from it', async
   }
 });
 
+test('the header logo lines up with the footer logo on a computer, and with the content on a phone', async ({ page }) => {
+  // Ivan, 2026-12-09. Centred in the frame, the header logo floated 272px in at 1680, over
+  // the middle of a topic page, while the side menu and the footer logo start at the edge.
+  // At 900px and under there is no side menu, and the logo keeps the content's gutter.
+  const routes = [
+    ['/', '.help-home-hero'],
+    ['/topics', '.all-topics-main h1'],
+    ['/#setup-and-basic-use', '.help-center-breadcrumb'],
+    ['/#setup-and-basic-use/how-to-install-bread-wallet', '.help-center-breadcrumb']
+  ] as const;
+  for (const width of [390, 619, 621, 739, 741, 899, 901, 1280, 1680, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [route, content] of routes) {
+      await page.goto(route);
+      const line = width > 900 ? '.help-center-footer .help-center-brand' : content;
+      const logo = await page.locator('.public-header .public-brand').boundingBox();
+      const target = await page.locator(line).first().boundingBox();
+      if (logo === null || target === null) throw new Error(`no ${line} on ${route} at ${width}`);
+      expect(Math.abs(logo.x - target.x), `${route} at ${width}, against ${line}`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
 test('the footer is byte-for-byte the same markup on every page', async ({ page }) => {
   // "All pages must have the home page's footer." Asserting the rendered
   // markup rather than a handful of properties: the ways it drifted before —

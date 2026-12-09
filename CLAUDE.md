@@ -49,6 +49,9 @@ not revert its choices.
 - **Decorative objects.** None ship today. If one is added, it goes in the home hero only, never on
   any other page, and never overlaps text at any width.
 - **Layout.** Use `--frame` and `--gutter` as shipped, so the home and category views keep matching.
+  The header and the footer are the exception: both run the full width. Above 900px the header logo
+  sits on the footer logo's line at the page's left edge, over the side menu; at 900px and under it
+  keeps `--gutter`, in line with the content (Ivan, 2026-12-09).
   The breakpoints are ours (620, 740 and 900), not Webflow's (991, 767, 479); the article rail is
   placed by a container query on the content column, and paired step screenshots by one on the
   article's lists, set to a 37.5rem article column (Ivan, 2026-12-08), not by viewport breakpoints.
