@@ -72,18 +72,19 @@
 .public-search-trigger:hover { border-color: var(--tint-edge); background: var(--tint-soft); color: var(--accent-text); }
 .public-search-trigger svg { width: var(--text-lg); height: var(--text-lg); }
 .public-search-overlay { position: fixed; z-index: var(--z-backdrop); inset: 0; background: var(--scrim); -webkit-backdrop-filter: blur(var(--space-3)); backdrop-filter: blur(var(--space-3)); }
-.public-search-dialog { position: fixed; z-index: var(--z-drawer); top: var(--space-9); left: 50%; transform: translateX(-50%); width: min(var(--measure), calc(100vw - 2 * var(--gutter))); max-height: calc(100dvh - 2 * var(--space-9)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border-radius: var(--radius-md); background: var(--help-panel); color: var(--text-body); font-family: var(--font-body); box-shadow: 0 var(--space-5) var(--space-7) rgb(var(--shadow-ink) / 24%); }
+.public-search-dialog { position: fixed; z-index: var(--z-drawer); top: var(--space-9); left: 50%; transform: translateX(-50%); width: min(var(--measure), calc(100vw - 2 * var(--gutter))); max-height: calc(100dvh - 2 * var(--space-9)); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border-radius: var(--radius-md); background: var(--help-panel); color: var(--text-body); font-family: var(--font-body); box-shadow: 0 var(--space-5) var(--space-7) rgb(var(--shadow-ink) / 24%); }
 .public-search-dialog :focus-visible { outline: 3px solid var(--help-accent); outline-offset: 3px; }
-.public-search-field { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--help-line); }
+/* The same pill as the home page's search box, with its focus treatment. */
+.public-search-field { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-4); padding: var(--space-3) var(--space-5); border: 1px solid transparent; border-radius: var(--radius-pill); background: var(--help-panel-subtle); transition: border-color 160ms ease, box-shadow 160ms ease; }
 .public-search-field svg { width: var(--text-xl); height: var(--text-xl); flex: none; color: var(--text-muted); }
 .public-search-field input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text-body); font: var(--weight-regular) var(--text-lg)/1.5 var(--font-display); }
 .public-search-field input:focus, .public-search-field input:focus-visible { outline: none; }
-.public-search-field:focus-within { box-shadow: inset 0 0 0 3px var(--help-accent); }
+.public-search-field:focus-within { border-color: var(--accent-text); box-shadow: 0 0 0 3px var(--tint-strong); }
 /* Drawn inside the region, where the window's rounded clip cannot cut it off. */
 .public-search-body:focus-visible { outline-offset: -3px; }
 .public-search-field input::placeholder { color: var(--text-muted); }
 .public-search-field input::-webkit-search-cancel-button { display: none; }
-.public-search-body { overflow-y: auto; overscroll-behavior: contain; }
+.public-search-body { border-top: 1px solid var(--help-line); overflow-y: auto; overscroll-behavior: contain; }
 .public-search-results { margin: 0; padding: var(--space-2); list-style: none; }
 .public-search-result { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); cursor: pointer; }
 .public-search-result[aria-selected='true'] { background: var(--tint-soft); }
@@ -101,4 +102,4 @@
   .public-search-dialog { top: var(--space-4); max-height: calc(100dvh - 2 * var(--space-4)); }
   .public-search-footer { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .public-search-trigger { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .public-search-trigger, .public-search-field { transition: none; } }
