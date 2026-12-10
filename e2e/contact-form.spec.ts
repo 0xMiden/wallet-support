@@ -45,6 +45,59 @@ for (const width of [1440, 390]) {
   });
 }
 
+/*
+ * A field's edge is what shows where to click, so it must reach WCAG 2.1's 3:1 for a control's
+ * boundary (1.4.11) against both colours it separates: the field's own fill, and whatever the field
+ * sits on, the card or the Bug details box. Axe does not measure this. The fields once had an edge
+ * of 1.25:1 that disappeared into the card on many screens.
+ */
+for (const width of [1440, 390]) {
+  test(`${width}px: every field's edge stands out at 3:1 from its fill and from what it sits on`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/contact');
+    const fields = await page.locator(".contact-form .contact-field :is(input:not([type='file']), select, textarea)").evaluateAll(elements => {
+      type Rgba = [number, number, number, number];
+      const parse = (value: string): Rgba => {
+        const [r = 0, g = 0, b = 0, a = 1] = (value.match(/[\d.]+/g) ?? []).map(Number);
+        return [r, g, b, a];
+      };
+      const over = ([r, g, b, a]: Rgba, [br, bg, bb]: Rgba): Rgba =>
+        [r * a + br * (1 - a), g * a + bg * (1 - a), b * a + bb * (1 - a), 1];
+      /** The opaque colour behind an element: its ancestors' backgrounds, laid over the page's white. */
+      const behind = (element: Element | null): Rgba => {
+        const layers: Rgba[] = [];
+        for (let node = element; node; node = node.parentElement) {
+          const layer = parse(getComputedStyle(node).backgroundColor);
+          if (layer[3] > 0) layers.push(layer);
+          if (layer[3] === 1) break;
+        }
+        return layers.reverse().reduce((base, layer) => over(layer, base), [255, 255, 255, 1] as Rgba);
+      };
+      const luminance = ([r, g, b]: Rgba) => {
+        const linear = (c: number) => (c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+      };
+      const ratio = (x: Rgba, y: Rgba) => {
+        const [high, low] = [luminance(x), luminance(y)].sort((p, q) => q - p) as [number, number];
+        return Math.round(((high + 0.05) / (low + 0.05)) * 100) / 100;
+      };
+      return elements.map(element => {
+        const style = getComputedStyle(element);
+        const backdrop = behind(element.parentElement);
+        const edge = over(parse(style.borderTopColor), backdrop);
+        const fill = over(parse(style.backgroundColor), backdrop);
+        return { id: element.id, width: style.borderTopWidth, againstFill: ratio(edge, fill), againstBackdrop: ratio(edge, backdrop) };
+      });
+    });
+    expect(fields).toHaveLength(10);
+    for (const field of fields) {
+      expect(field.width, field.id).not.toBe('0px');
+      expect(field.againstFill, `${field.id} edge against its fill`).toBeGreaterThanOrEqual(3);
+      expect(field.againstBackdrop, `${field.id} edge against what it sits on`).toBeGreaterThanOrEqual(3);
+    }
+  });
+}
+
 test('the form asks the approved questions, in the approved order', async ({ page }) => {
   await page.goto('/contact');
   const labels = await page.locator('.contact-form .contact-field > label').allTextContents();
@@ -81,7 +134,52 @@ test('a sent report reaches the Worker and the page confirms it', async ({ page 
 
   await page.getByRole('button', { name: 'Send another report' }).click();
   await expect(page.locator('#contact-title')).toHaveValue('');
+  await expect(page.getByRole('heading', { name: 'Send us your concerns or feedback', level: 1 })).toBeVisible();
 });
+
+for (const width of [1440, 390]) {
+  test(`${width}px: once sent, the confirmation stands alone, centred, as the page's heading`, async ({ page }) => {
+    await worker(page, 200, { ok: true });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/contact');
+    await fillRequired(page);
+    // Long enough to wrap at 390px, where it must not push the page sideways.
+    await page.locator('#contact-email').fill('someone.with.a.really.long.mailbox.name@support.example.com');
+    await page.getByRole('button', { name: 'Submit feedback' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Sent. Thanks for your feedback.', level: 1 })).toBeFocused();
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('.contact-intro')).toHaveCount(0);
+    // Sent from the bottom of a long form, the page comes back to the top, clear of the sticky header.
+    const view = await page.evaluate(() => ({
+      scrollY: window.scrollY,
+      headingTop: document.querySelector('.contact-sent h1')!.getBoundingClientRect().top,
+      headerBottom: document.querySelector('.public-header')!.getBoundingClientRect().bottom
+    }));
+    expect(view.scrollY).toBe(0);
+    expect(view.headingTop).toBeGreaterThan(view.headerBottom);
+
+    // The heading, the sentence and the button each sit on the page's centre line, text centred.
+    const parts = await page.locator('.contact-sent > *').evaluateAll(elements => elements.map(element => {
+      const box = element.getBoundingClientRect();
+      return {
+        tag: element.tagName,
+        offCentre: Math.abs(box.left + box.width / 2 - document.documentElement.clientWidth / 2),
+        textAlign: getComputedStyle(element).textAlign
+      };
+    }));
+    expect(parts.map(part => part.tag)).toEqual(['H1', 'P', 'BUTTON']);
+    for (const part of parts) {
+      expect(part.offCentre, part.tag).toBeLessThanOrEqual(1);
+      expect(part.textAlign, part.tag).toBe('center');
+    }
+
+    await page.evaluate(() => document.fonts.ready);
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(result.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
 
 // /feedback is the form's old address and opens the same form (publicRoute.ts), under its own
 // policy (security-headers.ts). A report sent from there must reach the Worker too.

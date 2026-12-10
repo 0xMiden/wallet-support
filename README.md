@@ -130,7 +130,8 @@ renders the widget with the build's `VITE_TURNSTILE_SITE_KEY`, and the Worker ch
 `contact: TURNSTILE_SECRET is not set`. Its tests run with the main unit suite. The
 form stays unlinked until the Worker is deployed and a test report arrives; Contact Support still
 opens the hosted form in `src/help-center/links.ts`. The recovery-phrase check imports `bip39.ts` and
-`secret-scan.ts` from `worker/feedback/src/lib/`; move them before removing the feedback Worker.
+`secret-scan.ts` from `worker/feedback/src/lib/`, and the build takes the site's security headers from
+`security-headers.ts` there; move them before removing the feedback Worker.
 
 ## Feedback Worker
 
@@ -138,10 +139,12 @@ The imported feedback service lives in `worker/feedback/`. It keeps its D1 migra
 attachment storage, Durable Object rate limits, review consoles, store-review pipeline, and regression suite
 separate from the public React package.
 
-Public feedback links open the approved Zapier form from `src/help-center/links.ts`, matching the
-wallet's Settings > About destination. `/feedback` remains a compatibility landing page with an
-external link; it sends no submissions to the Worker. The hosted form owns its fields and workflow.
-Do not use a live submission to validate it without explicit approval.
+Public Contact Support and Send feedback links open the Help Center's own contact form at `/contact`
+(`CONTACT_SUPPORT_URL` in `src/help-center/links.ts`); `/feedback`, the form's old address, opens the
+same form. The form posts to the contact Worker (`worker/contact`, at contact.miden.xyz), which emails
+the support inbox. It sends no submissions to this feedback Worker. The wallet's Settings > About >
+Send feedback still opens the old hosted Zapier form until the wallet changes it. Do not use a live
+submission to validate the form without explicit approval.
 
 The retained Worker API uses `/api/feedback/submit`; status checks use `/api/feedback/status`. `/submit`
 and `/status` are temporary compatibility aliases. Unknown `/api/*` and `/admin/*` paths return 404
@@ -258,12 +261,36 @@ the production branch. The same run writes the deploy record, so no record is ty
 The command exits non-zero when anything does not match, after writing the record, so a mismatch is
 recorded rather than lost. The prose deploy records in `tasks/todo.md` end on 2026-09-14.
 
-`public/_headers` sets the security headers on every response: a Content-Security-Policy that allows
-only the site's own scripts, styles, fonts and images, `frame-ancestors 'none'` with
-`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and
-`Referrer-Policy: strict-origin-when-cross-origin`. The build copies it into `dist/`, and
-`vite preview` serves the same headers, so `yarn e2e` runs the built page under the policy and
-`e2e/security-headers.spec.ts` fails on any violation. Anything the site newly loads from somewhere
-else needs a matching change to the policy. On `/feedback` and `/contact` the production Worker swaps
-in a policy that also allows Cloudflare Turnstile (`worker/feedback/src/lib/security-headers.ts`), and
-`vite preview` applies the same rule.
+## Security headers
+
+`worker/feedback/src/lib/security-headers.ts` holds the security headers, and nothing else defines
+them. Every response gets a Content-Security-Policy that allows only the site's own scripts, styles,
+fonts and images and the contact Worker, `frame-ancestors 'none'` with `X-Frame-Options: DENY`,
+`X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`. `/contact`
+and `/feedback` get a policy of their own that also lets Cloudflare Turnstile load; without it the
+contact form cannot send.
+
+The build writes them into `dist/_headers`, the file Cloudflare's static hosting reads, so every
+deploy of `dist/` carries them, on a Pages preview and in production alike. Never edit
+`dist/_headers` by hand: the next build replaces it, and an edit made only there is lost on the next
+deploy. The build reads the file back under Cloudflare's rules for it and fails if any page would get
+the wrong policy, or two at once: Cloudflare joins a header that two matching rules set, so each of
+the two pages first removes the site-wide policy (`! Content-Security-Policy`). The rules have to be
+in the order both hosts apply them: Pages, which serves the previews, follows the file's order, while
+production sorts the paths byte by byte and merges a path that appears twice. The build therefore
+refuses a repeated path or one out of byte order. `scripts/lib/cloudflare-headers.mjs` writes and
+reads the file. The feedback Worker applies the same values in code.
+
+`vite preview` serves each path what `dist/_headers` gives it, so `yarn e2e` runs the built pages,
+the contact form included, under the headers production sends, and `e2e/security-headers.spec.ts`
+fails on any violation or on a page served two policies. `yarn deploy:preview` fetches the headers
+of `/`, `/topics/`, `/contact`, `/contact/`, `/feedback` and `/feedback/` back from the new
+deployment and compares them with the file. That is a check on Pages; nothing in the repository can
+fetch from production before a deploy. Anything the site newly loads from somewhere else needs a matching change in
+`security-headers.ts`.
+
+## Production deployment
+
+`support.miden.xyz` serves the files in `dist/`, built from `main` with the production
+`VITE_TURNSTILE_SITE_KEY`, through Cloudflare's static hosting in the Miden account; the Miden team
+deploys it. Deploy `dist/` exactly as the build leaves it: `dist/_headers` is part of the build.
