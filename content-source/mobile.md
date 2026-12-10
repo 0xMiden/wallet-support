@@ -44,7 +44,7 @@ The screens and their order can differ between releases. App Store availability 
 
 ### How to add funds into Bread?
 
-You add funds to Bread by bridging them from your MetaMask wallet. MetaMask needs the tokens you want to bring in, plus enough to pay that network's fee: ETH on Ethereum, Base or Arbitrum One, or USDC on Arc.
+You add funds to Bread by bridging them from your MetaMask wallet. MetaMask needs the tokens you want to bring in, plus enough to pay that network's fee: ETH on Ethereum, Base, Arbitrum One or Robinhood Chain, POL on Polygon, or USDC on Arc.
 
 1. Tap **Receive**, then **Cross-chain**.
 
@@ -64,7 +64,7 @@ You add funds to Bread by bridging them from your MetaMask wallet. MetaMask need
 
    ![Bread's Bridge in page, with USDC as the token, From Ethereum and To Miden](M05d-fund-enter-amount.png)
 
-   ![Bread's Select network list, with Arc, Ethereum, Base and Arbitrum One](M05e-fund-select-network.png)
+   ![Bread's Select network list, with Arc, Ethereum, Base, Arbitrum One, Polygon and Robinhood Chain](M05e-fund-select-network.png)
 
 5. Enter the amount and tap **Continue**.
 6. Under **Choose a route**, Bread picks the Fast route when it's available for your amount. Keep it or choose another, check the **Bridge fee** and **Estimated arrival**, then tap **Continue**.

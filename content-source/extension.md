@@ -49,7 +49,7 @@ The screens and their order can differ between releases. For Mainnet readiness, 
 
 ### How to add funds into Bread?
 
-You add funds to Bread from your computer on [Miden Bridge](https://bridge.miden.xyz/). You need the MetaMask extension in Chrome, holding the tokens you want to bring in, plus enough to pay that network's fee: ETH on Ethereum, Base or Arbitrum, or USDC on Arc.
+You add funds to Bread from your computer on [Miden Bridge](https://bridge.miden.xyz/). You need the MetaMask extension in Chrome, holding the tokens you want to bring in, plus enough to pay that network's fee: ETH on Ethereum, Base, Arbitrum or Robinhood, POL on Polygon, or USDC on Arc.
 
 1. Go to [Miden Bridge](https://bridge.miden.xyz/). On the **Bridge** tab, select **Deposit**.
 
@@ -71,9 +71,9 @@ You add funds to Bread from your computer on [Miden Bridge](https://bridge.miden
 
    ![Bread's window asking to connect bridge.miden.xyz, with the risk checkbox ticked and the Connect button](E66d-fund-bread-connect.png)
 
-6. Choose the token, and next to **From**, the network your funds are on. Enter the amount, check **Your route**, then select **Review transfer**.
+6. Choose the token, and next to **From**, the network your funds are on. Enter the amount, check the route under **Routes**, then select **Review transfer**.
 
-   ![Miden Bridge's Select network list next to From, with Arc, Ethereum, Base and Arbitrum, and Your route below](E67-fund-amount-network.png)
+   ![Miden Bridge's Select network list next to From, with Ethereum ticked, and Routes below](E67-fund-amount-network.png)
 
 7. Check **You receive**, the fees and **Total USDC**, then select **Confirm in wallet**.
 

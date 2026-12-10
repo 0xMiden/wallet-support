@@ -86,6 +86,14 @@ test('sits beside the menu button on a phone, and its window passes axe', async 
   await page.getByRole('combobox').fill('guardian');
   await expect(page.getByRole('option').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // The window clips its content, so the page never overflows: the field and the
+  // results have to fit inside the window on their own.
+  const overhang = await page.locator('.public-search-dialog').evaluate(dialog => {
+    const edge = dialog.getBoundingClientRect().right;
+    const parts = ['.public-search-field', '.public-search-body', '.public-search-result'];
+    return Math.max(...parts.map(part => dialog.querySelector(part)!.getBoundingClientRect().right - edge));
+  });
+  expect(overhang).toBeLessThanOrEqual(0);
 
   const axe = await new AxeBuilder({ page }).include('.public-search-dialog').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(axe.violations.map(v => v.id)).toEqual([]);
@@ -107,8 +115,27 @@ test('picking the article already open still ends an earlier search', async ({ p
 test('the field shows its focus, and a screen reader hears the count', async ({ page }) => {
   await page.goto('/');
   await icon(page).click();
+  // The pill wears the home search box's focus: its edge turns --accent-text, with the
+  // pale glow outside it. The glow alone is too faint to count, so the edge is checked.
   const pill = page.locator('.public-search-field');
-  expect(await pill.evaluate(element => getComputedStyle(element).boxShadow)).not.toBe('none');
+  const look = () => pill.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { edge: style.borderTopColor, glow: style.boxShadow };
+  });
+  const accentText = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--accent-text)';
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect.poll(async () => (await look()).edge).toBe(accentText);
+  expect((await look()).glow).not.toBe('none');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('combobox')).not.toBeFocused();
+  await expect.poll(look).toEqual({ edge: 'rgba(0, 0, 0, 0)', glow: 'none' });
+  await page.getByRole('combobox').focus();
 
   const status = page.getByRole('dialog').getByRole('status');
   await page.getByRole('combobox').fill('guardian');

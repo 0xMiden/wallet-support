@@ -247,8 +247,77 @@ describe('images', () => {
   });
 });
 
+// The house layout for step screenshots (DESIGN.md, "Step screenshots"): a step
+// whose only content under its text is phone-width captures is marked up as a
+// pair, and the stylesheet decides from the column's width how it sits.
+describe('paired steps', () => {
+  const shot = (width: number, narrow = true) => ({
+    src: `/assets/${width}.png`,
+    width,
+    height: 1050,
+    kind: 'screenshot' as const,
+    ...(narrow ? { narrow: true as const } : {})
+  });
+  const shots = {
+    'phone.png': shot(540),
+    'list.png': shot(540),
+    'edge.png': shot(600),
+    'over.png': shot(602),
+    'dialog.png': shot(870),
+    'page.png': shot(1360, false)
+  };
+  const step = (...lines: string[]) => renderMarkdown(lines.join('\n'), 'test.md', shots);
+  const STEP = '<li><div class="help-center-step" data-screenshots=';
+
+  it('pairs a step with one phone-width screenshot: its text, then the screenshot', () => {
+    const html = step('1. Tap **Connect**.', '', '   ![MetaMask asking to connect](phone.png)');
+    expect(html.startsWith(
+      '<ol><li><div class="help-center-step" data-screenshots="1">' +
+        '<div class="help-center-step-text">Tap <strong>Connect</strong>.</div>' +
+        '<div class="help-center-step-shots"><figure>'
+    )).toBe(true);
+    expect(html.endsWith('</figure></div></div></li></ol>')).toBe(true);
+    expect(html).toContain('width="270" height="525"');
+  });
+
+  it('pairs a step with two, in their order, and counts them', () => {
+    const html = step('1. Tap **Connect wallet**.', '', '   ![Connect your wallet](phone.png)', '', '   ![The wallet list](list.png)');
+    expect(html).toContain(`${STEP}"2">`);
+    expect(html.match(/<figure>/g)).toHaveLength(2);
+    expect(html.indexOf('Connect your wallet')).toBeLessThan(html.indexOf('The wallet list'));
+  });
+
+  it('keeps the step number: a start other than 1 survives, and the list stays one list', () => {
+    const html = step('3. Tap **Done**.', '', '   ![Done](phone.png)', '', '4. Close it.');
+    expect(html.startsWith(`<ol start="3">${STEP}"1">`)).toBe(true);
+    expect(html.endsWith('<li>Close it.</li></ol>')).toBe(true);
+    expect(html.match(/<li>/g)).toHaveLength(2);
+  });
+
+  it('draws the line at 300px drawn: a 600px narrow capture pairs, a 602px one does not', () => {
+    expect(step('1. Open it.', '', '   ![Panel](edge.png)')).toContain(`${STEP}"1">`);
+    expect(step('1. Open it.', '', '   ![Panel](over.png)')).not.toContain('help-center-step');
+  });
+
+  it.each([
+    ['a wider dialog', ['   ![Add extension](dialog.png)']],
+    ['a full-width capture', ['   ![The listing](page.png)']],
+    ['a phone screenshot beside a wider one', ['   ![Phone](phone.png)', '', '   ![Listing](page.png)']],
+    ['a phone screenshot with a paragraph after it', ['   ![Phone](phone.png)', '', '   Then wait.']]
+  ])('leaves %s under its text, exactly as before', (_label, rest) => {
+    const html = step('1. Open it.', '', ...rest);
+    expect(html).not.toContain('help-center-step');
+    expect(html.startsWith('<ol><li>Open it.')).toBe(true);
+  });
+
+  it('leaves text-only steps and bullet lists alone', () => {
+    expect(step('1. Enter the amount.')).toBe('<ol><li>Enter the amount.</li></ol>');
+    expect(step('- A note.', '', '  ![Phone](phone.png)')).not.toContain('help-center-step');
+  });
+});
+
 describe('the migrated articles', () => {
-  it('renders all 170 platform bodies without throwing', () => {
+  it('renders all 172 platform bodies without throwing', () => {
     let rendered = 0;
     for (const article of helpCenterAllArticles) {
       for (const platform of article.platforms) {
@@ -261,7 +330,7 @@ describe('the migrated articles', () => {
         rendered += 1;
       }
     }
-    expect(rendered).toBe(170);
+    expect(rendered).toBe(172);
   });
 
   it('shows every referenced image exactly once, while allowing retained source assets', () => {

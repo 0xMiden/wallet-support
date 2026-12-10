@@ -11,7 +11,7 @@ platforms: [extension-desktop, mobile]
 These steps send USDCx from Bread to your MetaMask wallet on [Miden Bridge](https://bridge.miden.xyz/). It arrives in MetaMask as USDC.
 
 1. Go to [Miden Bridge](https://bridge.miden.xyz/), connect MetaMask and Bread as in steps 2 to 5 of [*How to add funds into Bread?*](#setup-and-basic-use/how-to-fund-your-bread-wallet), and select **Withdraw**.
-2. Next to **To**, choose where you want to receive the funds: **Arc**, **Ethereum**, **Base** or **Arbitrum**. Enter the amount and select **Review transfer**.
+2. Next to **To**, choose where you want to receive the USDC: **Arc**, **Ethereum**, **Base** or **Arbitrum**. You can also choose **Polygon**, **Solana** or **NEAR**, but they use a different route, so the fees differ. You can't send USDCx to **Robinhood** or **Bitcoin**. Enter the amount and select **Review transfer**.
 
    ![Miden Bridge's Withdraw tab, with the Select network list next to To](E69-send-out-withdraw.png)
 
@@ -21,11 +21,11 @@ These steps send USDCx from Bread to your MetaMask wallet on [Miden Bridge](http
 
 4. Bread opens **Confirm Transaction**. Check the amount under **You pay**, marked **Leaves your account**, and the **Network Fee**, then select **Confirm**.
 
-   ![Bread's Confirm Transaction window for bridge.miden.xyz, with the asset change and the Confirm button](E69b-send-out-confirm.png)
+   ![Bread's Confirm Transaction window for bridge.miden.xyz, with You pay marked Leaves your account and the Network Fee](E69b-send-out-confirm.png)
 
-5. The bridge shows **Withdrawal submitted**. It doesn't track the payout yet, so check MetaMask for the USDC. If it doesn't arrive, see [*My USDC or USDCX bridge transfer hasn't arrived. Who can help?*](#common-issues-and-support/my-usdc-or-usdcx-bridge-transfer-has-not-arrived)
+5. The bridge follows the withdrawal step by step, up to **USDC payout confirmed**. Then check MetaMask for the USDC. If it doesn't arrive, see [*My USDC or USDCX bridge transfer hasn't arrived. Who can help?*](#common-issues-and-support/my-usdc-or-usdcx-bridge-transfer-has-not-arrived)
 
-   ![Miden Bridge's transfer card, marked Withdrawal submitted](E70-send-out-submitted.png)
+   ![Miden Bridge's transfer card, marked Complete, with every step ticked up to USDC payout confirmed](E70-send-out-submitted.png)
 
 <!-- platform: mobile -->
 
@@ -35,15 +35,15 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
    ![Bread's Send to page, with Paste, Address Book, Scan QR code and the Recent list](M15-send-out-send-to.png)
 
-2. Under **Network**, which reads **Select network** until you choose one, tap it and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. Then tap **Continue**.
+2. Under **Network**, which reads **Select network** until you choose one, tap it and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. The list also shows **Polygon** and **Robinhood Chain**, which Circle's route doesn't serve. Then tap **Continue**.
 
-   ![Bread's Send to page, with a MetaMask address and Network set to Ethereum](M15a-send-out-network.png)
+   ![Bread's Send to page, with a saved MetaMask contact and Network set to Ethereum](M15a-send-out-network.png)
 
-   ![Bread's Select network list, with Ethereum, Base, Arbitrum One and Arc](M15b-send-out-select-network.png)
+   ![Bread's Select network list, with Ethereum, Base, Arbitrum One, Arc, Polygon and Robinhood Chain](M15b-send-out-select-network.png)
 
 3. Tap the token and choose **USDCX**.
 
-   ![Bread's Select a token list, with ETH and USDCX](M15c-send-out-select-token.png)
+   ![Bread's Select a token list, with Gamecoin, ETH, USDT and USDCX](M15c-send-out-select-token.png)
 
 4. Enter the amount and tap **Continue**.
 
@@ -51,11 +51,11 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
 5. Under **Choose a route**, check the **Circle fee** and **Estimated arrival**, then tap **Confirm**. If Bread offers more than one route, you can sort them by **Best Price** or **Fastest**. Circle's fee comes out of the amount you send, so you receive less than you send.
 
-   ![Bread's Choose a route page, with the Circle xReserve route, the Circle fee and You Receive](M16-send-out-choose-route.png)
+   ![Bread's Choose a route page, with the Circle xReserve route, the Circle fee and a NEAR Intents route](M16-send-out-choose-route.png)
 
 6. On **Review Details**, check the address, **Network**, **Route**, **Minimum burn**, **Max network fee** and **Circle fee**, then tap **Send Payment**. Once it is sent, the transfer can't be reclaimed, so check the address carefully.
 
-   ![Bread's Review Details page, with the address, network, route, fees and the Send Payment button](M16a-send-out-review.png)
+   ![Bread's Review Details page, with the network, route, fees and the Send Payment button](M16a-send-out-review.png)
 
 7. While Bread shows **Generating Transaction**, you can tap **Hide**. Bread notifies you when it's done.
 
@@ -65,6 +65,6 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
    ![Bread's Burn submitted page, with the Done and View in Activities buttons](M17-send-out-burn-submitted.png)
 
-9. In **Activity**, tap the transfer to open it. The transfer is complete when its **Status** reads **Confirmed**. The USDC is then in your MetaMask wallet. If it shows **Burn confirmed**, or after two hours **Payout delayed**, and the USDC doesn't arrive, see [*My USDC or USDCX bridge transfer hasn't arrived. Who can help?*](#common-issues-and-support/my-usdc-or-usdcx-bridge-transfer-has-not-arrived)
+9. In **Activity**, tap the transfer to open it. When its **Status** reads **Confirmed**, Circle reports the withdrawal as confirmed. When Circle also reports the payout transaction, **Receiving Tx** links to it. If it shows **Payout failed**, or the USDC doesn't arrive while it shows **Burn confirmed** or, after two hours, **Payout delayed**, see [*My USDC or USDCX bridge transfer hasn't arrived. Who can help?*](#common-issues-and-support/my-usdc-or-usdcx-bridge-transfer-has-not-arrived)
 
    ![Bread's Transaction page for the transfer, with the status Confirmed](M17a-send-out-confirmed.png)
