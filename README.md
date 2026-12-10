@@ -139,10 +139,12 @@ The imported feedback service lives in `worker/feedback/`. It keeps its D1 migra
 attachment storage, Durable Object rate limits, review consoles, store-review pipeline, and regression suite
 separate from the public React package.
 
-Public feedback links open the approved Zapier form from `src/help-center/links.ts`, matching the
-wallet's Settings > About destination. `/feedback` remains a compatibility landing page with an
-external link; it sends no submissions to the Worker. The hosted form owns its fields and workflow.
-Do not use a live submission to validate it without explicit approval.
+Public Contact Support and Send feedback links open the Help Center's own contact form at `/contact`
+(`CONTACT_SUPPORT_URL` in `src/help-center/links.ts`); `/feedback`, the form's old address, opens the
+same form. The form posts to the contact Worker (`worker/contact`, at contact.miden.xyz), which emails
+the support inbox. It sends no submissions to this feedback Worker. The wallet's Settings > About >
+Send feedback still opens the old hosted Zapier form until the wallet changes it. Do not use a live
+submission to validate the form without explicit approval.
 
 The retained Worker API uses `/api/feedback/submit`; status checks use `/api/feedback/status`. `/submit`
 and `/status` are temporary compatibility aliases. Unknown `/api/*` and `/admin/*` paths return 404
