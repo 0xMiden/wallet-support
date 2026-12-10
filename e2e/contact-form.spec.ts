@@ -45,6 +45,59 @@ for (const width of [1440, 390]) {
   });
 }
 
+/*
+ * A field's edge is what shows where to click, so it must reach WCAG 2.1's 3:1 for a control's
+ * boundary (1.4.11) against both colours it separates: the field's own fill, and whatever the field
+ * sits on, the card or the Bug details box. Axe does not measure this. The fields once had an edge
+ * of 1.25:1 that disappeared into the card on many screens.
+ */
+for (const width of [1440, 390]) {
+  test(`${width}px: every field's edge stands out at 3:1 from its fill and from what it sits on`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/contact');
+    const fields = await page.locator(".contact-form .contact-field :is(input:not([type='file']), select, textarea)").evaluateAll(elements => {
+      type Rgba = [number, number, number, number];
+      const parse = (value: string): Rgba => {
+        const [r = 0, g = 0, b = 0, a = 1] = (value.match(/[\d.]+/g) ?? []).map(Number);
+        return [r, g, b, a];
+      };
+      const over = ([r, g, b, a]: Rgba, [br, bg, bb]: Rgba): Rgba =>
+        [r * a + br * (1 - a), g * a + bg * (1 - a), b * a + bb * (1 - a), 1];
+      /** The opaque colour behind an element: its ancestors' backgrounds, laid over the page's white. */
+      const behind = (element: Element | null): Rgba => {
+        const layers: Rgba[] = [];
+        for (let node = element; node; node = node.parentElement) {
+          const layer = parse(getComputedStyle(node).backgroundColor);
+          if (layer[3] > 0) layers.push(layer);
+          if (layer[3] === 1) break;
+        }
+        return layers.reverse().reduce((base, layer) => over(layer, base), [255, 255, 255, 1] as Rgba);
+      };
+      const luminance = ([r, g, b]: Rgba) => {
+        const linear = (c: number) => (c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+      };
+      const ratio = (x: Rgba, y: Rgba) => {
+        const [high, low] = [luminance(x), luminance(y)].sort((p, q) => q - p) as [number, number];
+        return Math.round(((high + 0.05) / (low + 0.05)) * 100) / 100;
+      };
+      return elements.map(element => {
+        const style = getComputedStyle(element);
+        const backdrop = behind(element.parentElement);
+        const edge = over(parse(style.borderTopColor), backdrop);
+        const fill = over(parse(style.backgroundColor), backdrop);
+        return { id: element.id, width: style.borderTopWidth, againstFill: ratio(edge, fill), againstBackdrop: ratio(edge, backdrop) };
+      });
+    });
+    expect(fields).toHaveLength(10);
+    for (const field of fields) {
+      expect(field.width, field.id).not.toBe('0px');
+      expect(field.againstFill, `${field.id} edge against its fill`).toBeGreaterThanOrEqual(3);
+      expect(field.againstBackdrop, `${field.id} edge against what it sits on`).toBeGreaterThanOrEqual(3);
+    }
+  });
+}
+
 test('the form asks the approved questions, in the approved order', async ({ page }) => {
   await page.goto('/contact');
   const labels = await page.locator('.contact-form .contact-field > label').allTextContents();

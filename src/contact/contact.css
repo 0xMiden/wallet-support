@@ -23,13 +23,15 @@
 .contact-hint { margin: 0; color: var(--text-muted); font-size: var(--text-sm); line-height: 1.65; }
 .contact-count { margin: 0; justify-self: end; color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 
+/* The edge shows where to click, so it holds 3:1 (WCAG 1.4.11) against the field's fill and the
+   card or Bug details box behind it: 4.69:1 and 5.33:1 / 4.70:1. It is the drop area's grey. */
 .contact-field input:not([type='file']),
 .contact-field select,
 .contact-field textarea {
   width: 100%;
   min-height: var(--space-7);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--help-fill-pressed);
+  border: 1px solid var(--text-faint);
   border-radius: var(--radius-xs);
   color: var(--text-body);
   background: var(--help-panel-subtle);
