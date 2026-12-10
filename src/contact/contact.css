@@ -6,7 +6,7 @@
    fields in a row, narrow enough to scan. */
 .contact-intro, .contact-form, .contact-sent { max-width: calc(var(--measure) + var(--sidebar-width)); margin-inline: auto; }
 .contact-intro { margin-bottom: var(--space-5); }
-.contact-intro h1 { margin: 0; color: var(--text-strong); font: var(--weight-display) var(--text-2xl)/1.2 var(--font-display); letter-spacing: var(--tracking-heading); }
+.contact-intro h1, .contact-sent h1 { margin: 0; color: var(--text-strong); font: var(--weight-display) var(--text-2xl)/1.2 var(--font-display); letter-spacing: var(--tracking-heading); }
 .contact-intro > p { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--text-base); line-height: 1.65; }
 
 .contact-form, .contact-sent { display: grid; gap: var(--space-4); }
@@ -72,9 +72,10 @@
 .contact-submit { justify-self: center; width: min(100%, calc(var(--space-9) * 4)); }
 .contact-submit:disabled { cursor: progress; background: var(--help-accent-hover); }
 
-.contact-sent h2 { margin: 0; color: var(--text-strong); font: var(--weight-display) var(--text-xl)/1.2 var(--font-display); letter-spacing: var(--tracking-heading); }
-.contact-sent p { margin: 0; color: var(--text-body); font-size: var(--text-base); line-height: 1.65; }
-.contact-sent button { justify-self: start; }
+/* The confirmation replaces the intro and the form, centred in the column. Its heading wears
+   the page title's treatment (with .contact-intro h1 above); a long address wraps. */
+.contact-sent { justify-items: center; text-align: center; }
+.contact-sent p { margin: 0; color: var(--text-body); font-size: var(--text-base); line-height: 1.65; overflow-wrap: anywhere; }
 
 /* Off-screen rather than display:none, which some bots skip. */
 .contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

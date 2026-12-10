@@ -134,7 +134,52 @@ test('a sent report reaches the Worker and the page confirms it', async ({ page 
 
   await page.getByRole('button', { name: 'Send another report' }).click();
   await expect(page.locator('#contact-title')).toHaveValue('');
+  await expect(page.getByRole('heading', { name: 'Send us your concerns or feedback', level: 1 })).toBeVisible();
 });
+
+for (const width of [1440, 390]) {
+  test(`${width}px: once sent, the confirmation stands alone, centred, as the page's heading`, async ({ page }) => {
+    await worker(page, 200, { ok: true });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/contact');
+    await fillRequired(page);
+    // Long enough to wrap at 390px, where it must not push the page sideways.
+    await page.locator('#contact-email').fill('someone.with.a.really.long.mailbox.name@support.example.com');
+    await page.getByRole('button', { name: 'Submit feedback' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Sent. Thanks for your feedback.', level: 1 })).toBeFocused();
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('.contact-intro')).toHaveCount(0);
+    // Sent from the bottom of a long form, the page comes back to the top, clear of the sticky header.
+    const view = await page.evaluate(() => ({
+      scrollY: window.scrollY,
+      headingTop: document.querySelector('.contact-sent h1')!.getBoundingClientRect().top,
+      headerBottom: document.querySelector('.public-header')!.getBoundingClientRect().bottom
+    }));
+    expect(view.scrollY).toBe(0);
+    expect(view.headingTop).toBeGreaterThan(view.headerBottom);
+
+    // The heading, the sentence and the button each sit on the page's centre line, text centred.
+    const parts = await page.locator('.contact-sent > *').evaluateAll(elements => elements.map(element => {
+      const box = element.getBoundingClientRect();
+      return {
+        tag: element.tagName,
+        offCentre: Math.abs(box.left + box.width / 2 - document.documentElement.clientWidth / 2),
+        textAlign: getComputedStyle(element).textAlign
+      };
+    }));
+    expect(parts.map(part => part.tag)).toEqual(['H1', 'P', 'BUTTON']);
+    for (const part of parts) {
+      expect(part.offCentre, part.tag).toBeLessThanOrEqual(1);
+      expect(part.textAlign, part.tag).toBe('center');
+    }
+
+    await page.evaluate(() => document.fonts.ready);
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(result.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
 
 // /feedback is the form's old address and opens the same form (publicRoute.ts), under its own
 // policy (security-headers.ts). A report sent from there must reach the Worker too.
