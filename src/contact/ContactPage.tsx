@@ -112,7 +112,12 @@ export function ContactPage() {
       const field = state.field ? document.getElementById(`contact-${state.field}`) : null;
       (field ?? status.current)?.focus();
     }
-    if (state.kind === 'sent') sentHeading.current?.focus();
+    // The confirmation replaces a form that was scrolled to its button, and focus alone would
+    // leave its heading under the sticky header. It starts the page, so the page returns to the top.
+    if (state.kind === 'sent') {
+      window.scrollTo(0, 0);
+      sentHeading.current?.focus({ preventScroll: true });
+    }
   }, [state]);
 
   const chooseFile = (event: ChangeEvent<HTMLInputElement>) => setFileName(event.target.files?.[0]?.name ?? '');
@@ -152,14 +157,18 @@ export function ContactPage() {
   return (
     <div className="help-center-home contact-page">
       <main className="contact-main" id="help-center-content" tabIndex={-1}>
-        <header className="contact-intro">
-          <h1>Send us your concerns or feedback</h1>
-          <p>Report a problem or share a suggestion about Bread.</p>
-        </header>
+        {/* Once a report is sent, the confirmation stands alone, centred, and its heading is the
+            page's h1; Send another report brings the intro and the form back. */}
+        {state.kind !== 'sent' && (
+          <header className="contact-intro">
+            <h1>Send us your concerns or feedback</h1>
+            <p>Report a problem or share a suggestion about Bread.</p>
+          </header>
+        )}
 
         {state.kind === 'sent' ? (
           <section className="contact-sent" aria-labelledby="contact-sent-title">
-            <h2 id="contact-sent-title" ref={sentHeading} tabIndex={-1}>Sent. Thanks for your feedback.</h2>
+            <h1 id="contact-sent-title" ref={sentHeading} tabIndex={-1}>Sent. Thanks for your feedback.</h1>
             <p>{`We'll reply to ${state.email}.`}</p>
             <button className="help-center-contact-button" type="button" onClick={() => setState({ kind: 'editing' })}>Send another report</button>
           </section>

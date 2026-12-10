@@ -1,42 +1,43 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 import { loadEnv } from 'vite';
 
-import { routeCsp } from './worker/feedback/src/lib/security-headers';
+import { SITE_CSP, SITE_HEADERS, routeCsp, staticHeaderRules } from './worker/feedback/src/lib/security-headers';
+import { headersForPath, parseHeadersFile, renderHeadersFile, type HeaderRule } from './scripts/lib/cloudflare-headers.mjs';
 
 /*
- * The headers Cloudflare Pages serves, read from public/_headers (the build
- * copies it into dist/). `vite preview` serves the same set, so the e2e suite
- * runs the built page under the real Content-Security-Policy and a change the
- * policy would block fails there rather than after a deploy. The dev server is
- * left without them: its HMR client injects inline script the policy refuses.
+ * dist/_headers: the security headers Cloudflare serves the site with, written by
+ * the build from worker/feedback/src/lib/security-headers.ts. A deploy uploads it
+ * with the rest of dist/, so the /contact and /feedback policies that let
+ * Cloudflare Turnstile load go out with every deploy and cannot be lost to a
+ * rebuild. Never edit dist/_headers by hand: the next build replaces it.
  *
- * Only a site-wide `/*` rule is understood. Anything else throws, so the two
- * servers cannot quietly disagree.
+ * The file is read back the way Cloudflare reads it before it is written, so a
+ * file that would serve any page the wrong policy, or two policies at once,
+ * fails the build rather than the site.
  */
-function pagesHeaders(): Record<string, string> {
-  const file = fileURLToPath(new URL('./public/_headers', import.meta.url));
-  const headers: Record<string, string> = {};
-  let rule: string | undefined;
+const HEADERS_COMMENT = [
+  'Written by the build from worker/feedback/src/lib/security-headers.ts (see vite.config.ts).',
+  'Do not edit: the next build replaces this file. Change the policies there.'
+];
 
-  for (const line of readFileSync(file, 'utf8').split('\n')) {
-    if (line.trim() === '' || line.trim().startsWith('#')) continue;
+const sorted = (headers: Record<string, string>) => JSON.stringify(Object.entries(headers).sort(([a], [b]) => a.localeCompare(b)));
 
-    if (!/^\s/.test(line)) {
-      rule = line.trim();
-      if (rule !== '/*') throw new Error(`public/_headers: vite preview only mirrors the /* rule, found ${rule}`);
-      continue;
+function headersFile(): string {
+  const file = renderHeadersFile(staticHeaderRules(), HEADERS_COMMENT);
+  const rules = parseHeadersFile(file);
+  for (const path of ['/', '/topics/', '/assets/index.js', '/contact', '/contact/', '/feedback', '/feedback/']) {
+    const expected = { ...SITE_HEADERS, 'Content-Security-Policy': routeCsp(path) ?? SITE_CSP };
+    const served = headersForPath(rules, path);
+    if (sorted(served) !== sorted(expected)) {
+      throw new Error(`dist/_headers would serve ${path} with ${JSON.stringify(served)}, not ${JSON.stringify(expected)}`);
     }
-
-    const header = /^\s+([A-Za-z-]+):\s*(\S.*)$/.exec(line);
-    if (!header || rule === undefined) throw new Error(`public/_headers: unreadable line: ${line}`);
-    headers[header[1] as string] = (header[2] as string).trim();
   }
-
-  return headers;
+  return file;
 }
 
 export default defineConfig(({ command, mode }) => {
@@ -47,8 +48,6 @@ export default defineConfig(({ command, mode }) => {
       throw new Error('VITE_TURNSTILE_SITE_KEY is required for production builds. Configure the public key for support.miden.xyz.');
     }
   }
-
-  const { 'Content-Security-Policy': siteCsp = '', ...headers } = pagesHeaders();
 
   return {
     plugins: [react(), {
@@ -66,22 +65,31 @@ export default defineConfig(({ command, mode }) => {
         }
       }
     }, {
-      name: 'route-csp',
-      // The production Worker gives /feedback and /contact their own policy, for
-      // Turnstile (worker/feedback/src/lib/security-headers.ts). Preview applies
-      // the same rule, so the e2e suite runs the contact form under its real policy.
+      name: 'cloudflare-headers',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: '_headers', source: headersFile() });
+      },
+      // `vite preview` serves the headers dist/_headers gives each path, read the
+      // way Cloudflare reads it, so the e2e suite runs every page, the contact
+      // form included, under exactly what production sends. The dev server is
+      // left without them: its HMR client injects inline script the policy refuses.
       configurePreviewServer(server) {
+        const file = join(server.config.root, server.config.build.outDir, '_headers');
+        let rules: HeaderRule[];
+        try {
+          rules = parseHeadersFile(readFileSync(file, 'utf8'));
+        } catch (error) {
+          throw new Error(`vite preview serves the headers in ${file}; build first (${(error as Error).message})`);
+        }
         server.middlewares.use((req, res, next) => {
-          res.setHeader('Content-Security-Policy', routeCsp(new URL(req.originalUrl ?? '/', 'http://preview').pathname) ?? siteCsp);
+          const { pathname } = new URL(req.originalUrl ?? '/', 'http://preview');
+          for (const [name, value] of Object.entries(headersForPath(rules, pathname))) res.setHeader(name, value);
           next();
         });
       }
     }],
     build: {
       target: 'es2022'
-    },
-    preview: {
-      headers
     },
     test: {
     /*

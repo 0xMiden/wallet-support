@@ -2,11 +2,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Response } from '@playwright/test';
+
+import { headersForPath, parseHeadersFile } from '../scripts/lib/cloudflare-headers.mjs';
 
 /**
- * The security headers in public/_headers, which Cloudflare Pages serves and
- * `vite preview` mirrors, and the page still working under them.
+ * The security headers in dist/_headers, which the build writes from
+ * worker/feedback/src/lib/security-headers.ts and Cloudflare serves, and which
+ * `vite preview` serves the same way; and the page still working under them.
  *
  * A Content-Security-Policy fails silently: a font, an image or a stylesheet
  * simply does not load, and the page still renders something. So the walk
@@ -15,14 +18,31 @@ import { expect, test, type Page } from '@playwright/test';
  */
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const TURNSTILE = 'https://challenges.cloudflare.com';
 
-const declared = Object.fromEntries(
-  readFileSync(join(root, 'public/_headers'), 'utf8')
-    .split('\n')
-    .map(line => /^\s+([A-Za-z-]+):\s*(\S.*)$/.exec(line))
-    .filter((match): match is RegExpExecArray => match !== null)
-    .map(match => [(match[1] as string).toLowerCase(), (match[2] as string).trim()])
-);
+/**
+ * The rules in the dist/_headers this run's build wrote. Read when a test runs,
+ * not when the spec loads: the spec is loaded before the web server builds.
+ */
+const rules = () => parseHeadersFile(readFileSync(join(root, 'dist/_headers'), 'utf8'));
+
+/** What Cloudflare serves `path` with, by lower-cased header name. */
+function declared(path: string): Record<string, string> {
+  return Object.fromEntries(Object.entries(headersForPath(rules(), path)).map(([name, value]) => [name.toLowerCase(), value]));
+}
+
+/**
+ * Each policy the response carries. A browser enforces every one: those in
+ * separate Content-Security-Policy headers, and those one header joins with a
+ * comma, which is how Cloudflare combines a header two rules set.
+ */
+async function policies(response: Response | null): Promise<string[]> {
+  expect(response).not.toBeNull();
+  return (await response!.headersArray())
+    .filter(header => header.name.toLowerCase() === 'content-security-policy')
+    .flatMap(header => header.value.split(','))
+    .map(policy => policy.trim());
+}
 
 function directives(policy: string): Map<string, string[]> {
   return new Map(
@@ -34,41 +54,74 @@ function directives(policy: string): Map<string, string[]> {
   );
 }
 
+/** A policy's directives with their sources in a fixed order, for comparing what each allows. */
+const allowances = (policy: string) => Object.fromEntries([...directives(policy)].map(([name, sources]) => [name, [...sources].sort()]));
+
 test('the document carries the declared security headers', async ({ page }) => {
+  const home = declared('/');
   const response = await page.goto('/');
   expect(response).not.toBeNull();
   const served = response!.headers();
 
-  expect(Object.keys(declared).sort()).toEqual([
+  expect(Object.keys(home).sort()).toEqual([
     'content-security-policy',
     'referrer-policy',
     'x-content-type-options',
     'x-frame-options'
   ]);
-  for (const [name, value] of Object.entries(declared)) {
+  for (const [name, value] of Object.entries(home)) {
     expect(served[name], name).toBe(value);
   }
+  expect(await policies(response)).toHaveLength(1);
 
-  const policy = directives(declared['content-security-policy'] as string);
+  const policy = directives(home['content-security-policy'] as string);
   expect(policy.get('default-src')).toEqual(["'none'"]);
   expect(policy.get('script-src')).toEqual(["'self'"]);
   expect(policy.get('style-src')).toEqual(["'self'"]);
   expect(policy.get('frame-ancestors')).toEqual(["'none'"]);
   expect(policy.get('object-src')).toEqual(["'none'"]);
   expect(policy.get('base-uri')).toEqual(["'none'"]);
-  expect(declared['x-frame-options']).toBe('DENY');
-  expect(declared['x-content-type-options']).toBe('nosniff');
-  expect(declared['referrer-policy']).toBe('strict-origin-when-cross-origin');
+  expect(home['x-frame-options']).toBe('DENY');
+  expect(home['x-content-type-options']).toBe('nosniff');
+  expect(home['referrer-policy']).toBe('strict-origin-when-cross-origin');
 });
 
-test('the contact page policy adds only Cloudflare Turnstile: its script and its frame', async ({ page }) => {
-  const response = await page.goto('/contact');
-  expect(response).not.toBeNull();
-  const served = Object.fromEntries(directives(response!.headers()['content-security-policy'] ?? ''));
-  const expected = Object.fromEntries(directives(declared['content-security-policy'] as string));
-  expected['script-src'] = [...(expected['script-src'] ?? []), 'https://challenges.cloudflare.com'];
-  expected['frame-src'] = ['https://challenges.cloudflare.com'];
-  expect(served).toEqual(expected);
+// Cloudflare joins a header two matching rules set, and the browser enforces
+// both policies, so a contact page carrying the site's policy as well as its
+// own would still block Turnstile. Each spelling is checked: Cloudflare matches
+// paths exactly and answers /contact with a redirect to /contact/.
+for (const path of ['/contact', '/contact/']) {
+  test(`${path} gets one policy: the site's, plus Cloudflare Turnstile's script and frame`, async ({ page }) => {
+    const served = await policies(await page.goto(path));
+    expect(served).toHaveLength(1);
+    const expected = allowances(declared('/')['content-security-policy'] as string);
+    expected['script-src'] = [...(expected['script-src'] ?? []), TURNSTILE].sort();
+    expected['frame-src'] = [TURNSTILE];
+    expect(allowances(served[0] as string)).toEqual(expected);
+  });
+}
+
+// /feedback is the form's old address. Its policy also lets the page connect to
+// Turnstile, as it did before the form moved.
+for (const path of ['/feedback', '/feedback/']) {
+  test(`${path} gets one policy: the contact page's, plus a connection to Turnstile`, async ({ page }) => {
+    const served = await policies(await page.goto(path));
+    expect(served).toHaveLength(1);
+    const expected = allowances(declared('/contact/')['content-security-policy'] as string);
+    expected['connect-src'] = [...(expected['connect-src'] ?? []), TURNSTILE].sort();
+    expect(allowances(served[0] as string)).toEqual(expected);
+  });
+}
+
+test('dist/_headers gives every page it names one policy, never two joined', () => {
+  const file = rules();
+  const pages = ['/', ...file.map(rule => rule.path).filter(path => !/[*:]/.test(path))];
+  expect(pages).toEqual(['/', '/contact', '/contact/', '/feedback', '/feedback/']);
+  for (const path of pages) {
+    const policy = headersForPath(file, path)['Content-Security-Policy'] ?? '';
+    expect(policy, path).toMatch(/^default-src 'none';/);
+    expect(policy, path).not.toContain(',');
+  }
 });
 
 /*
