@@ -147,12 +147,16 @@
     "ASK_RATE_LIMIT_PER_HOUR": "60",
     // Questions from everyone together, so the bill has a ceiling. When a cap is
     // reached the assistant answers "busy" until the next UTC hour or day.
+    // 2,000 a day while the API key is Ivan's own (Ivan, 2026-12-10): at 200 a
+    // day the demo costs about $1, at most about $2.50, so a full day here is
+    // about $10, at most about $25.
     "ASK_GLOBAL_PER_HOUR": "1000",
-    "ASK_GLOBAL_PER_DAY": "5000",
-    // Slack messages at 80% and 100% of the daily cap. Off for now (Ivan,
-    // 2026-12-04): on only with the literal "true" AND OPS_ALERT_WEBHOOK set,
-    // so setting the webhook for the feedback alerts does not turn these on.
-    "ASK_SLACK_ALERTS": "false",
+    "ASK_GLOBAL_PER_DAY": "2000",
+    // Slack messages at 80% (WARNING) and 100% (CRITICAL) of the daily cap, as
+    // a direct message from the unified monitor's bot (Ivan, 2026-12-10). Sent
+    // only with the literal "true" AND both secrets SLACK_BOT_TOKEN and
+    // SLACK_RECIPIENT_ID set; without them nothing is sent or marked.
+    "ASK_SLACK_ALERTS": "true",
 
     // Sign-in STARTS allowed per IP per 10 minutes. Read by the RateLimiter
     // Durable Object from its own env, never from a request -- see the note on
@@ -264,6 +268,13 @@
     // Alerting is OFF while it is unset, and off means alertOverdue returns
     // immediately rather than marking rows it cannot announce. Queue counts
     // stay on /admin/quarantined regardless.
+    //
+    // SLACK_BOT_TOKEN and SLACK_RECIPIENT_ID are secrets too, for the Bread
+    // Assistant's cap alerts (src/ask/handler.ts): the unified monitor's bot
+    // token and the member it messages, the same two values the monitor uses.
+    //   wrangler secret put SLACK_BOT_TOKEN
+    //   wrangler secret put SLACK_RECIPIENT_ID
+    // A new token for the monitor's bot means putting it here as well.
   },
 
   "d1_databases": [

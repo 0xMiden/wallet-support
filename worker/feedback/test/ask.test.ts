@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  capAlertText,
+  capAlert,
   handleAsk,
   MAX_FOLLOW_UPS,
   MAX_HISTORY_BYTES,
@@ -16,7 +16,9 @@ import { ASK_MODEL } from '../src/ask/prompt';
 import { callWorker, callsTo, installFetchStub, restoreFetch, route } from './helpers';
 
 const ANTHROPIC = 'api.anthropic.com';
-const SLACK = 'hooks.slack.test';
+const SLACK = 'slack.com';
+/** The unified monitor's bot and recipient, as the two secrets would hold them, with the switch on. */
+const BOT: Partial<AskEnv> = { ASK_SLACK_ALERTS: 'true', SLACK_BOT_TOKEN: 'xoxb-test-token', SLACK_RECIPIENT_ID: 'U0TEST' };
 const PHRASE = 'abandon ability able about above absent absorb abstract absurd abuse access accident';
 
 const CORPUS = {
@@ -460,11 +462,67 @@ describe('Ask assistant: limits', () => {
     expect(new Set(perAddress).size).toBe(1);
   });
 
-  it('caps questions from everyone together, alerts Slack at 80% and 100% once each when switched on, then says busy', async () => {
+  /** Slack as the monitor's bot meets it: the direct message opens, and every message posted is kept. */
+  function slackDm(opened: Record<string, unknown> = { ok: true, channel: { id: 'D0TEST' } }) {
+    const opens: any[] = [];
+    const posts: any[] = [];
+    const answer = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
+    route({
+      match: (url) => url.host === SLACK && url.pathname === '/api/conversations.open',
+      respond: (body) => { opens.push(JSON.parse(body ?? '{}')); return answer(opened); },
+    });
+    route({
+      match: (url) => url.host === SLACK && url.pathname === '/api/chat.postMessage',
+      respond: (body) => { posts.push(JSON.parse(body ?? '{}')); return answer({ ok: true }); },
+    });
+    return { opens, posts };
+  }
+
+  it("lays a cap alert out like the unified monitor's incidents", () => {
+    const at = new Date('2026-12-10T15:05:34.812Z');
+    expect(capAlert(80, 1600, 2000, at, 'e-1')).toEqual({
+      text: [
+        'INCIDENT · WARNING · Bread Assistant',
+        'support.miden.xyz · daily question limit',
+        '1600 of 2000 questions used today (UTC), 80% of the daily limit.',
+        'Status: answering',
+        'First detected: 2026-12-10T15:05:34.812Z',
+        'Impact / risk: The assistant pauses for the rest of the UTC day once 2000 questions are asked.',
+      ].join('\n'),
+      blocks: [
+        { type: 'header', text: { type: 'plain_text', text: 'INCIDENT · WARNING · Bread Assistant', emoji: false } },
+        {
+          type: 'section',
+          text: {
+            type: 'plain_text',
+            emoji: false,
+            text: [
+              'support.miden.xyz · daily question limit',
+              '1600 of 2000 questions used today (UTC), 80% of the daily limit.',
+              'Status: answering',
+              'First detected: 2026-12-10T15:05:34.812Z',
+              'Impact / risk: The assistant pauses for the rest of the UTC day once 2000 questions are asked.',
+            ].join('\n'),
+          },
+        },
+        { type: 'context', elements: [{ type: 'plain_text', text: 'Event e-1', emoji: false }] },
+      ],
+    });
+    const reached = capAlert(100, 2000, 2000, at, 'e-2');
+    expect(reached.text.split('\n')).toEqual([
+      'INCIDENT · CRITICAL · Bread Assistant',
+      'support.miden.xyz · daily question limit',
+      "Today's limit of 2000 questions is reached (UTC day).",
+      'Status: paused until 00:00 UTC',
+      'First detected: 2026-12-10T15:05:34.812Z',
+      'Impact / risk: Readers who ask a question are told the assistant is busy until 00:00 UTC. Search, the articles and Contact Support still work.',
+    ]);
+  });
+
+  it('caps questions from everyone together, messages Slack at 80% and 100% once each when switched on, then says busy', async () => {
     mockModel({ answered: true, answer: 'Yes.', source_ids: ['what-is-a-network-fee'] });
-    const alerts: string[] = [];
-    route({ match: (url) => url.host === SLACK, respond: (body) => { alerts.push(JSON.parse(body ?? '{}').text); return new Response('ok'); } });
-    const withAlerts = askEnv({ ASK_SLACK_ALERTS: 'true', OPS_ALERT_WEBHOOK: `https://${SLACK}/services/x` });
+    const { opens, posts } = slackDm();
+    const withAlerts = askEnv(BOT);
     const day = Number((env as any).ASK_GLOBAL_PER_DAY);
 
     const statuses: number[] = [];
@@ -475,23 +533,51 @@ describe('Ask assistant: limits', () => {
     expect(statuses.slice(0, day).every((s) => s === 200)).toBe(true);
     expect(statuses.slice(day)).toEqual([503, 503]);
     expect(modelCalls()).toHaveLength(day);
-    expect(alerts).toEqual([capAlertText(80, Math.ceil(day * 0.8), day), capAlertText(100, day, day)]);
-    // Counts only: the question never goes to Slack.
-    expect(alerts.join(' ')).not.toContain('network fee');
+
+    // A direct message to the recipient, opened before each post, as the monitor does it.
+    expect(opens).toEqual([{ users: 'U0TEST' }, { users: 'U0TEST' }]);
+    expect(posts.map((p) => p.channel)).toEqual(['D0TEST', 'D0TEST']);
+    expect(posts.map((p) => p.blocks[0].text.text)).toEqual(['INCIDENT · WARNING · Bread Assistant', 'INCIDENT · CRITICAL · Bread Assistant']);
+    expect(posts[0].text).toContain(`${Math.ceil(day * 0.8)} of ${day} questions used today (UTC), 80% of the daily limit.`);
+    expect(posts[1].text).toContain(`Today's limit of ${day} questions is reached (UTC day).\nStatus: paused until 00:00 UTC`);
+    // Counts only: the question never goes to Slack, and the token travels only in the header.
+    expect(JSON.stringify(posts)).not.toContain('network fee');
+    expect(JSON.stringify([...opens, ...posts])).not.toContain('xoxb-test-token');
 
     const busy = await handleAsk(askRequest(question('What is a network fee?')), withAlerts);
     expect(await busy.json()).toEqual({ error: 'busy' });
   });
 
-  it('sends nothing while switched off, even with the webhook set for the feedback alerts', async () => {
+  it('keeps answering when Slack refuses, and logs only the error code Slack gives', async () => {
+    mockModel({ answered: true, answer: 'Yes.', source_ids: ['what-is-a-network-fee'] });
+    const lines: string[] = [];
+    vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => { lines.push(args.map(String).join(' ')); });
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    // Slack's Web API answers HTTP 200 with ok: false, so a status check alone would call this sent.
+    const { opens, posts } = slackDm({ ok: false, error: 'invalid_auth' });
+    const withAlerts = askEnv({ ...BOT, RATE_LIMITER: scopedLimiter() });
+    const day = Number((env as any).ASK_GLOBAL_PER_DAY);
+
+    const statuses: number[] = [];
+    for (let i = 0; i < Math.ceil(day * 0.8); i++) statuses.push((await handleAsk(askRequest(question('Fee?')), withAlerts)).status);
+    expect(statuses.every((s) => s === 200)).toBe(true);
+    expect(opens).toHaveLength(1);
+    expect(posts).toEqual([]);
+    expect(lines.filter((line) => line.includes('ask_alert_failed'))).toEqual([JSON.stringify({ evt: 'ask_alert_failed', reason: 'invalid_auth' })]);
+    expect(lines.join(' ')).not.toContain('xoxb-test-token');
+  });
+
+  it('sends nothing while switched off, or without both the bot token and the recipient', async () => {
     mockModel({ answered: true, answer: 'Yes.', source_ids: ['what-is-a-network-fee'] });
     const day = Number((env as any).ASK_GLOBAL_PER_DAY);
-    const alerts: string[] = [];
-    route({ match: (url) => url.host === SLACK, respond: (body) => { alerts.push(JSON.parse(body ?? '{}').text); return new Response('ok'); } });
-    const webhook = `https://${SLACK}/services/x`;
+    const { opens, posts } = slackDm();
     const limiter = scopedLimiter();
-    // As shipped (no switch, or "false") with the webhook set, and the switch on with no webhook.
-    const offs: Partial<AskEnv>[] = [{ OPS_ALERT_WEBHOOK: webhook }, { OPS_ALERT_WEBHOOK: webhook, ASK_SLACK_ALERTS: 'false' }, { ASK_SLACK_ALERTS: 'true' }];
+    const offs: Partial<AskEnv>[] = [
+      { ...BOT, ASK_SLACK_ALERTS: undefined },
+      { ...BOT, ASK_SLACK_ALERTS: 'false' },
+      { ...BOT, SLACK_BOT_TOKEN: undefined },
+      { ...BOT, SLACK_RECIPIENT_ID: undefined },
+    ];
 
     const statuses: number[] = [];
     for (let i = 0; i < day + 1; i++) {
@@ -499,23 +585,22 @@ describe('Ask assistant: limits', () => {
     }
     // Past 80% and 100%, and the cap still holds: only the Slack messages are off.
     expect(statuses).toEqual([...Array(day).fill(200), 503]);
-    expect(alerts).toEqual([]);
+    expect([...opens, ...posts]).toEqual([]);
   });
 
   it('marks nothing while switched off, so switching on later the same day still alerts', async () => {
     mockModel({ answered: true, answer: 'Yes.', source_ids: ['what-is-a-network-fee'] });
     const day = Number((env as any).ASK_GLOBAL_PER_DAY);
-    const alerts: string[] = [];
-    route({ match: (url) => url.host === SLACK, respond: (body) => { alerts.push(JSON.parse(body ?? '{}').text); return new Response('ok'); } });
-    const webhook = `https://${SLACK}/services/x`;
+    const { posts } = slackDm();
     const limiter = scopedLimiter();
     const crossed = Math.ceil(day * 0.8);
 
-    for (let i = 0; i < crossed; i++) await handleAsk(askRequest(question('Fee?')), askEnv({ OPS_ALERT_WEBHOOK: webhook, RATE_LIMITER: limiter }));
-    expect(alerts).toEqual([]);
+    for (let i = 0; i < crossed; i++) await handleAsk(askRequest(question('Fee?')), askEnv({ ...BOT, ASK_SLACK_ALERTS: 'false', RATE_LIMITER: limiter }));
+    expect(posts).toEqual([]);
 
-    await handleAsk(askRequest(question('Fee?')), askEnv({ ASK_SLACK_ALERTS: 'true', OPS_ALERT_WEBHOOK: webhook, RATE_LIMITER: limiter }));
-    expect(alerts).toEqual([capAlertText(80, crossed + 1, day)]);
+    await handleAsk(askRequest(question('Fee?')), askEnv({ ...BOT, RATE_LIMITER: limiter }));
+    expect(posts.map((p) => p.blocks[0].text.text)).toEqual(['INCIDENT · WARNING · Bread Assistant']);
+    expect(posts[0].text).toContain(`${crossed + 1} of ${day} questions used today (UTC)`);
   });
 
   it('fails closed when a limit cannot be checked', async () => {

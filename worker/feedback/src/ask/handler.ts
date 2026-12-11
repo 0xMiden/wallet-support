@@ -71,11 +71,17 @@ export interface AskEnv {
   RATE_LIMITER: DurableObjectNamespace;
   /**
    * Slack messages at 80% and 100% of the daily cap: only with the literal
-   * "true", and only where OPS_ALERT_WEBHOOK is set too. Off in wrangler.jsonc.
+   * "true", and only where SLACK_BOT_TOKEN and SLACK_RECIPIENT_ID are set too.
    */
   ASK_SLACK_ALERTS?: string;
-  /** Slack incoming webhook, shared with the feedback alerts. Unset means no alerts. */
-  OPS_ALERT_WEBHOOK?: string;
+  /**
+   * Secrets: the Slack bot the unified monitor posts its incidents with (scopes
+   * chat:write and im:write) and the member it messages. The same two values,
+   * so these alerts arrive in the same conversation as the monitor's. Either
+   * one unset means no alerts.
+   */
+  SLACK_BOT_TOKEN?: string;
+  SLACK_RECIPIENT_ID?: string;
 }
 
 /** Lets an alert be sent after the reply has gone. */
@@ -442,24 +448,68 @@ export function toReply(result: ModelResult, corpus: Corpus): AskReply {
 
 const estimateTokens = (corpus: Corpus, historyBytes: number) => estimatePrompt(corpus.text, historyBytes);
 
-/** Slack text for a cap alert. Counts only: no question text, no addresses. */
-export function capAlertText(threshold: number, dayCount: number, dayLimit: number): string {
-  return threshold >= 100
-    ? `Bread Assistant reached today's limit of ${dayLimit} questions and is paused until 00:00 UTC.`
-    : `Bread Assistant: ${dayCount} of ${dayLimit} questions used today (UTC), ${threshold}% of the daily limit.`;
+export interface CapAlert {
+  text: string;
+  blocks: Record<string, unknown>[];
 }
 
-async function sendCapAlert(webhook: string, text: string): Promise<void> {
+/**
+ * A cap alert, laid out like the unified monitor's incidents so the two read
+ * alike in Slack: 80% is a WARNING, the limit itself is CRITICAL. Counts only:
+ * no question text, no addresses. `event` is also logged as ask_cap_alert, so
+ * a message can be matched to the Worker's logs.
+ */
+export function capAlert(threshold: number, dayCount: number, dayLimit: number, at: Date, event: string): CapAlert {
+  const reached = threshold >= 100;
+  const title = `INCIDENT · ${reached ? 'CRITICAL' : 'WARNING'} · Bread Assistant`;
+  const details = [
+    'support.miden.xyz · daily question limit',
+    reached
+      ? `Today's limit of ${dayLimit} questions is reached (UTC day).`
+      : `${dayCount} of ${dayLimit} questions used today (UTC), ${threshold}% of the daily limit.`,
+    `Status: ${reached ? 'paused until 00:00 UTC' : 'answering'}`,
+    `First detected: ${at.toISOString()}`,
+    reached
+      ? 'Impact / risk: Readers who ask a question are told the assistant is busy until 00:00 UTC. Search, the articles and Contact Support still work.'
+      : `Impact / risk: The assistant pauses for the rest of the UTC day once ${dayLimit} questions are asked.`,
+  ].join('\n');
+  return {
+    text: `${title}\n${details}`,
+    blocks: [
+      { type: 'header', text: { type: 'plain_text', text: title, emoji: false } },
+      { type: 'section', text: { type: 'plain_text', text: details, emoji: false } },
+      { type: 'context', elements: [{ type: 'plain_text', text: `Event ${event}`, emoji: false }] },
+    ],
+  };
+}
+
+interface SlackBot { token: string; recipient: string }
+
+async function slackApi(bot: SlackBot, method: 'conversations.open' | 'chat.postMessage', body: object): Promise<Record<string, unknown>> {
+  const res = await fetch(`https://slack.com/api/${method}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${bot.token}` },
+    body: JSON.stringify(body),
+    redirect: 'manual', // Workers refuse 'error'; a redirect is then a non-2xx answer, so a failure.
+    signal: AbortSignal.timeout(10_000),
+  });
+  const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  // Slack's Web API answers most errors with HTTP 200 and ok: false, so ok is what counts.
+  if (!res.ok || data?.ok !== true) throw new Error(typeof data?.error === 'string' ? data.error : `http_${res.status}`);
+  return data;
+}
+
+/** A direct message from the bot to the recipient, opened the way the monitor opens it. */
+async function sendCapAlert(bot: SlackBot, alert: CapAlert): Promise<void> {
   try {
-    const res = await fetch(webhook, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) console.warn(JSON.stringify({ evt: 'ask_alert_failed', status: res.status }));
-  } catch {
-    console.warn(JSON.stringify({ evt: 'ask_alert_failed', status: null }));
+    const opened = await slackApi(bot, 'conversations.open', { users: bot.recipient });
+    const channel = (opened.channel as { id?: unknown } | undefined)?.id;
+    if (typeof channel !== 'string') throw new Error('no_channel');
+    await slackApi(bot, 'chat.postMessage', { channel, ...alert, unfurl_links: false, unfurl_media: false });
+  } catch (error) {
+    // Slack's error code or a timeout, never the token.
+    const reason = error instanceof Error ? error.message.slice(0, 80) : 'unknown';
+    console.warn(JSON.stringify({ evt: 'ask_alert_failed', reason }));
   }
 }
 
@@ -512,15 +562,20 @@ export async function handleAsk(req: Request, env: AskEnv, ctx?: AskContext): Pr
   if (own?.status !== 200) return busy();
 
   // The hourly and daily caps for everyone together (RateLimiter, /ask-global).
-  // Slack is told only while the switch is on and a webhook is set; otherwise
-  // nothing is marked as sent, so turning it on later still alerts that day.
-  const webhook = env.ASK_SLACK_ALERTS === 'true' ? env.OPS_ALERT_WEBHOOK : undefined;
+  // Slack is told only while the switch is on and the bot and recipient are
+  // set; otherwise nothing is marked as sent, so turning it on later still
+  // alerts that day.
+  const bot: SlackBot | undefined = env.ASK_SLACK_ALERTS === 'true' && env.SLACK_BOT_TOKEN && env.SLACK_RECIPIENT_ID
+    ? { token: env.SLACK_BOT_TOKEN, recipient: env.SLACK_RECIPIENT_ID }
+    : undefined;
   const counter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName('ask:global'));
-  const all = await limiterSays(counter, `https://rl/ask-global${webhook ? '?alerts=1' : ''}`);
+  const all = await limiterSays(counter, `https://rl/ask-global${bot ? '?alerts=1' : ''}`);
   if (all?.status !== 200) return busy();
   const usage = (await all.json().catch(() => null)) as { alert?: number | null; dayCount?: number; dayLimit?: number } | null;
-  if (usage?.alert && webhook && usage.dayCount !== undefined && usage.dayLimit !== undefined) {
-    const sending = sendCapAlert(webhook, capAlertText(usage.alert, usage.dayCount, usage.dayLimit));
+  if (usage?.alert && bot && usage.dayCount !== undefined && usage.dayLimit !== undefined) {
+    const event = crypto.randomUUID();
+    console.log(JSON.stringify({ evt: 'ask_cap_alert', event, threshold: usage.alert, dayCount: usage.dayCount, dayLimit: usage.dayLimit }));
+    const sending = sendCapAlert(bot, capAlert(usage.alert, usage.dayCount, usage.dayLimit, new Date(), event));
     if (ctx) ctx.waitUntil(sending); else await sending;
   }
 
