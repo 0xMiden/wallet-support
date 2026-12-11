@@ -252,11 +252,14 @@ the production branch. The same run writes the deploy record, so no record is ty
 
 - **`/deploy-record.json` on the deployment itself:** the commit, its subject, when it was built and
   the sha256 of every built file. What a preview is serving can be read from the preview.
-- **One line in `tasks/deployments.jsonl`:** that record, plus the deployment id, URL, alias,
+- **One file in `tasks/deployments/`:** that record, plus the deployment id, URL, alias,
   environment and timestamp that Wrangler reports, and the result of fetching every built file and
   the security headers back from the new deployment and comparing them with the build. Commit it in
   the pull request being previewed; a deploy of `main` to `help-center-shell` gets a pull request of
-  its own.
+  its own. Each deploy writes a new file, named by when Cloudflare deployed it, so two pull requests
+  that both deploy a preview never clash over their records. Records from before this change are the
+  lines of `tasks/deployments.jsonl`; a branch made before it still adds its line there until it
+  brings in `main`.
 
 The command exits non-zero when anything does not match, after writing the record, so a mismatch is
 recorded rather than lost. The prose deploy records in `tasks/todo.md` end on 2026-09-14.
