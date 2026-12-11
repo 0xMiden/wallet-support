@@ -152,10 +152,11 @@
     // about $10, at most about $25.
     "ASK_GLOBAL_PER_HOUR": "1000",
     "ASK_GLOBAL_PER_DAY": "2000",
-    // Slack messages at 80% (WARNING) and 100% (CRITICAL) of the daily cap, as
-    // a direct message from the unified monitor's bot (Ivan, 2026-12-10). Sent
-    // only with the literal "true" AND both secrets SLACK_BOT_TOKEN and
-    // SLACK_RECIPIENT_ID set; without them nothing is sent or marked.
+    // Slack messages at 80% (WARNING) and 100% (CRITICAL) of the daily cap,
+    // through the unified monitor's own incoming webhook, so they land where
+    // its incidents do (Ivan, 2026-12-10 and 2026-12-11). Sent only with the
+    // literal "true" AND the secret SLACK_INCOMING_WEBHOOK_URL set; without it
+    // nothing is sent or marked, and the log says so when an alert was due.
     "ASK_SLACK_ALERTS": "true",
 
     // Sign-in STARTS allowed per IP per 10 minutes. Read by the RateLimiter
@@ -269,12 +270,11 @@
     // immediately rather than marking rows it cannot announce. Queue counts
     // stay on /admin/quarantined regardless.
     //
-    // SLACK_BOT_TOKEN and SLACK_RECIPIENT_ID are secrets too, for the Bread
-    // Assistant's cap alerts (src/ask/handler.ts): the unified monitor's bot
-    // token and the member it messages, the same two values the monitor uses.
-    //   wrangler secret put SLACK_BOT_TOKEN
-    //   wrangler secret put SLACK_RECIPIENT_ID
-    // A new token for the monitor's bot means putting it here as well.
+    // SLACK_INCOMING_WEBHOOK_URL is a secret too, for the Bread Assistant's
+    // cap alerts (src/ask/handler.ts): the unified monitor's incoming webhook,
+    // the same name and value the monitor uses.
+    //   wrangler secret put SLACK_INCOMING_WEBHOOK_URL
+    // A new webhook for the monitor means putting it here as well.
   },
 
   "d1_databases": [

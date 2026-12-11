@@ -71,17 +71,16 @@ export interface AskEnv {
   RATE_LIMITER: DurableObjectNamespace;
   /**
    * Slack messages at 80% and 100% of the daily cap: only with the literal
-   * "true", and only where SLACK_BOT_TOKEN and SLACK_RECIPIENT_ID are set too.
+   * "true", and only where SLACK_INCOMING_WEBHOOK_URL is set too.
    */
   ASK_SLACK_ALERTS?: string;
   /**
-   * Secrets: the Slack bot the unified monitor posts its incidents with (scopes
-   * chat:write and im:write) and the member it messages. The same two values,
-   * so these alerts arrive in the same conversation as the monitor's. Either
-   * one unset means no alerts.
+   * Secret: the incoming webhook the unified monitor delivers its incidents
+   * through, under the same name and with the same value, so these alerts
+   * arrive in the same Slack conversation as the monitor's. Only a link on
+   * hooks.slack.com is ever called.
    */
-  SLACK_BOT_TOKEN?: string;
-  SLACK_RECIPIENT_ID?: string;
+  SLACK_INCOMING_WEBHOOK_URL?: string;
 }
 
 /** Lets an alert be sent after the reply has gone. */
@@ -493,32 +492,31 @@ export function capAlert(threshold: number, dayCount: number, dayLimit: number, 
   };
 }
 
-interface SlackBot { token: string; recipient: string }
-
-async function slackApi(bot: SlackBot, method: 'conversations.open' | 'chat.postMessage', body: object): Promise<Record<string, unknown>> {
-  const res = await fetch(`https://slack.com/api/${method}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${bot.token}` },
-    body: JSON.stringify(body),
-    redirect: 'manual', // Workers refuse 'error'; a redirect is then a non-2xx answer, so a failure.
-    signal: AbortSignal.timeout(10_000),
-  });
-  const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
-  // Slack's Web API answers most errors with HTTP 200 and ok: false, so ok is what counts.
-  if (!res.ok || data?.ok !== true) throw new Error(typeof data?.error === 'string' ? data.error : `http_${res.status}`);
-  return data;
+/** Why the webhook can't be used, or null when it can. The link itself is never logged: it is the secret. */
+function webhookProblem(url: string | undefined): string | null {
+  if (!url) return 'webhook_not_set';
+  return url.startsWith('https://hooks.slack.com/') ? null : 'webhook_not_slack';
 }
 
-/** A direct message from the bot to the recipient, opened the way the monitor opens it. */
-async function sendCapAlert(bot: SlackBot, alert: CapAlert): Promise<void> {
+/** Slack's answer to a refused message, such as no_service or invalid_payload. */
+class SlackRefused extends Error {}
+
+/** One message through the webhook, to the conversation it was made for. */
+async function sendCapAlert(webhook: string, alert: CapAlert): Promise<void> {
   try {
-    const opened = await slackApi(bot, 'conversations.open', { users: bot.recipient });
-    const channel = (opened.channel as { id?: unknown } | undefined)?.id;
-    if (typeof channel !== 'string') throw new Error('no_channel');
-    await slackApi(bot, 'chat.postMessage', { channel, ...alert, unfurl_links: false, unfurl_media: false });
+    const res = await fetch(webhook, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({ ...alert, unfurl_links: false, unfurl_media: false }),
+      redirect: 'manual', // Workers refuse 'error'; a redirect is then a non-2xx answer, so a failure.
+      signal: AbortSignal.timeout(10_000),
+    });
+    // A delivered message gets 200 and the body "ok"; anything else is a refusal.
+    const said = (await res.text().catch(() => '')).trim();
+    if (!res.ok || said !== 'ok') throw new SlackRefused(/^[a-z_]{1,60}$/.test(said) ? said : `http_${res.status}`);
   } catch (error) {
-    // Slack's error code or a timeout, never the token.
-    const reason = error instanceof Error ? error.message.slice(0, 80) : 'unknown';
+    // Slack's error code, or the kind of failure (a timeout, a lost connection): never the link.
+    const reason = error instanceof SlackRefused ? error.message : error instanceof Error ? error.name : 'unknown';
     console.warn(JSON.stringify({ evt: 'ask_alert_failed', reason }));
   }
 }
@@ -572,22 +570,31 @@ export async function handleAsk(req: Request, env: AskEnv, ctx?: AskContext): Pr
   if (own?.status !== 200) return busy();
 
   // The hourly and daily caps for everyone together (RateLimiter, /ask-global).
-  // Slack is told only while the switch is on and the bot and recipient are
-  // set; otherwise nothing is marked as sent, so turning it on later still
-  // alerts that day.
-  const bot: SlackBot | undefined = env.ASK_SLACK_ALERTS === 'true' && env.SLACK_BOT_TOKEN && env.SLACK_RECIPIENT_ID
-    ? { token: env.SLACK_BOT_TOKEN, recipient: env.SLACK_RECIPIENT_ID }
-    : undefined;
+  // Slack is told only while the switch is on and the webhook is usable;
+  // otherwise nothing is marked as sent, so fixing it later still alerts that
+  // day.
+  const alerting = env.ASK_SLACK_ALERTS === 'true';
+  const problem = alerting ? webhookProblem(env.SLACK_INCOMING_WEBHOOK_URL) : null;
+  const webhook = alerting && !problem ? env.SLACK_INCOMING_WEBHOOK_URL : undefined;
   const counter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName('ask:global'));
-  const all = await limiterSays(counter, `https://rl/ask-global${bot ? '?alerts=1' : ''}`);
+  const all = await limiterSays(counter, `https://rl/ask-global${webhook ? '?alerts=1' : ''}`);
   if (all?.status === 429) return capReached(all);
   if (all?.status !== 200) return busy();
   const usage = (await all.json().catch(() => null)) as { alert?: number | null; dayCount?: number; dayLimit?: number } | null;
-  if (usage?.alert && bot && usage.dayCount !== undefined && usage.dayLimit !== undefined) {
-    const event = crypto.randomUUID();
-    console.log(JSON.stringify({ evt: 'ask_cap_alert', event, threshold: usage.alert, dayCount: usage.dayCount, dayLimit: usage.dayLimit }));
-    const sending = sendCapAlert(bot, capAlert(usage.alert, usage.dayCount, usage.dayLimit, new Date(), event));
-    if (ctx) ctx.waitUntil(sending); else await sending;
+  if (usage?.dayCount !== undefined && usage.dayLimit !== undefined) {
+    if (usage.alert && webhook) {
+      const event = crypto.randomUUID();
+      console.log(JSON.stringify({ evt: 'ask_cap_alert', event, threshold: usage.alert, dayCount: usage.dayCount, dayLimit: usage.dayLimit }));
+      const sending = sendCapAlert(webhook, capAlert(usage.alert, usage.dayCount, usage.dayLimit, new Date(), event));
+      if (ctx) ctx.waitUntil(sending); else await sending;
+    } else if (problem) {
+      // Switched on but unable to send: said in the log at the moment an alert
+      // was due (the count passes each threshold once a day), not on every
+      // question, so a missing or wrong webhook never fails silently.
+      const { dayCount, dayLimit } = usage;
+      const due = [80, 100].find((threshold) => dayCount === Math.ceil((dayLimit * threshold) / 100));
+      if (due) console.warn(JSON.stringify({ evt: 'ask_alert_failed', reason: problem, threshold: due, dayCount, dayLimit }));
+    }
   }
 
   let corpus: Corpus;
