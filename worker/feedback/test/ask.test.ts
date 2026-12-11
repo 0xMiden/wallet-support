@@ -515,7 +515,7 @@ describe('Ask assistant: limits', () => {
       "Today's limit of 2000 questions is reached (UTC day).",
       'Status: paused until 00:00 UTC',
       'First detected: 2026-12-10T15:05:34.812Z',
-      'Impact / risk: Readers who ask a question are told the assistant is busy until 00:00 UTC. Search, the articles and Contact Support still work.',
+      'Impact / risk: Until 00:00 UTC, readers who ask a question are told the assistant has answered all it can today, and when it is back in their own time. Search, the articles and Contact Support still work.',
     ]);
   });
 
@@ -544,8 +544,37 @@ describe('Ask assistant: limits', () => {
     expect(JSON.stringify(posts)).not.toContain('network fee');
     expect(JSON.stringify([...opens, ...posts])).not.toContain('xoxb-test-token');
 
+    // The day's cap says when it lifts: the next 00:00 UTC, within the coming day.
     const busy = await handleAsk(askRequest(question('What is a network fee?')), withAlerts);
-    expect(await busy.json()).toEqual({ error: 'busy' });
+    const body = await busy.json() as { error: string; until: string };
+    expect(Object.keys(body).sort()).toEqual(['error', 'until']);
+    expect(body.error).toBe('busy');
+    const lifts = Date.parse(body.until);
+    expect(lifts % 86_400_000).toBe(0);
+    expect(lifts - Date.now()).toBeGreaterThan(0);
+    expect(lifts - Date.now()).toBeLessThanOrEqual(86_400_000);
+  });
+
+  it('says when the daily cap lifts, but not for the hourly one, which lifts within the hour', async () => {
+    mockModel({ answered: true, answer: 'Yes.', source_ids: ['what-is-a-network-fee'] });
+    // The reader's own limit lets the question through; the cap for everyone answers as given.
+    const capped = (cap: Record<string, unknown>) => ({
+      idFromName: (name: string) => env.RATE_LIMITER.idFromName(name),
+      get: () => ({
+        fetch: async (url: string) => url.includes('/ask-global')
+          ? new Response(JSON.stringify(cap), { status: 429 })
+          : new Response('{}', { status: 200 }),
+      }),
+    }) as unknown as DurableObjectNamespace;
+
+    const day = await handleAsk(askRequest(question('Fee?')), askEnv({ RATE_LIMITER: capped({ scope: 'day', resetAt: '2026-12-12T00:00:00.000Z' }) }));
+    expect(day.status).toBe(503);
+    expect(await day.json()).toEqual({ error: 'busy', until: '2026-12-12T00:00:00.000Z' });
+
+    const hour = await handleAsk(askRequest(question('Fee?')), askEnv({ RATE_LIMITER: capped({ scope: 'hour' }) }));
+    expect(hour.status).toBe(503);
+    expect(await hour.json()).toEqual({ error: 'busy' });
+    expect(modelCalls()).toHaveLength(0);
   });
 
   it('keeps answering when Slack refuses, and logs only the error code Slack gives', async () => {

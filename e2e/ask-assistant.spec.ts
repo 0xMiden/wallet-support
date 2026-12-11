@@ -386,14 +386,45 @@ test('Back to top steps out while the panel is open', async ({ page }) => {
   await expect(toTop).toHaveCSS('visibility', 'hidden');
 });
 
-test('says busy when the limit for everyone is reached, and keeps the question', async ({ page }) => {
+test('says busy when the hourly limit for everyone is reached, keeps the question, and links Contact Support', async ({ page }) => {
   await page.route('**/api/ask', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"busy"}' }));
   await page.goto('/');
   await launcher(page).click();
   await field(page).fill('How do I restore my wallet?');
   await field(page).press('Enter');
-  await expect(panel(page).getByRole('alert')).toContainText('is busy right now');
+  const notice = panel(page).getByRole('alert');
+  await expect(notice).toContainText('is busy right now');
+  await expect(notice.getByRole('link', { name: /Contact Support/ })).toHaveAttribute('href', '/contact');
+  await expect(notice.getByRole('link', { name: /Contact Support/ })).toHaveAttribute('target', '_blank');
   await expect(field(page)).toHaveValue('How do I restore my wallet?');
+});
+
+test.describe('the daily limit, read in Tokyo', () => {
+  // A zone with no daylight saving, so 00:00 UTC is 9:00 AM on every date.
+  test.use({ timezoneId: 'Asia/Tokyo', locale: 'en-US' });
+
+  test('says the assistant is done for today and when it is back, in the reader\'s own time', async ({ page }) => {
+    const now = new Date();
+    const until = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
+    await page.route('**/api/ask', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'busy', until }) }));
+    await page.goto('/');
+    await launcher(page).click();
+    await field(page).fill('How do I restore my wallet?');
+    await field(page).press('Enter');
+    const notice = panel(page).getByRole('alert');
+    await expect(notice).toContainText(/Bread Assistant has answered all the questions it can for today\. It's back at 9:00\sAM\. Until then, search the Help Center or contact support\./);
+    await expect(notice.getByRole('link', { name: /Contact Support/ })).toHaveAttribute('href', '/contact');
+    await expect(field(page)).toHaveValue('How do I restore my wallet?');
+  });
+
+  test('falls back to plain busy when the time is not within the coming day', async ({ page }) => {
+    await page.route('**/api/ask', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"busy","until":"2001-01-01T00:00:00.000Z"}' }));
+    await page.goto('/');
+    await launcher(page).click();
+    await field(page).fill('How do I restore my wallet?');
+    await field(page).press('Enter');
+    await expect(panel(page).getByRole('alert')).toContainText('is busy right now');
+  });
 });
 
 test('a conversation the server no longer accepts ends cleanly instead of asking to retry', async ({ page }) => {

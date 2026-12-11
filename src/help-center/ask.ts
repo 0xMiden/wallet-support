@@ -43,17 +43,28 @@ export type AskResult =
  * Why a question got no answer. Each maps to one notice on the page:
  *   limit             the conversation is full (follow-ups or history size)
  *   rate-limited      too many questions from this reader this hour
- *   busy              the hourly or daily limit for everyone is reached
+ *   busy              the hourly limit for everyone is reached, or a limit could not be checked
+ *   done-for-today    the daily limit for everyone is reached; `until` is when it lifts
  *   ended             the server no longer accepts this conversation's history
  *   invalid           this question could not be sent as it is
  *   unavailable       anything else: offline, timed out, or the service is down
  */
-export type AskErrorKind = 'limit' | 'rate-limited' | 'busy' | 'ended' | 'invalid' | 'unavailable';
+export type AskErrorKind = 'limit' | 'rate-limited' | 'busy' | 'done-for-today' | 'ended' | 'invalid' | 'unavailable';
 
 export class AskError extends Error {
-  constructor(readonly kind: AskErrorKind) {
+  constructor(readonly kind: AskErrorKind, readonly until?: Date) {
     super(kind);
   }
+}
+
+const DAY_MS = 86_400_000;
+
+/** The daily limit lifts at the next 00:00 UTC: a time outside the coming day is not believed. */
+function liftsAt(until: unknown): Date | null {
+  if (typeof until !== 'string') return null;
+  const time = Date.parse(until);
+  const ahead = time - Date.now();
+  return ahead > 0 && ahead <= DAY_MS ? new Date(time) : null;
 }
 
 /** The Worker gives up after 20 seconds a key, two keys at most; the page waits a little longer. */
@@ -91,11 +102,14 @@ export async function askQuestion(
 
   const payload = await response.json().catch(() => null) as {
     status?: string; error?: string; answered?: unknown; answer?: unknown; sources?: unknown;
-    offerSupport?: unknown; signature?: unknown; followUpsLeft?: unknown;
+    offerSupport?: unknown; signature?: unknown; followUpsLeft?: unknown; until?: unknown;
   } | null;
 
   if (response.status === 429) throw new AskError(payload?.error === 'conversation limit' ? 'limit' : 'rate-limited');
-  if (response.status === 503 && payload?.error === 'busy') throw new AskError('busy');
+  if (response.status === 503 && payload?.error === 'busy') {
+    const until = liftsAt(payload.until);
+    throw until ? new AskError('done-for-today', until) : new AskError('busy');
+  }
   if (response.status === 400 && payload?.error === 'bad conversation') throw new AskError('ended');
   if (response.status === 400 || response.status === 413) throw new AskError('invalid');
   if (!response.ok || !payload) throw new AskError('unavailable');

@@ -105,6 +105,16 @@ const json = (body: unknown, status = 200) =>
 /** The answer when a cap is reached or a limit cannot be checked. */
 const busy = () => json({ error: 'busy' }, 503);
 
+/**
+ * The answer when the cap for everyone is reached. The daily cap also says when
+ * questions open again (00:00 UTC), so the page can give the reader that time in
+ * their own time zone; the hourly cap lifts within the hour, so it stays busy.
+ */
+async function capReached(res: Response): Promise<Response> {
+  const cap = (await res.json().catch(() => null)) as { scope?: unknown; resetAt?: unknown } | null;
+  return cap?.scope === 'day' && typeof cap.resetAt === 'string' ? json({ error: 'busy', until: cap.resetAt }, 503) : busy();
+}
+
 const utf8Length = (text: string) => new TextEncoder().encode(text).length;
 
 /** Returns the request, or the reason it is refused. */
@@ -470,7 +480,7 @@ export function capAlert(threshold: number, dayCount: number, dayLimit: number, 
     `Status: ${reached ? 'paused until 00:00 UTC' : 'answering'}`,
     `First detected: ${at.toISOString()}`,
     reached
-      ? 'Impact / risk: Readers who ask a question are told the assistant is busy until 00:00 UTC. Search, the articles and Contact Support still work.'
+      ? 'Impact / risk: Until 00:00 UTC, readers who ask a question are told the assistant has answered all it can today, and when it is back in their own time. Search, the articles and Contact Support still work.'
       : `Impact / risk: The assistant pauses for the rest of the UTC day once ${dayLimit} questions are asked.`,
   ].join('\n');
   return {
@@ -570,6 +580,7 @@ export async function handleAsk(req: Request, env: AskEnv, ctx?: AskContext): Pr
     : undefined;
   const counter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName('ask:global'));
   const all = await limiterSays(counter, `https://rl/ask-global${bot ? '?alerts=1' : ''}`);
+  if (all?.status === 429) return capReached(all);
   if (all?.status !== 200) return busy();
   const usage = (await all.json().catch(() => null)) as { alert?: number | null; dayCount?: number; dayLimit?: number } | null;
   if (usage?.alert && bot && usage.dayCount !== undefined && usage.dayLimit !== undefined) {

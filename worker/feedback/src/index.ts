@@ -1043,7 +1043,8 @@ export class RateLimiter {
 
     const answer = (status: number, body: Record<string, unknown>) =>
       new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-    if (count.dayCount >= dayLimit) return answer(429, { scope: 'day' });
+    // The day's cap says when it lifts (the next 00:00 UTC), so a reader can be told in their own time.
+    if (count.dayCount >= dayLimit) return answer(429, { scope: 'day', resetAt: new Date(Date.parse(`${day}T00:00:00.000Z`) + 86_400_000).toISOString() });
     if (count.hourCount >= hourLimit) return answer(429, { scope: 'hour' });
 
     count.dayCount += 1;

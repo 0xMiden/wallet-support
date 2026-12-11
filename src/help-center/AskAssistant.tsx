@@ -24,7 +24,7 @@ type Entry = QuestionEntry | AnswerEntry;
 
 type Notice = 'kept-back' | 'blocked' | Exclude<AskErrorKind, 'limit' | 'ended'> | null;
 
-const NOTICES: Readonly<Record<Exclude<Notice, null>, string>> = {
+const NOTICES: Readonly<Record<Exclude<Notice, null | 'done-for-today'>, string>> = {
   // Caught on this device: it never left it.
   'kept-back':
     "That looks like a recovery phrase or key, so it wasn't sent. Never share it with anyone, including Bread support.",
@@ -36,6 +36,29 @@ const NOTICES: Readonly<Record<Exclude<Notice, null>, string>> = {
   unavailable: `${ASSISTANT_NAME} isn't available right now. Search the Help Center, or contact support.`,
   invalid: "That question couldn't be sent. Shorten it and try again."
 };
+
+/** The notices that point to a person: they carry the Contact Support link too. */
+const OFFERS_SUPPORT: ReadonlySet<Notice> = new Set<Notice>(['busy', 'done-for-today']);
+
+/**
+ * The daily limit lifts at 00:00 UTC, given in the reader's own clock: that is
+ * 9:00 AM in Tokyo and 7:00 PM in New York. Without the time it is a plain busy.
+ */
+function noticeText(notice: Exclude<Notice, null>, until: Date | null): string {
+  if (notice !== 'done-for-today') return NOTICES[notice];
+  if (!until) return NOTICES.busy;
+  const time = until.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return `${ASSISTANT_NAME} has answered all the questions it can for today. It's back at ${time}. Until then, search the Help Center or contact support.`;
+}
+
+/** A new tab on purpose: the contact form is a page of its own, and opening it here would end the chat. */
+function ContactSupportLink() {
+  return (
+    <a className="help-ask-contact" href={CONTACT_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+      Contact Support<ArrowIcon />
+    </a>
+  );
+}
 
 /**
  * When the panel fills the screen (ask.css): a phone held upright, or a short
@@ -131,10 +154,7 @@ function Answer({ entry, onFollowLink }: { readonly entry: AnswerEntry; readonly
           </ul>
         </div>
       ) : entry.offerSupport ? (
-        // A new tab on purpose: the contact form is a page of its own, and opening it here would end the chat.
-        <a className="help-ask-contact" href={CONTACT_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
-          Contact Support<ArrowIcon />
-        </a>
+        <ContactSupportLink />
       ) : null}
     </li>
   );
@@ -169,6 +189,8 @@ export function AskAssistant({ platform }: AskAssistantProps) {
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
+  /** When the daily limit lifts, for the done-for-today notice. */
+  const [liftsAt, setLiftsAt] = useState<Date | null>(null);
   const [confirmingEnd, setConfirmingEnd] = useState(false);
   const [fullScreen, setFullScreen] = useState(() => window.matchMedia?.(FULL_SCREEN).matches ?? false);
   // Bumped when a chat ends, so an answer still on its way to the old chat is dropped.
@@ -346,6 +368,7 @@ export function AskAssistant({ platform }: AskAssistantProps) {
       } else {
         setDraft(question);
         setNotice(kind);
+        setLiftsAt(error instanceof AskError ? error.until ?? null : null);
       }
     } finally {
       if (conversation.current === thisConversation) {
@@ -448,7 +471,12 @@ export function AskAssistant({ platform }: AskAssistantProps) {
             {pending ? <li className="help-ask-pending">Finding an answer…</li> : null}
           </ol>
 
-          {notice ? <p className="help-ask-notice" role="alert">{NOTICES[notice]}</p> : null}
+          {notice ? (
+            <div className="help-ask-notice" role="alert">
+              <p>{noticeText(notice, liftsAt)}</p>
+              {OFFERS_SUPPORT.has(notice) ? <ContactSupportLink /> : null}
+            </div>
+          ) : null}
         </div>
 
         <div className="help-ask-footer" {...inertWhile(confirmingEnd)}>

@@ -60,7 +60,8 @@ body:has(.help-ask:not([hidden])) .help-center-to-top { visibility: hidden; }
 .help-ask-contact .help-home-arrow { width: var(--text-lg); height: var(--text-lg); fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .help-ask-pending { color: var(--text-muted); font-size: var(--text-sm); line-height: 1.5; }
 
-.help-ask-notice { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--accent-text); border-radius: var(--radius-sm); background: var(--help-panel); color: var(--text-body); font-size: var(--text-sm); line-height: 1.5; }
+.help-ask-notice { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--accent-text); border-radius: var(--radius-sm); background: var(--help-panel); color: var(--text-body); font-size: var(--text-sm); line-height: 1.5; }
+.help-ask-notice p { margin: 0; }
 
 .help-ask-footer { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-4); border-top: 1px solid var(--help-line); }
 /* The field shows its focus on the pill around it, as the search field does. */
