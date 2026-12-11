@@ -25,6 +25,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { deployedFilePath } from './asset-validation.mjs';
+import { headersForPath, parseHeadersFile } from './lib/cloudflare-headers.mjs';
 import { createHash } from 'node:crypto';
 import { appendFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -76,15 +77,12 @@ function filesUnder(directory) {
     .sort();
 }
 
-/** The `/*` rule of public/_headers, the same reading vite.config.ts makes. */
-function declaredHeaders() {
-  const headers = {};
-  for (const line of readFileSync(join(root, 'public/_headers'), 'utf8').split('\n')) {
-    const header = /^\s+([A-Za-z-]+):\s*(\S.*)$/.exec(line);
-    if (header) headers[header[1].toLowerCase()] = header[2].trim();
-  }
-  return headers;
-}
+/**
+ * The pages whose headers are fetched back from the deployment: the home page,
+ * a page below it, and both spellings of the two pages that get their own
+ * policy for Turnstile.
+ */
+const HEADER_PATHS = ['', 'topics/', 'contact', 'contact/', 'feedback', 'feedback/'];
 
 // --- preconditions ---------------------------------------------------------
 
@@ -173,10 +171,17 @@ for (const file of checkedFiles) {
   if (actual !== expected) problems.push(`${file}: served ${actual.slice(0, 12)}, built ${expected.slice(0, 12)}`);
 }
 
-const { response: document } = await fetchOnce('');
-const headers = declaredHeaders();
-for (const [name, value] of Object.entries(headers)) {
-  if (document.headers.get(name) !== value) problems.push(`header ${name}: served ${document.headers.get(name) ?? 'none'}`);
+// Each page's headers as the built dist/_headers gives them, read the way
+// Cloudflare reads it. A page served two policies would show here as one value
+// joined with a comma, which matches nothing the file gives.
+const headerRules = parseHeadersFile(readFileSync(join(dist, '_headers'), 'utf8'));
+const headers = new Set();
+for (const path of HEADER_PATHS) {
+  const { response: page } = await fetchOnce(path);
+  for (const [name, value] of Object.entries(headersForPath(headerRules, `/${path}`))) {
+    headers.add(name.toLowerCase());
+    if (page.headers.get(name) !== value) problems.push(`/${path} header ${name}: served ${page.headers.get(name) ?? 'none'}`);
+  }
 }
 if (reported.environment !== 'preview') problems.push(`environment is ${reported.environment}, not preview`);
 if (reported.pages_project !== PROJECT) problems.push(`project is ${reported.pages_project}, not ${PROJECT}`);
@@ -196,7 +201,7 @@ const record = {
   gitRef,
   wrangler: WRANGLER,
   assets,
-  checked: { files: checkedFiles.length, headers: Object.keys(headers), problems }
+  checked: { files: checkedFiles.length, headers: [...headers], headerPaths: HEADER_PATHS.map(path => `/${path}`), problems }
 };
 appendFileSync(records, `${JSON.stringify(record)}\n`);
 
@@ -206,4 +211,4 @@ console.log(ci
   ? `  CI record appended to ${records}; retain as a workflow artifact`
   : `  record appended to ${RECORDS}; commit it in this branch's pull request`);
 if (problems.length > 0) fail(`the deployment does not match the build:\n  ${problems.join('\n  ')}`);
-console.log(`  ${checkedFiles.length} files and ${Object.keys(headers).length} headers match the build`);
+console.log(`  ${checkedFiles.length} files, and ${headers.size} headers on ${HEADER_PATHS.length} pages, match the build`);

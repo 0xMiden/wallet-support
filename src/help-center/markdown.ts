@@ -161,6 +161,35 @@ function dedent(lines: readonly string[], amount: number) {
   return lines.map(line => (line.trim() === '' ? '' : line.slice(amount)));
 }
 
+/*
+ * Paired steps, the house layout for step screenshots (Ivan, 2026-12-08; the
+ * standard is in DESIGN.md). A step whose only content under its text is one
+ * or more phone-width captures is marked up as a pair: its text, then its
+ * screenshots. On a wide article column the stylesheet sets one screenshot
+ * beside the text and two or more side by side under it; on a narrow column
+ * the pair stacks exactly as any other step does. Anything else under a step
+ * (a wider capture, a paragraph, a nested list) keeps the plain markup, so
+ * this decides layout in one place and no article carries layout of its own.
+ *
+ * Phone-width means a narrow capture drawn no wider than this: a phone screen
+ * or the extension's side panel, 265 to 288px today. The next size up,
+ * Chrome's own dialogs and cropped browser tabs, starts at 411px, which would
+ * leave the text beside it too little room, so those stay under their text.
+ */
+const PAIRED_SCREENSHOT_MAX_WIDTH = 300;
+
+function pairedScreenshotCount(rest: readonly string[], images: ArticleImages, imagesAllowed: boolean) {
+  if (!imagesAllowed) return 0;
+  const content = rest.map(line => line.trim()).filter(line => line !== '');
+  if (content.length === 0) return 0;
+  for (const line of content) {
+    const image = IMAGE_BLOCK.exec(line);
+    const file = image ? images[image[2] as string] : undefined;
+    if (!file?.narrow || Math.round(file.width / 2) > PAIRED_SCREENSHOT_MAX_WIDTH) return 0;
+  }
+  return content.length;
+}
+
 function renderList(
   lines: readonly string[],
   origin: string,
@@ -193,7 +222,16 @@ function renderList(
               imagesAllowed
             )
           : '';
-      return `<li>${renderInline(item.text, origin)}${nested}</li>`;
+      const text = renderInline(item.text, origin);
+      const screenshots = ordered ? pairedScreenshotCount(rest, images, imagesAllowed) : 0;
+      if (screenshots > 0) {
+        return (
+          `<li><div class="help-center-step" data-screenshots="${screenshots}">` +
+          `<div class="help-center-step-text">${text}</div>` +
+          `<div class="help-center-step-shots">${nested}</div></div></li>`
+        );
+      }
+      return `<li>${text}${nested}</li>`;
     })
     .join('');
 

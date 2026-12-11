@@ -8,6 +8,8 @@ shows MetaMask on a phone. The wallet release was not supplied. Keep the Bread c
 including their full height and existing highlight. The article identifies the platform and treats
 addresses, networks and amounts as examples.
 
+E72 to E75 were replaced on 2026-12-08 by wallet 1.19.1 captures (see *Extension update to 1.19.1*).
+
 | Original | Shipped file | Dimensions |
 |---|---|---|
 | `2.png` | `E71-recover-advanced-settings.png` | 555 × 865 |
@@ -44,9 +46,89 @@ given screenshot came from, and "the store release" stops meaning anything as so
 | Extension, Settings FAQs | **1.17.1** | done, 2026-10-09, automated; E48 to E65, see *M. Settings* below |
 | Extension, mainnet audit | **1.17.6** | done, 2026-10-25, automated on mainnet; 23 retaken, see *Extension mainnet audit on 1.17.6* below |
 | Extension, 1.17.7 update | **1.17.7** | done, 2026-10-26, automated on mainnet; 22 retaken, see *Extension update to 1.17.7* below. Earn withdrawal not captured |
+| Mobile, 1.19.1 update | **1.19.1** | done, 2026-12-08, on Android over adb, M17a and M01 on Ivan's iPhone; 18 retaken, see *Mobile update to 1.19.1* below |
+| FAQ 91, post-quantum signing | **1.19.1** | done, 2026-12-08, Extension side panel; four new, E83 to E86, see *Post-quantum signing, FAQ 91* below |
+| Extension, 1.19.1 update | **1.19.1** | done, 2026-12-08, automated on mainnet, Miden Bridge with real funds; see *Extension update to 1.19.1* below. MetaMask side-panel retakes (E66b, E67b, E67c) and E80 the same day; E67, E69b, E70 and E82 placed once their captions were approved (u191-03e, u191-72e, u191-72g, u191-85a) |
 
 1.16.1 is what Settings reports in the build being captured. It supersedes the 1.16.0 this sheet carried,
 which came from the store listing — the installed build is the authority, not the listing.
+
+## Post-quantum signing, FAQ 91 (2026-12-08)
+
+Four new positions for FAQ 91, taken on **1.19.1** in the capture profile's side panel (360 × 858 at 1.5x, so
+540 × 1287, whole panel, registered full height like the other Extension captures):
+
+- **E83-pq-cryptography** (step 2): **Cryptography**, with **Switch signature scheme** reading **ECDSA**
+  (taken 2026-12-07, before the switch).
+- **E84-pq-choose-scheme** (step 3): the scheme choice with **Falcon** selected and **Review switch**.
+- **E85-pq-review-switch** (step 4): **Switch to Falcon**. The full account address under **Address** is
+  painted out with the card's white; the label stays.
+- **E86-pq-switched** (step 6): **Signature scheme switched**, after a real switch (Ivan's yes, 2026-12-08).
+
+**The capture wallet now uses Falcon.** Its **Cryptography** row reads **Falcon** from here on. To retake E83
+or E84 as they are, switch it back to ECDSA first (the same steps, choosing **ECDSA**).
+
+## Mobile update to 1.19.1 (2026-12-08)
+
+Taken on **1.19.1** on mainnet, on a Samsung SM-A276B running a debug build of the `v1.19.1` tag (the
+release plus the intercom fallback and a `.debug` app id), with `adb exec-out screencap`. Each capture is
+cropped of the status and navigation bars and scaled to 540 wide. Addresses are removed rather than
+blurred (Ivan); the QR code on M05 stays as the wallet shows it. M17a is Ivan's own iPhone screenshot on
+1.19.1, because on Android a USDCX withdrawal can't reach **Confirmed** until 0xMiden/wallet#2576 is fixed.
+File names and IDs are unchanged.
+
+- Retaken for article 03: M05, M05a, M05b, M05d, M05e, M06 and M06a. No deposit was sent; the run stopped
+  on the review and left with Back. M06a shows the Circle fee on the Fast route, as 1.19.1 does; Ivan kept
+  it as the screen reads (2026-12-08). Retake it once the wallet fixes that.
+- Retaken for article 72: M15 to M16a with 5 USDCX, stopped on **Review Details**; M16b and M17 from a real
+  5 USDCX send to Ivan's MetaMask on Ethereum; M17a.
+- Retaken for article 01: M01, from Ivan's own iPhone screenshot of the App Store listing with **Get**
+  (2026-12-08). Cropped of the status bar, the back and share buttons and the tab bar, scaled to 540 wide
+  (it was 530), with the box on **Get** redrawn to the Annotation spec (6px, #E61B1B) so it matches the
+  old M01 and its caption. His install-sheet screenshot was not used: it shows his Apple account email.
+- Retaken for article 03, later the same day: M05c, M06b, M07 and M07a, from a real 1.02 USDC Fast deposit
+  from Ethereum with Ivan's MetaMask app (Ivan, 2026-12-08), so M07a now follows the Fast route of M06 and
+  M06a. On M06b MetaMask shows **High-risk approval** for the spender, Epoch's contract (checked against
+  Epoch's live service and the wallet code), capped at 1.010506 USDC; reported to Ivan.
+## Extension update to 1.19.1 (2026-12-08)
+
+Taken on **1.19.1** on mainnet in the capture profile. File names and IDs are unchanged; the sizes are in
+`SCREENSHOT_SIZES`.
+
+- Retaken: E19 to E28, E32 to E34 and E48 to E65 (the side panel, 360 x 858 at 1.5x); E71, without the red
+  box; E01 and E01a (see their positions).
+- Miden Bridge, articles 03 and 72: E66d, E67a, E68, E69 and E69a, from a real 1 USDC deposit from Ethereum
+  (Circle, delivered in 1m 8s) and a real 1 USDCx withdrawal to Arbitrum, with Ivan's MetaMask installed in the
+  capture profile (Ivan, 2026-12-08). The bridge is captured at 1360 x 1100 and 1.5x and cropped to an
+  840-wide column around its card, never scaled. Bread's connect window (E66d) is the window's own page at
+  1.5x, 663 x 1110, without the Windows frame of the hand captures. MetaMask 13.60 opens its requests in
+  Chrome's side panel by default; they were read and confirmed there.
+- Recovery, articles 84 and 85, from a simulated stuck Fast deposit (Ivan, 2026-12-08: "Cant we do this in
+  simulation? I think its fine"). The capture driver's `mockLock` step answers only The Compact's two reads,
+  `balanceOf` and `getForcedWithdrawalStatus`, in the test browser; every other request reaches the network, and no
+  step presses a button that asks for a transaction, so nothing is signed or sent.
+  - E72 to E75: Bread's own Recover page, 5.451398 USDC locked on Polygon (the example of the earlier pictures and
+    E76), with Ivan's phone MetaMask connected over WalletConnect, the only way the extension page connects. Side
+    panel captures, 540 x 1287. On E73 to E75 the full wallet address under **Wallet** is removed, filled with the
+    card's colour as on the phone captures; the shortened address in the warning stays.
+  - E77 to E81: Miden Bridge's Recovery page, 250 USDC on Polygon, with the MetaMask installed in the test browser,
+    cropped to the page column like the other bridge pictures. E77 is taken after **Disconnect**.
+- Taken, placed once their captions are approved: E67 and E69b (review cards u191-03e and u191-72e), and E82
+  (u191-85a): the bridge shows its **Withdrawal complete.** note only right after a real withdrawal confirms.
+- MetaMask's side panel, article 03 (Ivan, 2026-12-08: retake them the new way): E66b, E67b and E67c, from a
+  second real 1 USDC deposit from Ethereum (Circle, delivered in 44s). Page automation can't see the side panel,
+  so `winshot.ps1 -Panel` has the capture Chrome draw its own window (PrintWindow) and cuts the picture to
+  MetaMask's page, without Chrome's panel header: 540 x 1287 at 1.5x. Each request was read, checked and
+  confirmed with `ui.ps1`.
+- E80 retaken in the same simulation with `inSeconds` 3890, so it reads 64m 47s, under the article's 65 minutes.
+- E76, MetaMask's phone app, still matches: its layout is the one on M07, taken on Android the same day. It can't
+  be retaken from the simulated lock.
+- E70 by simulation (Ivan, 2026-12-08), from the real 1 USDCx withdrawal to Arbitrum that Circle paid. The bridge's
+  own withdrawal-ID lookup returns 502 while Miden's service answers for the same burn note, so the receipt stays at
+  **Waiting for withdrawal ID**. In the test browser only that lookup was answered, with Miden's own live reply; the
+  receipt then reads **Complete** with every step ticked. Cropped to the card down to the burn note ID, 840 x 575.
+- E82 cropped from the same recovery simulation as E77 to E81, 840 x 611.
+- Not retaken: E35 to E47 (Earn).
 
 ## Extension update to 1.17.7 (2026-10-26)
 
@@ -282,6 +364,8 @@ not exactly 1360px, or a stroke that is not 3px on screen, is still yours to che
   rating and **Add to Chrome**. This replaces the earlier whole-page framing.
 - **Save as:** `E01-install-web-store.png`
 - **Capture as:** **A · part of a tab** — OS screenshot at 150% scaling, cropped to the top of the listing
+- **Retaken 2026-12-08:** Ivan's own screenshot of the live listing (the new icon, 4.5 from 8 ratings, 3,000
+  users), 1782 × 325, not resized; 8px box on **Add to Chrome**, drawn to the Annotation spec.
 - **Captured:** 1783 × 363, 8px box. The 8px is Ivan's 6px box thickened inward by 2px, so its outer
   edge is where he drew it.
 - **Then register:** `'E01-install-web-store.png': [width, height],` in `SCREENSHOT_SIZES`, `src/help-center/content.ts`
@@ -291,9 +375,19 @@ not exactly 1360px, or a stroke that is not 3px on screen, is still yours to che
 - Added 2026-09-16 on Ivan's call, after the capture run began: §7 had no position for step 3. It is a
   33rd position, not a renumbering — E02 onwards keep the IDs this sheet already gave them.
 - **Save as:** `E01a-install-add-extension.png`
+- **Retaken 2026-12-08, automated:** Chrome 158, the new icon. 870 × 486 at 200%, shown at 435 × 243 as
+  before. Taken by the capture skill's `store` command, no person needed: a throwaway Chrome profile drawing its
+  own UI at 200% (`--force-device-scale-factor=2`, Windows scaling untouched) opens the Web Store listing and
+  presses **Add to Chrome**; the dialog's own window is drawn into a picture (PrintWindow), never the screen;
+  **Cancel** is pressed and the run checks nothing was installed. Cropped 13 × 11px inside the dialog's
+  896 × 508 body, past its rounded corners, cutting off only background. Focus is taken off the dialog first,
+  as a screenshot tool does, so **Cancel** shows no focus ring and the 6px box (the narrow-surface stroke)
+  on **Add extension** sits 4px clear of the button and 6px clear of **Cancel**. Replaces Ivan's 150%
+  screenshot of the same day, which showed at 330px and failed the narrow-capture check. Command:
+  `capture.sh store -Out E01a-install-add-extension -Size 870x486 -Box 6 -Gap 4 -Inactive`.
 - **Captured 2026-09-17:** 870 × 486 at 200%, shown at 435 × 243. The box is 8px, so 4px on screen, and
   **Cancel** shows Chrome's focus ring; Ivan accepted both.
-- **Capture as:** **B · narrow surface** — OS screenshot at 200% scaling, cropped tight
+- **Capture as:** **B · narrow surface** — the `store` command above (until 2026-12-08: OS screenshot at 200% scaling, cropped tight)
 - **Then register:** `'E01a-install-add-extension.png': [width, height, 'narrow'],` in `SCREENSHOT_SIZES`, `src/help-center/content.ts`
 
 #### E02 · How to install Bread Wallet · Ext · step after 3
@@ -572,6 +666,7 @@ captures (E19 onward) on the **Extension** tab.
 - **Save as:** `M01-install-app-store.png`
 - **Capture as:** phone, see *Phone capture spec* above
 - **Then register:** `'M01-install-app-store.png': [width, height],` in `SCREENSHOT_SIZES`, `src/help-center/content.ts`
+- **Retaken (2026-12-08):** Ivan's iPhone screenshot of the listing with **Get**, the box redrawn to the spec, 540 × 869.
 - **Done (2026-09-24):** Ivan's App Store capture in light mode with his box on **Get** (get2.jpg), scaled to 530 × 888. iOS only by his
   call: a side-by-side iOS + Android image was previewed and was too small to read on a phone.
 

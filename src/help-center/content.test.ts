@@ -200,11 +200,11 @@ describe('coverage', () => {
    * The totals, written down rather than derived, so adding a category or an
    * article is a decision this file has to be told about.
    */
-  it('spans 7 main categories, 9 subcategories and 90 articles', () => {
+  it('spans 7 main categories, 9 subcategories and 91 articles', () => {
     const navigation = createHelpCenterNavigation(helpCenterMainCategories);
     expect(navigation.mainCategories).toHaveLength(7);
     expect(navigation.categories).toHaveLength(9);
-    expect(helpCenterAllArticles).toHaveLength(90);
+    expect(helpCenterAllArticles).toHaveLength(91);
   });
 
   it('resolves every article to exactly one position, through navigation.ts', () => {
@@ -234,7 +234,7 @@ describe('coverage', () => {
       taken.set(position, article.id);
     }
 
-    expect(taken.size).toBe(90);
+    expect(taken.size).toBe(91);
   });
 
   it('keeps Activity and transaction status in the hierarchy, with its FAQ articles after the first', () => {
@@ -411,7 +411,7 @@ describe('article sources', () => {
     }
 
     expect(helpCenterAllArticles.filter(article => pages.has(article.title))).toHaveLength(23);
-    expect(helpCenterAllArticles.filter(article => FAQ_TITLES.has(article.title))).toHaveLength(67);
+    expect(helpCenterAllArticles.filter(article => FAQ_TITLES.has(article.title))).toHaveLength(68);
   });
 });
 
@@ -435,7 +435,7 @@ const FAQ_PLACEMENT: Readonly<Record<string, readonly number[]>> = {
   'security-and-recovery': [10, 11, 12, 29, 30, 31, 33, 34, 39, 63, 64, 66],
   'sending-receiving-and-claiming': [35, 42],
   'public-and-private-transactions': [9],
-  'guardian-protection': [2, 3, 4, 5, 6, 7, 8, 32],
+  'guardian-protection': [2, 3, 4, 5, 6, 7, 8, 32, 68],
   'moving-across-chains': [13, 14, 15, 36, 43, 46, 49, 56],
   earn: [16, 17, 20, 21, 22, 23, 24, 25, 26, 27, 28, 51],
   'activity-and-transaction-status': [18, 67],
@@ -537,7 +537,7 @@ describe('fidelity to the FAQ', () => {
   };
 
   it('reads fifty-six articles, numbered in order, that agree with the placement table', () => {
-    expect(FAQ.entries.map(entry => entry.number)).toEqual(Array.from({ length: 67 }, (_, index) => index + 1));
+    expect(FAQ.entries.map(entry => entry.number)).toEqual(Array.from({ length: 68 }, (_, index) => index + 1));
     expect(FAQ.placement).toEqual(
       FAQ.entries.map(({ number, title, mainCategory, subcategory }) => ({ number, title, mainCategory, subcategory }))
     );
@@ -830,7 +830,12 @@ describe('fidelity to the FAQ', () => {
       'E73-recover-request-withdrawal.png',
       'E74-recover-withdrawal-countdown.png',
       'E75-recover-withdrawal-available.png',
-      'E76-recover-metamask-withdraw.png'
+      'E76-recover-metamask-withdraw.png',
+      // Post-quantum signing (FAQ 91), whole side panel like the other Extension captures, 2026-12-08.
+      'E83-pq-cryptography.png',
+      'E84-pq-choose-scheme.png',
+      'E85-pq-review-switch.png',
+      'E86-pq-switched.png'
     ]);
     for (const name of FULL_HEIGHT_BY_IVAN) expect(SCREENSHOT_SIZES[name], `${name}: not a registered screenshot`).toBeDefined();
 
@@ -965,13 +970,13 @@ describe('fidelity to the FAQ', () => {
  */
 describe('the migrated article set', () => {
   it('carries every article in the approved mapping', () => {
-    expect(helpCenterAllArticles).toHaveLength(90);
-    expect(helpCenterAllArticles.filter(a => a.platforms.includes('extension-desktop'))).toHaveLength(90);
-    expect(helpCenterAllArticles.filter(a => a.platforms.includes('mobile'))).toHaveLength(80);
+    expect(helpCenterAllArticles).toHaveLength(91);
+    expect(helpCenterAllArticles.filter(a => a.platforms.includes('extension-desktop'))).toHaveLength(91);
+    expect(helpCenterAllArticles.filter(a => a.platforms.includes('mobile'))).toHaveLength(81);
   });
 
   it('publishes every article except the ones held back', () => {
-    expect(helpCenterArticles).toHaveLength(87);
+    expect(helpCenterArticles).toHaveLength(88);
     const published = helpCenterArticles.map(article => article.id);
     expect(published).not.toContain('how-to-restore-the-wallet-using-an-encrypted-file');
     expect(published).not.toContain('how-to-download-the-encrypted-file');

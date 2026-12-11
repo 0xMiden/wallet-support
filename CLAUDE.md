@@ -49,8 +49,12 @@ not revert its choices.
 - **Decorative objects.** None ship today. If one is added, it goes in the home hero only, never on
   any other page, and never overlaps text at any width.
 - **Layout.** Use `--frame` and `--gutter` as shipped, so the home and category views keep matching.
+  The header and the footer are the exception: both run the full width. Above 900px the header logo
+  sits on the footer logo's line at the page's left edge, over the side menu; at 900px and under it
+  keeps `--gutter`, in line with the content (Ivan, 2026-12-09).
   The breakpoints are ours (620, 740 and 900), not Webflow's (991, 767, 479); the article rail is
-  placed by a container query on the content column, not a viewport breakpoint.
+  placed by a container query on the content column, and paired step screenshots by one on the
+  article's lists, set to a 37.5rem article column (Ivan, 2026-12-08), not by viewport breakpoints.
 - **No Webflow CSS.** Never import, paste or hotlink generated CSS, fonts or images from the
   reference. Measure it in a browser and express what you take as tokens.
 - **Article content.** Articles inherit the shipped typography and spacing; nothing gets bespoke
@@ -65,10 +69,14 @@ not revert its choices.
   you. The terminology guard enforces this; a bold on-screen label is still quoted as the
   wallet reads.
 - **Images line up.** Every image in every article, screenshot or diagram, top-level or inside a
-  step, is centred on the article column, so all images share one centre line on every page (Ivan,
-  2026-09-18: misaligned images look messy). A step's screenshot reaches back over the list indent
-  rather than centring on the step's text. `e2e/image-alignment.spec.ts` checks every article that
-  has an image; a new placement (a nested list, a callout) must pass it too.
+  step, sits on one of two lines and never between them (Ivan, 2026-09-18: misaligned images look
+  messy). The default is the article column's centre line: a step's screenshot reaches back over the
+  list indent rather than centring on the step's text, and two screenshots side by side are centred
+  as a pair. The one exception is paired steps (Ivan, 2026-12-08): on an article column of 37.5rem or
+  more, a step's single phone-width screenshot sits beside its text and ends on the column's right
+  edge. The renderer and the stylesheet decide this for every article, as set out in DESIGN.md under
+  "Step screenshots"; no article carries layout of its own. `e2e/image-alignment.spec.ts` checks
+  every article that has an image; a new placement (a nested list, a callout) must pass it too.
 - **Changing the system.** A changed token value, a new token, font, weight, breakpoint or component
   pattern needs Ivan's approval first, reported with before and after values and contrast ratios.
   Matching the reference is not self-authorising.

@@ -31,7 +31,7 @@ The screenshots show the Bread extension with MetaMask on a phone. Your wallet a
 
 1. In Bread, open **Profile** (the person icon), then under **Developer**, **Advanced Settings** › **Recover locked bridge funds**.
 
-   ![Advanced Settings with Recover locked bridge funds highlighted](E71-recover-advanced-settings.png)
+   ![Bread's Advanced Settings page, with Recover locked bridge funds under Faucet](E71-recover-advanced-settings.png)
 
 2. Tap **Connect an EVM wallet** and connect the external wallet that made the deposit. In the extension, scan the WalletConnect QR code with your wallet app on your phone. In MetaMask, select the account that made the deposit and tap **Connect**. If a different wallet is connected, tap **Connect another wallet**.
 3. Wait a few seconds while Bread checks. Your locked funds then appear, with the token, network and amount.

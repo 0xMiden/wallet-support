@@ -73,6 +73,7 @@ Revised for Brian's 2026-10-23 launch support audit. Sixty-six articles. Existin
 | 65 | Why don't I see a token on Home? | Troubleshooting | Common issues |
 | 66 | How do I use my wallet on more than one device? | Manage wallet | Security and recovery |
 | 67 | What is local proving? | Manage wallet | Activity and transaction status |
+| 68 | How do I switch to post-quantum signing? | Guardian | Guardian protection |
 
 ## Articles
 
@@ -1043,7 +1044,7 @@ Category: Crosschain › Moving across chains
 These steps send USDCx from Bread to your MetaMask wallet on [Miden Bridge](https://bridge.miden.xyz/). It arrives in MetaMask as USDC.
 
 1. Go to [Miden Bridge](https://bridge.miden.xyz/), connect MetaMask and Bread as in steps 2 to 5 of *How to add funds into Bread?*, and select **Withdraw**.
-2. Next to **To**, choose where you want to receive the funds: **Arc**, **Ethereum**, **Base** or **Arbitrum**. Enter the amount and select **Review transfer**.
+2. Next to **To**, choose where you want to receive the USDC: **Arc**, **Ethereum**, **Base** or **Arbitrum**. You can also choose **Polygon**, **Solana** or **NEAR**, but they use a different route, so the fees differ. You can't send USDCx to **Robinhood** or **Bitcoin**. Enter the amount and select **Review transfer**.
 
    ![Miden Bridge's Withdraw tab, with the Select network list next to To](E69-send-out-withdraw.png)
 
@@ -1053,11 +1054,11 @@ These steps send USDCx from Bread to your MetaMask wallet on [Miden Bridge](http
 
 4. Bread opens **Confirm Transaction**. Check the amount under **You pay**, marked **Leaves your account**, and the **Network Fee**, then select **Confirm**.
 
-   ![Bread's Confirm Transaction window for bridge.miden.xyz, with the asset change and the Confirm button](E69b-send-out-confirm.png)
+   ![Bread's Confirm Transaction window for bridge.miden.xyz, with You pay marked Leaves your account and the Network Fee](E69b-send-out-confirm.png)
 
-5. The bridge shows **Withdrawal submitted**. It doesn't track the payout yet, so check MetaMask for the USDC. If it doesn't arrive, see *My USDC or USDCX bridge transfer hasn't arrived. Who can help?*
+5. The bridge follows the withdrawal step by step, up to **USDC payout confirmed**. Then check MetaMask for the USDC. If it doesn't arrive, see *My USDC or USDCX bridge transfer hasn't arrived. Who can help?*
 
-   ![Miden Bridge's transfer card, marked Withdrawal submitted](E70-send-out-submitted.png)
+   ![Miden Bridge's transfer card, marked Complete, with every step ticked up to USDC payout confirmed](E70-send-out-submitted.png)
 
 <!-- platform: mobile -->
 
@@ -1067,15 +1068,15 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
    ![Bread's Send to page, with Paste, Address Book, Scan QR code and the Recent list](M15-send-out-send-to.png)
 
-2. Under **Network**, which reads **Select network** until you choose one, tap it and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. Then tap **Continue**.
+2. Under **Network**, which reads **Select network** until you choose one, tap it and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. The list also shows **Polygon** and **Robinhood Chain**, which Circle's route doesn't serve. Then tap **Continue**.
 
-   ![Bread's Send to page, with a MetaMask address and Network set to Ethereum](M15a-send-out-network.png)
+   ![Bread's Send to page, with a saved MetaMask contact and Network set to Ethereum](M15a-send-out-network.png)
 
-   ![Bread's Select network list, with Ethereum, Base, Arbitrum One and Arc](M15b-send-out-select-network.png)
+   ![Bread's Select network list, with Ethereum, Base, Arbitrum One, Arc, Polygon and Robinhood Chain](M15b-send-out-select-network.png)
 
 3. Tap the token and choose **USDCX**.
 
-   ![Bread's Select a token list, with ETH and USDCX](M15c-send-out-select-token.png)
+   ![Bread's Select a token list, with Gamecoin, ETH, USDT and USDCX](M15c-send-out-select-token.png)
 
 4. Enter the amount and tap **Continue**.
 
@@ -1083,11 +1084,11 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
 5. Under **Choose a route**, check the **Circle fee** and **Estimated arrival**, then tap **Confirm**. If Bread offers more than one route, you can sort them by **Best Price** or **Fastest**. Circle's fee comes out of the amount you send, so you receive less than you send.
 
-   ![Bread's Choose a route page, with the Circle xReserve route, the Circle fee and You Receive](M16-send-out-choose-route.png)
+   ![Bread's Choose a route page, with the Circle xReserve route, the Circle fee and a NEAR Intents route](M16-send-out-choose-route.png)
 
 6. On **Review Details**, check the address, **Network**, **Route**, **Minimum burn**, **Max network fee** and **Circle fee**, then tap **Send Payment**. Once it is sent, the transfer can't be reclaimed, so check the address carefully.
 
-   ![Bread's Review Details page, with the address, network, route, fees and the Send Payment button](M16a-send-out-review.png)
+   ![Bread's Review Details page, with the network, route, fees and the Send Payment button](M16a-send-out-review.png)
 
 7. While Bread shows **Generating Transaction**, you can tap **Hide**. Bread notifies you when it's done.
 
@@ -1097,7 +1098,7 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
    ![Bread's Burn submitted page, with the Done and View in Activities buttons](M17-send-out-burn-submitted.png)
 
-9. In **Activity**, tap the transfer to open it. The transfer is complete when its **Status** reads **Confirmed**. The USDC is then in your MetaMask wallet. If it shows **Burn confirmed**, or after two hours **Payout delayed**, and the USDC doesn't arrive, see *My USDC or USDCX bridge transfer hasn't arrived. Who can help?*
+9. In **Activity**, tap the transfer to open it. When its **Status** reads **Confirmed**, Circle reports the withdrawal as confirmed. When Circle also reports the payout transaction, **Receiving Tx** links to it. If it shows **Payout failed**, or the USDC doesn't arrive while it shows **Burn confirmed** or, after two hours, **Payout delayed**, see *My USDC or USDCX bridge transfer hasn't arrived. Who can help?*
 
    ![Bread's Transaction page for the transfer, with the status Confirmed](M17a-send-out-confirmed.png)
 
@@ -1120,7 +1121,7 @@ If you're unsure what happened, work through *What should I check if a bridge de
 
 Contact Circle when one side of the transfer is done and the other never arrived:
 
-- **Sending out of Bread:** Bread shows **Burn confirmed** or **Payout delayed**, or Miden Bridge shows **Withdrawal submitted**, but the USDC still hasn't reached the address on the other network.
+- **Sending out of Bread:** Bread shows **Burn confirmed**, **Payout delayed** or **Payout failed**, or Miden Bridge hasn't reached **USDC payout confirmed**, but the USDC still hasn't reached the address on the other network.
 - **Adding funds to Bread:** your external wallet shows the USDC deposit as successful, but Bread is still waiting for Circle to attest it, long after the arrival time Bread estimated.
 
 Circle Customer Care:
@@ -1305,7 +1306,7 @@ The screenshots show the Bread extension with MetaMask on a phone. Your wallet a
 
 1. In Bread, open **Profile** (the person icon), then under **Developer**, **Advanced Settings** › **Recover locked bridge funds**.
 
-   ![Advanced Settings with Recover locked bridge funds highlighted](E71-recover-advanced-settings.png)
+   ![Bread's Advanced Settings page, with Recover locked bridge funds under Faucet](E71-recover-advanced-settings.png)
 
 2. Tap **Connect an EVM wallet** and connect the external wallet that made the deposit. In the extension, scan the WalletConnect QR code with your wallet app on your phone. In MetaMask, select the account that made the deposit and tap **Connect**. If a different wallet is connected, tap **Connect another wallet**.
 3. Wait a few seconds while Bread checks. Your locked funds then appear, with the token, network and amount.
@@ -1393,7 +1394,7 @@ Both check the same locked deposit. Withdrawing it on either one returns it to t
 
 7. Select **Cancel withdrawal** and approve. Until you do, Fast deposits of that token from this wallet stay paused, even though the funds are already out. Bread calls this button **Disable withdrawal**.
 
-   ![Withdrawal complete, 0 USDC left and Cancel the withdrawal to resume Epoch deposits](E82-bridge-recover-complete.png)
+   ![Withdrawal active with 0 USDC left, and Cancel withdrawal to resume Epoch deposits](E82-bridge-recover-complete.png)
 
 If more than one deposit is locked, repeat steps 4 to 7 for each.
 
@@ -1468,3 +1469,43 @@ Bread uses delegated proof generation by default. To prove on your device instea
 Even with delegated proof generation on, Bread proves on your device when the remote service can't be reached. It shows **Proving service unavailable** and uses local proving until the service is back.
 
 See *What is delegated proof generation?*
+
+### 68. How do I switch to post-quantum signing?
+Category: Guardian › Guardian protection
+
+Post-quantum signing switches your everyday key and emergency key from ECDSA to Falcon, a signature scheme designed to resist attacks from quantum computers. Your address and funds stay the same.
+
+**Which Guardians support it**
+
+On Mainnet, only **LambdaClass** and **Para** support it right now. If your Guardian is **Koda** or **Gateway Operator**, switch Guardian first. See *How do I switch Guardian operators?*
+
+**Before you start**
+
+- Use Bread on only one device. If you've added others, remove them first. See *How do I use my wallet on more than one device?*
+- Keep some USDCX for the network fee.
+
+**Steps**
+
+1. Select **Profile** (the person icon), then select **Cryptography** under **Security**.
+2. Select **Switch signature scheme**. Next to it, Bread shows the scheme your keys use now, **ECDSA** or **Falcon**.
+
+   ![Bread's Cryptography page, with Switch signature scheme reading ECDSA](E83-pq-cryptography.png)
+
+3. Choose **Falcon**, marked **Post-quantum signing**, then select **Review switch**.
+
+   ![Bread's Switch signature scheme page, with Falcon selected, marked Post-quantum signing, and the Review switch button](E84-pq-choose-scheme.png)
+
+4. On **Switch to Falcon**, check that **Everyday key** and **Recovery key** read **Falcon**, and that **Guardian acknowledgement** reads **ECDSA**. **Recovery key** is your emergency key. Check the **Maximum network fee**, then select **Confirm switch**.
+
+   ![Bread's Switch to Falcon page, with both Wallet keys reading Falcon, Guardian acknowledgement reading ECDSA, the Maximum network fee and the Confirm switch button](E85-pq-review-switch.png)
+
+5. Wait while Bread switches your keys. If you removed your recovery phrase from this device, Bread asks you to enter it.
+6. When **Signature scheme switched** appears, select **Back to homepage**.
+
+   ![Bread's Signature scheme switched screen, with the Back to homepage button](E86-pq-switched.png)
+
+If you leave before the switch finishes, **Cryptography** shows **View switch progress** until it's done.
+
+**Switch back to ECDSA**
+
+Follow the same steps, and choose **ECDSA** in step 3. The review page then reads **Switch to ECDSA**.
