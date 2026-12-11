@@ -133,6 +133,34 @@ opens the hosted form in `src/help-center/links.ts`. The recovery-phrase check i
 `secret-scan.ts` from `worker/feedback/src/lib/`, and the build takes the site's security headers from
 `security-headers.ts` there; move them before removing the feedback Worker.
 
+## Site Worker
+
+`worker/site/` is the Worker meant to serve support.miden.xyz once Bread Assistant goes live: the
+built site's files, and the assistant's questions at `/api/ask`. Its code is
+`worker/feedback/src/site.ts`, so it is type-checked and tested with the feedback Worker's code, but
+it runs nothing else of that Worker: no sign-in, database, file storage, GitHub or crons. Pages are
+served straight from the files, with the security headers the build writes to `_headers`; only
+`/api/*` runs the Worker.
+
+It is not deployed yet. Today the site is served by `miden-support`, a files-only Worker in Miden's
+Cloudflare account whose settings are not in this repository; this config takes its name. Before
+the first deploy, someone with access to that account reads `miden-support`'s settings and copies
+into `worker/site/wrangler.jsonc` its account id, in place of the placeholder that makes any deploy
+fail until then, and its custom domain or route. A deploy sends the site's files and the Worker
+together, from the repository root:
+
+```bash
+VITE_TURNSTILE_SITE_KEY=<support.miden.xyz site key> yarn build
+cd worker/site && npx wrangler@4.131.1 deploy
+```
+
+That keeps the assistant off, as the site is today: the build carries no assistant code, and
+`/api/ask` answers like any unknown path. To switch it on, set the secrets once
+(`npx wrangler@4.131.1 secret put LLM_API_KEY_PRIMARY`, and `SLACK_INCOMING_WEBHOOK_URL` for the
+daily-limit alert, the unified monitor's webhook), set `ASK_ENABLED` to `"true"` in the config,
+and build with `VITE_ASK_ENABLED=true` before deploying. Its limits are the feedback Worker's: 60
+questions an hour per address, and 1,000 an hour and 2,000 a day for everyone.
+
 ## Feedback Worker
 
 The imported feedback service lives in `worker/feedback/`. It keeps its D1 migrations, private R2
@@ -294,3 +322,5 @@ fetch from production before a deploy. Anything the site newly loads from somewh
 `support.miden.xyz` serves the files in `dist/`, built from `main` with the production
 `VITE_TURNSTILE_SITE_KEY`, through Cloudflare's static hosting in the Miden account; the Miden team
 deploys it. Deploy `dist/` exactly as the build leaves it: `dist/_headers` is part of the build.
+Bread Assistant needs a Worker in front of those files; the Site Worker above (`worker/site/`) is
+meant to take over from the files-only one, and serves the same `dist/`.
