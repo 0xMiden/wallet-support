@@ -136,6 +136,29 @@
     // real gate and CAP_PER_HOUR is the hard ceiling on GitHub writes.
     "RATE_LIMIT_PER_HOUR": "20",
 
+    // Help Center Ask assistant (src/ask/handler.ts). OFF until it has been
+    // tried and approved: with this "false", /api/ask answers 404 like any
+    // unknown path and makes no model call. Local trials turn it on in
+    // .dev.vars, never here.
+    "ASK_ENABLED": "false",
+
+    // Questions per IP per hour once it is on. The fallback in the
+    // RateLimiter is lower, so a missing value fails tight.
+    "ASK_RATE_LIMIT_PER_HOUR": "60",
+    // Questions from everyone together, so the bill has a ceiling. When a cap is
+    // reached the assistant answers "busy" until the next UTC hour or day.
+    // 2,000 a day while the API key is Ivan's own (Ivan, 2026-12-10): at 200 a
+    // day the demo costs about $1, at most about $2.50, so a full day here is
+    // about $10, at most about $25.
+    "ASK_GLOBAL_PER_HOUR": "1000",
+    "ASK_GLOBAL_PER_DAY": "2000",
+    // Slack messages at 80% (WARNING) and 100% (CRITICAL) of the daily cap,
+    // through the unified monitor's own incoming webhook, so they land where
+    // its incidents do (Ivan, 2026-12-10 and 2026-12-11). Sent only with the
+    // literal "true" AND the secret SLACK_INCOMING_WEBHOOK_URL set; without it
+    // nothing is sent or marked, and the log says so when an alert was due.
+    "ASK_SLACK_ALERTS": "true",
+
     // Sign-in STARTS allowed per IP per 10 minutes. Read by the RateLimiter
     // Durable Object from its own env, never from a request -- see the note on
     // that class. Sized so a whole office behind one NAT egress cannot lock
@@ -246,6 +269,12 @@
     // Alerting is OFF while it is unset, and off means alertOverdue returns
     // immediately rather than marking rows it cannot announce. Queue counts
     // stay on /admin/quarantined regardless.
+    //
+    // SLACK_INCOMING_WEBHOOK_URL is a secret too, for the Bread Assistant's
+    // cap alerts (src/ask/handler.ts): the unified monitor's incoming webhook,
+    // the same name and value the monitor uses.
+    //   wrangler secret put SLACK_INCOMING_WEBHOOK_URL
+    // A new webhook for the monitor means putting it here as well.
   },
 
   "d1_databases": [

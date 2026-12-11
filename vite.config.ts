@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,6 +8,26 @@ import { loadEnv } from 'vite';
 
 import { SITE_CSP, SITE_HEADERS, routeCsp, staticHeaderRules } from './worker/feedback/src/lib/security-headers';
 import { headersForPath, parseHeadersFile, renderHeadersFile, type HeaderRule } from './scripts/lib/cloudflare-headers.mjs';
+import { ASK_CORPUS_FILE, buildAskCorpus } from './src/help-center/askCorpus';
+import { parseCorpus } from './worker/feedback/src/ask/corpus-format';
+
+/*
+ * The articles the Ask assistant answers from, read from the same Markdown files
+ * the pages render (src/help-center/askCorpus.ts explains the shape). Written on
+ * every build, so a deploy can never pair new pages with an old article set.
+ */
+function askCorpusSource(): string {
+  const directory = fileURLToPath(new URL('./src/help-center/content/', import.meta.url));
+  const modules = Object.fromEntries(
+    readdirSync(directory)
+      .filter(file => file.endsWith('.md'))
+      .map(file => [`./content/${file}`, readFileSync(`${directory}${file}`, 'utf8')])
+  );
+  const json = JSON.stringify(buildAskCorpus(modules));
+  // Read back with the Worker's own parser: a file it would refuse fails the build, not production.
+  parseCorpus(JSON.parse(json));
+  return json;
+}
 
 /*
  * dist/_headers: the security headers Cloudflare serves the site with, written by
@@ -49,6 +69,12 @@ export default defineConfig(({ command, mode }) => {
     }
   }
 
+  // Bread Assistant ships only in a build made with VITE_ASK_ENABLED=true
+  // (src/help-center/askFlag.ts). Without it, the assistant's component is
+  // swapped for an empty one and its article set is not written, so the site
+  // carries none of its code, styles or files.
+  const askEnabled = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_').VITE_ASK_ENABLED === 'true';
+
   return {
     plugins: [react(), {
       name: 'public-route-documents',
@@ -63,6 +89,11 @@ export default defineConfig(({ command, mode }) => {
             this.emitFile({ type: 'asset', fileName: `${path}/index.html`, source: document.source });
           }
         }
+      }
+    }, {
+      name: 'ask-corpus',
+      generateBundle() {
+        if (askEnabled) this.emitFile({ type: 'asset', fileName: ASK_CORPUS_FILE, source: askCorpusSource() });
       }
     }, {
       name: 'cloudflare-headers',
@@ -88,6 +119,12 @@ export default defineConfig(({ command, mode }) => {
         });
       }
     }],
+    resolve: {
+      alias: askEnabled ? [] : [{
+        find: /^\.\/AskAssistant$/,
+        replacement: fileURLToPath(new URL('./src/help-center/AskAssistantOff.tsx', import.meta.url))
+      }]
+    },
     build: {
       target: 'es2022'
     },

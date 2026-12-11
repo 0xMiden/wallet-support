@@ -1,0 +1,57 @@
+{
+  // Help Center site Worker: support.miden.xyz's files, and Bread Assistant at
+  // /api/ask. The code is worker/feedback/src/site.ts, so it is type-checked
+  // and tested with the rest of the Worker code; the README's "Site Worker"
+  // section says how to deploy it.
+  //
+  // NOT DEPLOYED YET. It is meant to take over from `miden-support`, the
+  // files-only Worker that serves the site today, whose settings are not in
+  // this repository; a deploy under that name replaces it. Before the first
+  // deploy, someone with access to Miden's Cloudflare account reads
+  // miden-support's settings and brings this file in line: its account id, in
+  // place of the placeholder below; the way it is reached (a custom domain or
+  // a route for support.miden.xyz); how it answers an unknown path (here,
+  // with index.html); and any migrations it already has. Until then a deploy
+  // fails from any account, Miden's or anyone else's: wrangler takes the
+  // account from this file before CLOUDFLARE_ACCOUNT_ID.
+  "name": "miden-support",
+  "account_id": "set-from-miden-support-before-the-first-deploy",
+  "main": "../feedback/src/site.ts",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // The site as `yarn build` writes it. Pages are served straight from these
+  // files, with the security headers from the build's `_headers`; only /api/*
+  // runs the Worker. Article addresses are the app's own, so an unknown path
+  // gets index.html.
+  "assets": {
+    "directory": "../../dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // The same values as worker/feedback/wrangler.jsonc, which explains each.
+  // The assistant stays off until ASK_ENABLED is "true" here AND the site is
+  // built with VITE_ASK_ENABLED=true.
+  // Secrets: LLM_API_KEY_PRIMARY (required), LLM_API_KEY_FALLBACK (optional),
+  // and SLACK_INCOMING_WEBHOOK_URL, the unified monitor's webhook, for the
+  // daily-limit alert.
+  "vars": {
+    "ASK_ENABLED": "false",
+    "ASK_RATE_LIMIT_PER_HOUR": "60",
+    "ASK_GLOBAL_PER_HOUR": "1000",
+    "ASK_GLOBAL_PER_DAY": "2000",
+    "ASK_SLACK_ALERTS": "true"
+  },
+
+  // The question limits, per address and for everyone together.
+  "durable_objects": {
+    "bindings": [{ "name": "RATE_LIMITER", "class_name": "RateLimiter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiter"] }],
+
+  "observability": { "enabled": true }
+}
