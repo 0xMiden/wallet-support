@@ -150,6 +150,8 @@ test('keeps a recovery phrase on the device: never sent, never shown, never anno
   await field(page).fill(`Is this right? ${PHRASE}`);
   await field(page).press('Enter');
   await expect(panel(page).getByRole('alert')).toContainText("so it wasn't sent");
+  // Not a moment to send anyone anywhere: the notice says never to share it.
+  await expect(panel(page).getByRole('alert').getByRole('link')).toHaveCount(0);
   await expect(panel(page).locator('.help-ask-question')).toHaveCount(0);
   await expect(field(page)).toHaveValue('');
   await expect(panel(page).locator('.help-ask-log')).not.toContainText('abandon');
@@ -167,6 +169,7 @@ test('takes a question the server blocked off the screen and out of the conversa
 
   await ask(page, 'Something the server refuses');
   await expect(panel(page).getByRole('alert')).toContainText("wasn't answered or kept");
+  await expect(panel(page).getByRole('alert').getByRole('link')).toHaveCount(0);
   await expect(panel(page).locator('.help-ask-question')).toHaveCount(0);
 
   await ask(page, 'hi');
@@ -220,8 +223,22 @@ test('puts the question back in the field when the assistant is unavailable', as
   await field(page).fill('How do I restore my wallet?');
   await field(page).press('Enter');
   await expect(panel(page).getByRole('alert')).toContainText("isn't available right now");
+  await expect(panel(page).getByRole('alert').getByRole('link', { name: /Contact Support/ })).toHaveAttribute('href', '/contact');
   await expect(field(page)).toHaveValue('How do I restore my wallet?');
   await expect(panel(page).locator('.help-ask-question')).toHaveCount(0);
+});
+
+test('says when a reader has asked a lot this hour, keeps the question, and links Contact Support', async ({ page }) => {
+  await page.route('**/api/ask', route => route.fulfill({ status: 429, contentType: 'application/json', body: '{"error":"rate limited"}' }));
+  await page.goto('/');
+  await launcher(page).click();
+
+  await field(page).fill('How do I restore my wallet?');
+  await field(page).press('Enter');
+  const notice = panel(page).getByRole('alert');
+  await expect(notice).toContainText("You've asked a lot of questions in the last hour");
+  await expect(notice.getByRole('link', { name: /Contact Support/ })).toHaveAttribute('href', '/contact');
+  await expect(field(page)).toHaveValue('How do I restore my wallet?');
 });
 
 test('Esc minimises, keeps the chat, and returns focus to the launcher', async ({ page }) => {

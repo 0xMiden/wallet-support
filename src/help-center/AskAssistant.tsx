@@ -38,7 +38,7 @@ const NOTICES: Readonly<Record<Exclude<Notice, null | 'done-for-today'>, string>
 };
 
 /** The notices that point to a person: they carry the Contact Support link too. */
-const OFFERS_SUPPORT: ReadonlySet<Notice> = new Set<Notice>(['busy', 'done-for-today']);
+const OFFERS_SUPPORT: ReadonlySet<Notice> = new Set<Notice>(['rate-limited', 'busy', 'done-for-today', 'unavailable']);
 
 /**
  * The daily limit lifts at 00:00 UTC, given in the reader's own clock: that is
