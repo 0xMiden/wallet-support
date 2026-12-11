@@ -66,7 +66,21 @@ describe('Ask assistant article set', () => {
         'Before ![The Send button](E01-send.png) after.', '', 'Gone: ![](E02-x.png) here.', '', 'See [the guide](#a/b) and [this].'
       ].join('\n')
     }).articles[0];
-    expect(one?.bodies['extension-desktop']).toBe('Before [Image: The Send button] after.\n\nGone:  here.\n\nSee [the guide](#a/b) and [this].');
+    expect(one?.bodies['extension-desktop']).toBe('Before [Illustration: The Send button] after.\n\nGone:  here.\n\nSee [the guide](#a/b) and [this].');
+  });
+
+  it('labels an image with a word that ends a run, so the label cannot be a phrase\'s twelfth word', () => {
+    // Eleven short words, ten of them on the recovery phrase list, then an
+    // image: with a label of 3 to 8 letters this body reads as a 12-word phrase.
+    const body = buildAskCorpus({
+      './content/99-sample.md': [
+        '---', 'id: sample', 'title: Sample', 'mainCategory: getting-started', 'subcategory: setup-and-basic-use',
+        'platforms: [extension-desktop]', '---', '',
+        'Next check the **Maximum network fee**, then select **Confirm switch** now.', '', '![2](E01-send.png)'
+      ].join('\n')
+    }).articles[0]?.bodies['extension-desktop'] ?? '';
+    expect(body).toContain('[Illustration: 2]');
+    expect(scanForSecrets(body)).toEqual([]);
   });
 });
 

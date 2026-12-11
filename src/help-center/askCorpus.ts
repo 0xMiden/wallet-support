@@ -34,8 +34,16 @@ export interface AskCorpus {
 
 const IMAGE = /!\[([^\]]*)\]\([^)]*\)/g;
 
+/**
+ * Longer than 8 letters on purpose. The recovery phrase check counts runs of
+ * 3- to 8-letter words, the length of every recovery phrase word, so a longer
+ * label ends a run where the image starts. A shorter one ("Image") joined the
+ * words before it, and made a 12-word run of an ordinary step in article 91.
+ */
+const IMAGE_LABEL = 'Illustration';
+
 function withoutImages(body: string) {
-  return body.replace(IMAGE, (_match, alt: string) => (alt.trim() ? `[Image: ${alt.trim()}]` : ''));
+  return body.replace(IMAGE, (_match, alt: string) => (alt.trim() ? `[${IMAGE_LABEL}: ${alt.trim()}]` : ''));
 }
 
 function sectionTitle(subcategoryId: string) {
