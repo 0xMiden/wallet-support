@@ -8,6 +8,15 @@
  * sends to. Links to other sites are navigations, which a CSP does not govern.
  * No X-Robots-Tag here: Cloudflare adds noindex to preview deployments itself, and a line here
  * would follow the site to production.
+ *
+ * Strict-Transport-Security tells a browser that has seen the site over HTTPS to use HTTPS for it
+ * from then on, so a later visit typed as http:// cannot be served in the clear. It is set here
+ * rather than in Cloudflare because the zone's HSTS setting covers every miden.xyz hostname, not
+ * only this one; for the same reason it has no includeSubDomains and no preload. Browsers ignore
+ * it on a plain-HTTP response, so a first visit still needs the redirect to HTTPS, which is a
+ * Redirect Rule on the zone for this hostname. The max-age starts at one day so a mistake expires
+ * quickly; raise it to a year (31536000) once the site has served it, and the redirect, without
+ * trouble.
  */
 export const SITE_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://contact.miden.xyz; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'";
 
@@ -23,7 +32,8 @@ export const SITE_HEADERS: Readonly<Record<string, string>> = {
   'Content-Security-Policy': SITE_CSP,
   'X-Frame-Options': 'DENY',
   'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'strict-origin-when-cross-origin'
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=86400'
 };
 
 /** The pages that draw a Turnstile widget, each with the policy it gets in place of SITE_CSP. */
