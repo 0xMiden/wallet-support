@@ -9,6 +9,7 @@ import {
   githubIssueUrl,
   parseReport,
   supportEmail,
+  telegramHandle,
   type Report,
 } from './report';
 
@@ -29,7 +30,20 @@ async function report(fields: Record<string, string | File> = {}): Promise<Repor
 describe('parseReport', () => {
   it('accepts the six required fields alone', async () => {
     const result = await report();
-    expect(result).toMatchObject({ type: 'bug', title: minimal.title, platform: 'ios', network: 'mainnet', email: 'user@example.com', steps: '', screenshot: null });
+    expect(result).toMatchObject({ type: 'bug', title: minimal.title, platform: 'ios', network: 'mainnet', email: 'user@example.com', steps: '', telegram: '', screenshot: null });
+  });
+
+  it('takes an optional Telegram handle, with or without its @ or as a t.me link', async () => {
+    for (const given of ['@bread_user', 'bread_user', '  @bread_user  ', 't.me/bread_user', 'https://t.me/bread_user']) {
+      expect(await report({ telegram: given }), given).toMatchObject({ telegram: '@bread_user' });
+    }
+    expect(telegramHandle('')).toBe('');
+  });
+
+  it('rejects a Telegram handle that is not a username', async () => {
+    for (const given of ['@abcd', 'a'.repeat(33), 'bread user', '@bread-user', 'https://example.com/bread_user', '@@bread_user']) {
+      expect(await parseReport(form({ ...minimal, telegram: given })), given).toEqual({ error: 'invalid', field: 'telegram' });
+    }
   });
 
   it.each(['type', 'title', 'description', 'platform', 'network', 'email'])('requires %s', async (field) => {
@@ -95,6 +109,11 @@ describe('githubIssueUrl', () => {
     expect(url.searchParams.has('labels')).toBe(false);
   });
 
+  it('leaves out the Telegram handle', async () => {
+    const url = githubIssueUrl(await report({ telegram: '@bread_user' }));
+    expect(decodeURIComponent(url)).not.toMatch(/bread_user|Telegram/);
+  });
+
   it('shortens a long report to fit, without splitting characters', async () => {
     const long = await report({ description: 'Ünïcødé 🐞 line\n'.repeat(120) });
     const url = githubIssueUrl(long);
@@ -112,6 +131,15 @@ describe('supportEmail', () => {
     expect(email.subject).toBe('[Bug] Send button stays grey');
     expect(email.attachments).toEqual([expect.objectContaining({ filename: 'shot.jpg', type: 'image/jpeg', disposition: 'attachment' })]);
     expect(email.html).toContain('Open as GitHub issue');
+  });
+
+  it('gives the Telegram handle under the reporter, and leaves the line out when there is none', async () => {
+    const withHandle = supportEmail(await report({ telegram: 'bread_user' }));
+    expect(withHandle.text).toContain('From: user@example.com\nTelegram: @bread_user\n');
+    expect(withHandle.html).toContain('<strong>From:</strong> user@example.com<br><strong>Telegram:</strong> @bread_user</p>');
+    const without = supportEmail(await report());
+    expect(without.text).not.toContain('Telegram');
+    expect(without.html).not.toContain('<strong>Telegram:</strong>');
   });
 
   it('escapes user text in the HTML and keeps the subject on one line', async () => {

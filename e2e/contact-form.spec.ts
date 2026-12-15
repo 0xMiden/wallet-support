@@ -89,7 +89,7 @@ for (const width of [1440, 390]) {
         return { id: element.id, width: style.borderTopWidth, againstFill: ratio(edge, fill), againstBackdrop: ratio(edge, backdrop) };
       });
     });
-    expect(fields).toHaveLength(10);
+    expect(fields).toHaveLength(11);
     for (const field of fields) {
       expect(field.width, field.id).not.toBe('0px');
       expect(field.againstFill, `${field.id} edge against its fill`).toBeGreaterThanOrEqual(3);
@@ -103,7 +103,7 @@ test('the form asks the approved questions, in the approved order', async ({ pag
   const labels = await page.locator('.contact-form .contact-field > label').allTextContents();
   expect(labels).toEqual([
     'Title *', 'Feedback type *', 'Platform *', 'Network *', 'Description *',
-    'Email *', 'App version', 'Screenshot or video (optional)',
+    'Email *', 'Telegram handle (optional)', 'App version', 'Screenshot or video (optional)',
     'Steps to reproduce', 'Expected result', 'Actual result'
   ]);
   expect(await page.getByLabel('Feedback type').locator('option:not([disabled])').allTextContents()).toEqual(['Bug', 'Feature', 'Suggestion', 'General']);
@@ -117,6 +117,7 @@ test('a sent report reaches the Worker and the page confirms it', async ({ page 
   await fillRequired(page);
   await page.getByLabel('Platform').selectOption('ios');
   await page.locator('#contact-email').fill('user@example.com');
+  await page.getByLabel('Telegram handle (optional)').fill('@bread_user');
   await page.getByLabel('Screenshot or video (optional)').setInputFiles('public/bread-wallet-og.png');
   await page.getByRole('button', { name: 'Submit feedback' }).click();
 
@@ -124,16 +125,19 @@ test('a sent report reaches the Worker and the page confirms it', async ({ page 
   await expect(sent).toBeVisible();
   await expect(sent).toBeFocused();
   await expect(page.getByText("We'll reply to user@example.com.")).toBeVisible();
+  await expect(page.getByText("If you don't see our email in your inbox, please check your spam folder.")).toBeVisible();
+  await expect(page.getByRole('note')).toHaveText("Never share your recovery phrase or signing keys. We'll never ask for them.");
 
   expect(requests).toHaveLength(1);
   const body = requests[0]!.postData() ?? '';
-  for (const field of ['name="type"\r\n\r\nbug', 'name="platform"\r\n\r\nios', 'name="email"\r\n\r\nuser@example.com', 'filename="bread-wallet-og.png"', `name="cf-turnstile-response"\r\n\r\n${TEST_TOKEN}`]) {
+  for (const field of ['name="type"\r\n\r\nbug', 'name="platform"\r\n\r\nios', 'name="email"\r\n\r\nuser@example.com', 'name="telegram"\r\n\r\n@bread_user', 'filename="bread-wallet-og.png"', `name="cf-turnstile-response"\r\n\r\n${TEST_TOKEN}`]) {
     expect(body).toContain(field);
   }
   expect(body).toContain('name="website"\r\n\r\n\r\n');
 
   await page.getByRole('button', { name: 'Send another report' }).click();
   await expect(page.locator('#contact-title')).toHaveValue('');
+  await expect(page.locator('#contact-telegram')).toHaveValue('');
   await expect(page.getByRole('heading', { name: 'Send us your concerns or feedback', level: 1 })).toBeVisible();
 });
 
@@ -159,7 +163,8 @@ for (const width of [1440, 390]) {
     expect(view.scrollY).toBe(0);
     expect(view.headingTop).toBeGreaterThan(view.headerBottom);
 
-    // The heading, the sentence and the button each sit on the page's centre line, text centred.
+    // The heading, the reply and spam-folder lines, the safety note and the button each sit on
+    // the page's centre line, text centred.
     const parts = await page.locator('.contact-sent > *').evaluateAll(elements => elements.map(element => {
       const box = element.getBoundingClientRect();
       return {
@@ -168,7 +173,7 @@ for (const width of [1440, 390]) {
         textAlign: getComputedStyle(element).textAlign
       };
     }));
-    expect(parts.map(part => part.tag)).toEqual(['H1', 'P', 'BUTTON']);
+    expect(parts.map(part => part.tag)).toEqual(['H1', 'P', 'P', 'DIV', 'BUTTON']);
     for (const part of parts) {
       expect(part.offCentre, part.tag).toBeLessThanOrEqual(1);
       expect(part.textAlign, part.tag).toBe('center');
@@ -281,6 +286,63 @@ test('the browser requires the required fields before sending', async ({ page })
   await page.getByRole('button', { name: 'Submit feedback' }).click();
   expect(requests).toHaveLength(0);
   expect(await page.getByLabel('Feedback type').evaluate(el => (el as HTMLSelectElement).validity.valid)).toBe(false);
+});
+
+/*
+ * Email sits beside the Telegram handle, and App version beside the attachment, in rows of two
+ * from 620px; below that every field stacks. Checked on both sides of each of the form's
+ * breakpoints (620 and 740), and of 900, where the page's header changes.
+ */
+for (const width of [1440, 901, 900, 741, 740, 739, 621, 620, 619, 390]) {
+  test(`${width}px: Email and Telegram handle share a row, with App version and the attachment below`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/contact');
+    const box = await page.evaluate(() => Object.fromEntries(['email', 'telegram', 'version', 'screenshot'].map(name => {
+      const field = document.getElementById(`contact-${name}`)!.closest('.contact-field')!.getBoundingClientRect();
+      return [name, { top: Math.round(field.top), left: Math.round(field.left), right: Math.round(field.right), bottom: Math.round(field.bottom) }];
+    })));
+    if (width >= 620) {
+      expect(box.telegram.top).toBe(box.email.top);
+      expect(box.telegram.left).toBeGreaterThan(box.email.right);
+      expect(box.screenshot.top).toBe(box.version.top);
+      expect(box.screenshot.left).toBeGreaterThan(box.version.right);
+      // The two rows share their columns.
+      expect(box.version.left).toBe(box.email.left);
+      expect(box.screenshot.left).toBe(box.telegram.left);
+      expect(box.version.top).toBeGreaterThan(Math.max(box.email.bottom, box.telegram.bottom));
+    } else {
+      expect(box.telegram.top).toBeGreaterThan(box.email.bottom);
+      expect(box.version.top).toBeGreaterThan(box.telegram.bottom);
+      expect(box.screenshot.top).toBeGreaterThan(box.version.bottom);
+      for (const name of ['telegram', 'version', 'screenshot'] as const) expect(box[name].left).toBe(box.email.left);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
+test('a Telegram handle the Worker rejects is marked and focused, and the report still sends without one', async ({ page }) => {
+  const answers = [{ status: 400, body: { ok: false, error: 'invalid', field: 'telegram' } }, { status: 200, body: { ok: true } }];
+  const requests: Request[] = [];
+  await page.route(ENDPOINT, async route => {
+    requests.push(route.request());
+    const { status, body } = answers[requests.length - 1]!;
+    await route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  });
+  await page.goto('/contact');
+  await fillRequired(page);
+  const telegram = page.locator('#contact-telegram');
+  await telegram.fill('@abc');
+  await page.getByRole('button', { name: 'Submit feedback' }).click();
+  await expect(telegram).toBeFocused();
+  await expect(telegram).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole('alert')).toHaveText('Check Telegram handle and send again.');
+
+  // Optional: cleared, the report goes without it.
+  await telegram.fill('');
+  await expect(token(page)).toHaveValue(TEST_TOKEN);
+  await page.getByRole('button', { name: 'Submit feedback' }).click();
+  await expect(page.getByRole('heading', { name: 'Sent. Thanks for your feedback.' })).toBeVisible();
+  expect(requests[1]!.postData()).toContain('name="telegram"\r\n\r\n\r\n');
 });
 
 test('a field the Worker rejects is marked, described and focused', async ({ page }) => {

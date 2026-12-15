@@ -1,6 +1,7 @@
 /* Contact form. Tokens only (src/help-center/tokens.css). Layout follows the
    approved mock: the safety note, then one card holding the fields in rows of
-   three, and the bug details in a tinted panel. Rows stack below 740px. */
+   three or two, and the bug details in a tinted panel. Rows of three stack
+   below 740px, rows of two below 620px. */
 .contact-main { width: min(100%, var(--frame)); margin: 0 auto; padding: var(--space-8) var(--gutter); }
 /* The form reads at the measure plus a sidebar's width: wide enough for three
    fields in a row, narrow enough to scan. */
@@ -76,6 +77,10 @@
    the page title's treatment (with .contact-intro h1 above); a long address wraps. */
 .contact-sent { justify-items: center; text-align: center; }
 .contact-sent p { margin: 0; color: var(--text-body); font-size: var(--text-base); line-height: 1.65; overflow-wrap: anywhere; }
+/* The spam-folder line follows the reply line, pulled up so the two read as one, in the muted
+   grey (5.33:1 on white). The safety note wears the form's own warning (Ivan, 2026-12-15). */
+.contact-sent .contact-sent-spam { margin-top: calc(var(--space-2) * -1); color: var(--text-muted); }
+.contact-sent .contact-warning p { color: inherit; }
 
 /* Off-screen rather than display:none, which some bots skip. */
 .contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

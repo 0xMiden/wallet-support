@@ -80,6 +80,8 @@ export interface Report {
   version: string;
   network: keyof typeof NETWORKS;
   email: string;
+  /** "@username", or empty when none was given. */
+  telegram: string;
   screenshot: Screenshot | null;
 }
 
@@ -89,6 +91,19 @@ export type ReportError =
   | { error: 'too_large' };
 
 const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]+$/;
+
+/**
+ * A Telegram username: 5 to 32 letters, digits or underscores. It may come
+ * with its @, or pasted as a t.me link, and is kept as "@username".
+ */
+const TELEGRAM = /^(?:@|(?:https?:\/\/)?t\.me\/)?([A-Za-z0-9_]{5,32})$/i;
+
+/** The handle as "@username", '' when none was given, or null when it is not a username. */
+export function telegramHandle(value: string): string | null {
+  if (value === '') return '';
+  const match = TELEGRAM.exec(value);
+  return match ? `@${match[1]}` : null;
+}
 
 function text(form: FormData, name: string): string {
   const value = form.get(name);
@@ -124,6 +139,9 @@ export async function parseReport(form: FormData): Promise<Report | ReportError>
     if (fields[name as keyof typeof fields].length > limit) return { error: 'invalid', field: name };
   }
   if (!EMAIL.test(fields.email)) return { error: 'invalid', field: 'email' };
+  // Optional, so people without Telegram can still send a report.
+  const telegram = telegramHandle(text(form, 'telegram'));
+  if (telegram === null) return { error: 'invalid', field: 'telegram' };
 
   // A report is emailed and may be copied to a public GitHub issue, so a
   // recovery phrase or key is refused outright rather than sent on.
@@ -141,6 +159,7 @@ export async function parseReport(form: FormData): Promise<Report | ReportError>
   return {
     type,
     ...fields,
+    telegram,
     platform: platform as Report['platform'],
     network: network as Report['network'],
     screenshot,
@@ -205,7 +224,8 @@ export const SHORTENED_NOTE = '\n\n_Shortened to fit the link. The full report i
 
 /**
  * Opens GitHub's new-issue page with the title and body filled in. It carries
- * no name, email or label, so anyone with a GitHub account can submit it.
+ * no name, email, Telegram handle or label, so anyone with a GitHub account
+ * can submit it.
  */
 export function githubIssueUrl(report: Report): string {
   const title = oneLine(report.title);
@@ -250,6 +270,7 @@ export function supportEmail(report: Report): SupportEmail {
     report.title,
     '',
     `From: ${from}`,
+    ...(report.telegram ? [`Telegram: ${report.telegram}`] : []),
     '',
     ...details.flatMap(({ label, value }) => [`${label}:`, value, '']),
     report.screenshot ? `Attachment: ${attachmentKind(report)} attached.` : 'Attachment: none.',
@@ -259,11 +280,11 @@ export function supportEmail(report: Report): SupportEmail {
 
   const html = `<!doctype html><html><body style="font-family:sans-serif;line-height:1.5">
 <h2 style="margin:0 0 12px">${escapeHtml(report.title)}</h2>
-<p style="margin:0 0 16px"><strong>From:</strong> ${escapeHtml(from)}</p>
+<p style="margin:0 0 16px"><strong>From:</strong> ${escapeHtml(from)}${report.telegram ? `<br><strong>Telegram:</strong> ${escapeHtml(report.telegram)}` : ''}</p>
 ${details.map(({ label, value }) => `<p style="margin:0 0 12px"><strong>${escapeHtml(label)}</strong><br>${escapeHtml(value).replace(/\n/g, '<br>')}</p>`).join('\n')}
 <p style="margin:0 0 20px">Attachment: ${report.screenshot ? `${attachmentKind(report)} attached.` : 'none.'}</p>
 <p><a href="${escapeHtml(issueUrl)}" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#e77537;color:#ffffff;text-decoration:none;font-weight:bold">Open as GitHub issue</a></p>
-<p style="color:#6b6b6b;font-size:13px">The issue page opens without the reporter's name or email. Drag the attachment in before you submit.</p>
+<p style="color:#6b6b6b;font-size:13px">The issue page opens without the reporter's name, email or Telegram handle. Drag the attachment in before you submit.</p>
 </body></html>`;
 
   return {
