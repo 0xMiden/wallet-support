@@ -270,6 +270,13 @@ fonts and images and the contact Worker, `frame-ancestors 'none'` with `X-Frame-
 and `/feedback` get a policy of their own that also lets Cloudflare Turnstile load; without it the
 contact form cannot send.
 
+Every response also carries `Strict-Transport-Security`, for this hostname only (no
+`includeSubDomains`, no `preload`): Cloudflare's own HSTS setting would cover every miden.xyz site.
+A browser that has seen the site over HTTPS keeps to HTTPS for the `max-age`; it starts at one day
+and goes up to a year once the site has served it without trouble. Browsers ignore the header on a
+plain-HTTP response, so a first visit typed as `http://` is moved to HTTPS by a Redirect Rule on the
+miden.xyz zone, not by anything in `dist/` (see Production deployment).
+
 The build writes them into `dist/_headers`, the file Cloudflare's static hosting reads, so every
 deploy of `dist/` carries them, on a Pages preview and in production alike. Never edit
 `dist/_headers` by hand: the next build replaces it, and an edit made only there is lost on the next
@@ -294,3 +301,12 @@ fetch from production before a deploy. Anything the site newly loads from somewh
 `support.miden.xyz` serves the files in `dist/`, built from `main` with the production
 `VITE_TURNSTILE_SITE_KEY`, through Cloudflare's static hosting in the Miden account; the Miden team
 deploys it. Deploy `dist/` exactly as the build leaves it: `dist/_headers` is part of the build.
+
+The site also needs one setting that `dist/` cannot carry, because files cannot tell HTTP from
+HTTPS: a Redirect Rule on the miden.xyz zone that moves plain-HTTP requests for this hostname to
+HTTPS, keeping the path and query string. In the dashboard that is Rules > Overview > Create rule >
+Redirect Rule, with a wildcard pattern from `http://support.miden.xyz/*` to
+`https://support.miden.xyz/${1}`, status 301 and Preserve query string on. Scope it to this
+hostname: Cloudflare's "Always Use HTTPS" switch would redirect every miden.xyz site at once.
+`curl -sI http://support.miden.xyz/contact/` shows whether it is in place: with the rule, a 301
+whose `location` is `https://support.miden.xyz/contact/`; without it, a 200.

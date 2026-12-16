@@ -13,6 +13,11 @@ const URL_PATTERN = /https?:\/\/[^\s<>'")\]]+/g;
  * design and would read as a dead link.
  */
 const FORM_ENDPOINTS = new Set(['https://contact.miden.xyz/']);
+/*
+ * A pattern, not an address: a wildcard (`*`) or a placeholder (`${1}`), as in
+ * the Cloudflare Redirect Rule the README's Production deployment section gives.
+ */
+const WILDCARD_OR_PLACEHOLDER = /\*|\$\{/;
 const MAX_ATTEMPTS = 3;
 const CONCURRENCY = 8;
 
@@ -65,6 +70,7 @@ async function collectLinks() {
     const content = await readFile(file, 'utf8');
     for (const match of content.matchAll(URL_PATTERN)) {
       const value = cleanUrl(match[0]);
+      if (WILDCARD_OR_PLACEHOLDER.test(value)) continue;
       let url;
       try {
         url = new URL(value);

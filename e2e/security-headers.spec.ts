@@ -66,6 +66,7 @@ test('the document carries the declared security headers', async ({ page }) => {
   expect(Object.keys(home).sort()).toEqual([
     'content-security-policy',
     'referrer-policy',
+    'strict-transport-security',
     'x-content-type-options',
     'x-frame-options'
   ]);
@@ -84,6 +85,9 @@ test('the document carries the declared security headers', async ({ page }) => {
   expect(home['x-frame-options']).toBe('DENY');
   expect(home['x-content-type-options']).toBe('nosniff');
   expect(home['referrer-policy']).toBe('strict-origin-when-cross-origin');
+  // This hostname only: the zone holds every other miden.xyz site, so no
+  // includeSubDomains, and no preload, which would bind the whole domain.
+  expect(home['strict-transport-security']).toMatch(/^max-age=\d+$/);
 });
 
 // Cloudflare joins a header two matching rules set, and the browser enforces
