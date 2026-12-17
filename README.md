@@ -198,7 +198,9 @@ The Help Center is isolated in `src/help-center/`:
 - `navigation.ts` derives every rendered position from the category hierarchy. Nothing else may
   compute an index, a total, or a previous/next relationship.
 - `routing.ts` reads the URL: the hash picks the page, `?q=` carries a search and `?platform=` the
-  platform.
+  platform. An article's id is the part of its address that lasts. Move an article to any
+  subcategory and its old address still opens it, and the page corrects the address. Never change
+  the id of an article that has been published: `content.test.ts` lists every id.
 - `categories.ts` holds the category tree and `glossary.ts` the glossary entries. Articles live in
   `content/`; `content.ts` loads them and `markdown.ts` renders them.
 - `search.ts` matches article titles and text. `links.ts` holds every destination outside the Help

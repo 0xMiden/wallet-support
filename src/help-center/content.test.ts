@@ -200,6 +200,10 @@ describe('coverage', () => {
    * The totals, written down rather than derived, so adding a category or an
    * article is a decision this file has to be told about.
    */
+  it('keeps every article id, so the links to each article keep working', () => {
+    expect(helpCenterAllArticles.map(article => article.id)).toEqual(ARTICLE_IDS);
+  });
+
   it('spans 8 main categories, 10 subcategories and 105 articles', () => {
     const navigation = createHelpCenterNavigation(helpCenterMainCategories);
     expect(navigation.mainCategories).toHaveLength(8);
@@ -431,6 +435,120 @@ function withoutMigrationMarkup(body: string) {
     .replace(/\[([^\]]+)\]\(#[^)\s]+\)/g, '$1')
     .replace(/^!\[[^\]]*\]\(([^)\s]+)\)$/gm, '![]($1)');
 }
+
+/**
+ * Every article id, written down in file order. The id is the part of an
+ * address that lasts: an article can move to any subcategory and its old links
+ * still open it (routing.ts). Renaming or removing an id breaks every link to
+ * it, so that has to be a decision this list is told about.
+ */
+const ARTICLE_IDS: readonly string[] = [
+  'how-to-install-bread-wallet',
+  'how-do-i-create-a-bread-wallet',
+  'how-to-fund-your-bread-wallet',
+  'how-to-find-a-token-contract-address-in-bread-wallet',
+  'is-bread-wallet-available-on-mobile',
+  'what-are-the-supported-browsers-for-bread-wallet',
+  'what-is-delegate-proof-generation',
+  'can-i-recover-stolen-assets',
+  'how-do-i-restore-my-wallet-with-a-recovery-phrase',
+  'how-to-restore-the-wallet-using-an-encrypted-file',
+  'how-to-download-the-encrypted-file',
+  'how-do-i-keep-my-wallet-secure',
+  'what-should-i-do-if-i-lose-my-recovery-phrase',
+  'what-is-the-difference-between-a-recovery-phrase-and-an-encrypted-wallet-file',
+  'what-is-recall-height',
+  'what-is-a-private-account',
+  'what-is-a-public-note',
+  'what-is-a-private-note',
+  'what-is-guardian',
+  'my-transfer-shows-as-completed-but-the-token-never-arrived',
+  'my-token-is-stuck-on-consuming-receiver-address',
+  'send-stuck-in-the-sending-phase',
+  'why-is-my-token-taking-so-long-to-arrive',
+  'what-is-bread-wallet',
+  'why-should-i-pick-a-guardian-backed-account-over-a-more-private-one',
+  'what-are-the-three-keys-in-a-guardian-backed-account',
+  'what-is-the-emergency-key',
+  'what-is-the-everyday-key',
+  'what-is-the-guardian-key',
+  'can-guardian-move-my-funds-or-lock-me-out',
+  'how-do-i-switch-guardian-operators',
+  'what-can-other-people-see-about-my-account-on-the-blockchain',
+  'can-i-get-my-wallet-back-if-i-lose-my-device',
+  'what-does-guardian-back-up',
+  'how-does-recovery-work-with-guardian',
+  'can-i-send-funds-to-another-blockchain',
+  'what-is-the-difference-between-a-solver-route-and-a-canonical-bridge',
+  'can-i-swap-tokens-across-chains',
+  'can-i-earn-yield-in-bread',
+  'are-my-funds-private-while-they-earn',
+  'how-do-i-accept-a-pending-transfer',
+  'what-should-i-do-if-accepting-a-transfer-fails',
+  'what-do-i-need-before-i-can-use-earn',
+  'how-do-i-deposit-into-earn',
+  'how-do-i-check-my-earn-position',
+  'how-do-i-withdraw-from-earn',
+  'can-i-withdraw-part-of-my-position',
+  'what-does-it-cost-to-use-earn',
+  'what-should-i-do-if-an-earn-deposit-or-withdrawal-fails',
+  'do-i-keep-my-earn-position-if-i-restore-my-wallet',
+  'do-spending-limits-apply-to-earn-deposits',
+  'how-do-i-remove-my-recovery-phrase-from-my-device',
+  'how-do-i-view-my-recovery-phrase',
+  'how-do-i-reveal-my-keys-in-bread-wallet',
+  'how-do-i-rotate-my-everyday-key',
+  'how-do-i-set-a-spending-limit',
+  'how-do-i-manage-the-dapps-connected-to-my-wallet',
+  'how-do-i-save-a-contact-in-bread-wallet',
+  'what-is-the-partner-mainnet-deposit-limit',
+  'how-do-i-prepare-for-mainnet-and-check-my-network',
+  'do-i-need-developer-settings-to-use-bread',
+  'what-should-i-do-before-resetting-or-reinstalling-bread',
+  'what-should-i-check-if-a-bridge-deposit-or-withdrawal-is-delayed',
+  'how-do-i-send-feedback-or-report-a-problem',
+  'how-do-i-send-or-receive-tokens-on-miden',
+  'what-should-i-check-before-a-swap',
+  'how-do-i-use-explore-and-mini-apps',
+  'how-do-gamecoins-and-arcade-work',
+  'which-bridge-networks-and-tokens-can-i-use',
+  'what-should-i-do-if-guardian-cannot-connect',
+  'what-should-i-do-if-a-bridge-deposit-fails',
+  'how-do-i-send-funds-from-bread-to-another-blockchain',
+  'my-usdc-or-usdcx-bridge-transfer-has-not-arrived',
+  'what-happens-to-my-funds-if-an-earn-deposit-fails',
+  'why-cant-i-install-bread-on-my-device',
+  'why-is-bread-or-earn-unavailable-here',
+  'why-does-miden-bridge-show-a-different-balance',
+  'why-does-metamask-show-a-500-error-when-i-bridge',
+  'which-wallets-can-i-use-to-add-funds-to-bread',
+  'what-should-i-do-if-a-deposit-on-miden-bridge-fails',
+  'why-wont-my-wallet-connect',
+  'why-does-my-usdc-bridge-to-bread-show-failed',
+  'why-do-i-need-usdcx-for-network-fees',
+  'how-do-i-get-my-funds-back-from-a-stuck-bridge-in-transfer',
+  'how-do-i-recover-a-locked-deposit-on-miden-bridge',
+  'can-i-unlock-bread-with-a-passkey',
+  'how-do-i-change-when-bread-locks',
+  'why-dont-i-see-a-token-on-home',
+  'how-do-i-use-my-wallet-on-more-than-one-device',
+  'what-is-local-proving',
+  'how-do-i-switch-to-post-quantum-signing',
+  'what-is-the-minimum-amount-i-can-swap',
+  'why-did-my-swap-come-back-unfilled',
+  'why-is-my-swap-blocked-by-a-pending-transaction',
+  'why-is-swap-unavailable',
+  'how-long-does-a-swap-take',
+  'how-does-slippage-work-on-a-swap',
+  'what-fees-do-i-pay-on-a-swap',
+  'how-do-i-cancel-a-swap',
+  'why-does-my-swap-say-payout-stuck',
+  'why-cant-i-select-a-token-in-swap',
+  'how-do-i-move-funds-across-chains-with-near-intents',
+  'why-didnt-i-get-the-first-swap-badge',
+  'how-do-i-know-a-message-is-really-from-bread-support',
+  'how-do-i-swap-tokens-in-bread'
+];
 
 /** Written out by hand from the placement table: FAQ numbers, in reading order. */
 const FAQ_PLACEMENT: Readonly<Record<string, readonly number[]>> = {

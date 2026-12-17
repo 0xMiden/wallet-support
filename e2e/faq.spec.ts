@@ -101,6 +101,24 @@ test('the Swap card opens Swapping tokens, with every swap article', async ({ pa
   ]);
 });
 
+test('an address from before an article moved opens it, and the address is corrected', async ({ page }) => {
+  const title = 'What should I check before a Swap?';
+  // A bookmark from before 66 moved to Swap opens the article, on arrival.
+  await page.goto('/?platform=mobile#moving-across-chains/what-should-i-check-before-a-swap');
+  await expect(page.locator(TITLE)).toHaveText(title);
+  await expect(page).toHaveURL(/\?platform=mobile#swapping-tokens\/what-should-i-check-before-a-swap$/);
+  await expect(page.locator('a[href="#swapping-tokens"][aria-current]')).toHaveCount(1);
+
+  // Followed from another page, it does the same, and Back still leads back.
+  await page.goto('/?platform=mobile#earn');
+  await page.evaluate(() => { window.location.hash = '#moving-across-chains/what-should-i-check-before-a-swap'; });
+  await expect(page.locator(TITLE)).toHaveText(title);
+  await expect(page).toHaveURL(/\?platform=mobile#swapping-tokens\/what-should-i-check-before-a-swap$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\?platform=mobile#earn$/);
+  await expect(page.locator(TITLE)).toHaveText('Earning yield');
+});
+
 test('each Swap warning leads to its own FAQ and Contact Support', async ({ page }) => {
   const pendingTitle = 'Why is my swap blocked by a pending transaction?';
   await page.goto(`/?q=${encodeURIComponent('Wait for your pending transaction to finish before swapping.')}`);
