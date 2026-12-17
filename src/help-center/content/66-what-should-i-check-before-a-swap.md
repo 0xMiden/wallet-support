@@ -1,32 +1,27 @@
 ---
 id: what-should-i-check-before-a-swap
 title: What should I check before a Swap?
-mainCategory: cross-chain
-subcategory: moving-across-chains
+mainCategory: swap
+subcategory: swapping-tokens
 platforms: [extension-desktop, mobile]
 ---
 
 Swap trades one token for another inside Miden. On Partner Mainnet you can swap these pairs, in either direction:
 
-- ETH and USDT
-- WBTC and USDT
-- Wrapped SOL and USDT
 - USDCX and USDT
-- ETH and USDCX
-- WBTC and USDCX
-- Wrapped SOL and USDCX
+- ETH, WBTC, Wrapped SOL, NEAR, PAXG or WBNB, each with USDT or USDCX
 
-Wrapped SOL can appear as **SOL** in the token picker. WBNB and PYUSD can't be swapped yet. The token picker shows the current pairs. Swap prices come from [Forkchoice](https://forkchoice.xyz/).
+Wrapped SOL can appear as **SOL** in the token picker. The token picker shows the current pairs. Swap prices come from [Forkchoice](https://forkchoice.xyz/). For the steps, see [*How do I swap tokens in Bread?*](#swapping-tokens/how-do-i-swap-tokens-in-bread)
 
 Swap only works within Miden. To move tokens to or from another blockchain, see [*Which bridge networks and tokens can I use?*](#moving-across-chains/which-bridge-networks-and-tokens-can-i-use)
 
 **Before you confirm**
 
-After you choose **Review Swap**, check **You Send**, **You Receive**, **Rate**, **Slippage** and **Max network fee**. Slippage is how far below the current rate your order may fill. The network fee is paid in USDCX, so keep some in your wallet.
+After you choose **Review Swap**, check the heading, which shows what you pay and about how much you receive. Then check **Order type**, **Rate**, **Fill**, **Max network fee** and **Slippage**. **Private** is the default order type, which Bread describes as **Only you and the solver see this order**. For **Public**, it says **Anyone can see this order on chain**. Slippage is how far below the current rate your order may fill. The network fee is paid in USDCX, so keep some in your wallet.
 
 **How a swap fills**
 
-A swap is an order. If there isn't enough liquidity at the current price, Bread warns you that only part of it may fill right away. The rest waits until the time you set in **Cancel if not filled within**. Anything still unfilled then comes back to you, and until then that amount stays reserved for the order.
+A swap is an order. If there isn't enough liquidity at the current price, Bread warns you that only part of it may fill right away. The rest waits until the time you set in **Cancel if not filled within**. With **Auto accept** on, which is the default, anything still unfilled then comes back to you the next time Bread is open and unlocked. Until then, that amount stays reserved for the order. **Auto accept** is the switch below **Cancel if not filled within**. It's a different setting from **Auto-accept USDCX transfers**.
 
 You can follow the order in **Activity** and stop it there with **Cancel swap**.
 

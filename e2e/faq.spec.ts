@@ -29,10 +29,10 @@ test('the Crosschain and Earn cards each open their own subcategory, and the sid
     'What is the difference between the Fast and Slow routes?',
     'Can I swap tokens across chains?',
     'What is the Partner Mainnet deposit limit?',
-    'What should I check before a Swap?',
     'Which bridge networks and tokens can I use?',
     'How do I send funds from Bread to another blockchain?',
-    'Which wallets can I use to add funds to Bread from another blockchain?'
+    'Which wallets can I use to add funds to Bread from another blockchain?',
+    'How do I move funds across chains with NEAR Intents?'
   ]);
 
   // Earn is a group of its own, so its row is reached through its heading. A
@@ -76,6 +76,49 @@ test('Activity and transaction status still routes, with its FAQ articles after 
     'How do I accept a pending transfer?',
     'What is local proving?'
   ]);
+});
+
+test('the Swap card opens Swapping tokens, with every swap article', async ({ page }) => {
+  await page.goto('/');
+  await homeCard(page, 'Swap').click();
+
+  await expect(page).toHaveURL(/#swapping-tokens$/);
+  await expect(page.locator(TITLE)).toHaveText('Swapping tokens');
+  await expect(page.locator('.help-center-card-link')).toHaveText([
+    'What should I check before a Swap?',
+    'What is the minimum amount I can swap?',
+    'Why did my swap come back unfilled?',
+    'Why is my swap blocked by a pending transaction?',
+    'Why is Swap unavailable?',
+    'How long does a swap take?',
+    'How does slippage work on a swap?',
+    'What fees do I pay on a swap?',
+    'How do I cancel a swap?',
+    'Why does my swap say Payout stuck?',
+    "Why can't I select a token in Swap?",
+    "Why didn't I get the First Swap badge?",
+    'How do I swap tokens in Bread?'
+  ]);
+});
+
+test('each Swap warning leads to its own FAQ and Contact Support', async ({ page }) => {
+  const pendingTitle = 'Why is my swap blocked by a pending transaction?';
+  await page.goto(`/?q=${encodeURIComponent('Wait for your pending transaction to finish before swapping.')}`);
+  await page.getByRole('link', { name: pendingTitle, exact: true }).click();
+  await expect(page).toHaveURL(/#swapping-tokens\/why-is-my-swap-blocked-by-a-pending-transaction$/);
+  await expect(page.locator(TITLE)).toHaveText(pendingTitle);
+  await expect(page.locator(BODY)).toContainText('Wait for your pending transaction to finish before swapping');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const payoutTitle = 'Why does my swap say Payout stuck?';
+  await page.goto('/?platform=mobile&q=Payout%20stuck');
+  await page.getByRole('link', { name: payoutTitle, exact: true }).click();
+  await expect(page).toHaveURL(/\?platform=mobile#swapping-tokens\/why-does-my-swap-say-payout-stuck$/);
+  await expect(page.locator(TITLE)).toHaveText(payoutTitle);
+  await expect(page.locator(BODY)).toContainText('Retry payout');
+  await page.locator(BODY).getByRole('link', { name: 'Contact Support' }).first().click();
+  await expect(page).toHaveURL(/\/contact$/);
+  await expect(page.getByRole('heading', { name: 'Send us your concerns or feedback' })).toBeVisible();
 });
 
 for (const { route, alt } of [

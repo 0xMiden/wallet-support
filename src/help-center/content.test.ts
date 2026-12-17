@@ -137,8 +137,8 @@ describe('parsing an article', () => {
     expect(() => parseArticle(stray, 'stray.md')).toThrow(/body text before its first platform marker/);
   });
 
-  it('loads a set of articles in a stable order', () => {
-    const articles = loadArticles({ './content/b.md': SHARED, './content/a.md': VARIANT });
+  it('loads articles in numeric filename order when the prefix reaches three digits', () => {
+    const articles = loadArticles({ './content/100-shared.md': SHARED, './content/99-variant.md': VARIANT });
     expect(articles.map(article => article.id)).toEqual(['how-to-install', 'what-is-guardian']);
   });
 });
@@ -200,11 +200,11 @@ describe('coverage', () => {
    * The totals, written down rather than derived, so adding a category or an
    * article is a decision this file has to be told about.
    */
-  it('spans 7 main categories, 9 subcategories and 91 articles', () => {
+  it('spans 8 main categories, 10 subcategories and 105 articles', () => {
     const navigation = createHelpCenterNavigation(helpCenterMainCategories);
-    expect(navigation.mainCategories).toHaveLength(7);
-    expect(navigation.categories).toHaveLength(9);
-    expect(helpCenterAllArticles).toHaveLength(91);
+    expect(navigation.mainCategories).toHaveLength(8);
+    expect(navigation.categories).toHaveLength(10);
+    expect(helpCenterAllArticles).toHaveLength(105);
   });
 
   it('resolves every article to exactly one position, through navigation.ts', () => {
@@ -234,16 +234,19 @@ describe('coverage', () => {
       taken.set(position, article.id);
     }
 
-    expect(taken.size).toBe(91);
+    expect(taken.size).toBe(105);
   });
 
   it('keeps Activity and transaction status in the hierarchy, with its FAQ articles after the first', () => {
-    // It holds the article filed before the FAQ, then FAQ 18 (2026-09-23) and FAQ 67 (2026-12-02).
     const navigation = createHelpCenterNavigation(helpCenterMainCategories);
     expect(navigation.has('activity-and-transaction-status')).toBe(true);
     expect(
       articlesInSubcategory(helpCenterAllArticles, 'activity-and-transaction-status').map(article => article.id)
-    ).toEqual(['what-is-delegate-proof-generation', 'how-do-i-accept-a-pending-transfer', 'what-is-local-proving']);
+    ).toEqual([
+      'what-is-delegate-proof-generation',
+      'how-do-i-accept-a-pending-transfer',
+      'what-is-local-proving'
+    ]);
   });
 });
 
@@ -411,7 +414,7 @@ describe('article sources', () => {
     }
 
     expect(helpCenterAllArticles.filter(article => pages.has(article.title))).toHaveLength(23);
-    expect(helpCenterAllArticles.filter(article => FAQ_TITLES.has(article.title))).toHaveLength(68);
+    expect(helpCenterAllArticles.filter(article => FAQ_TITLES.has(article.title))).toHaveLength(82);
   });
 });
 
@@ -436,10 +439,11 @@ const FAQ_PLACEMENT: Readonly<Record<string, readonly number[]>> = {
   'sending-receiving-and-claiming': [35, 42],
   'public-and-private-transactions': [9],
   'guardian-protection': [2, 3, 4, 5, 6, 7, 8, 32, 68],
-  'moving-across-chains': [13, 14, 15, 36, 43, 46, 49, 56],
+  'moving-across-chains': [13, 14, 15, 36, 46, 49, 56, 79],
   earn: [16, 17, 20, 21, 22, 23, 24, 25, 26, 27, 28, 51],
   'activity-and-transaction-status': [18, 67],
-  'common-issues-and-support': [19, 40, 41, 47, 48, 50, 53, 54, 55, 57, 58, 59, 60, 61, 62, 65]
+  'common-issues-and-support': [19, 40, 41, 47, 48, 50, 53, 54, 55, 57, 58, 59, 60, 61, 62, 65, 81],
+  'swapping-tokens': [43, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 80, 82]
 };
 
 /** Alt text for each image, taken from the heading drawn inside it. */
@@ -536,8 +540,8 @@ describe('fidelity to the FAQ', () => {
     return article;
   };
 
-  it('reads fifty-six articles, numbered in order, that agree with the placement table', () => {
-    expect(FAQ.entries.map(entry => entry.number)).toEqual(Array.from({ length: 68 }, (_, index) => index + 1));
+  it('reads 82 FAQ articles, numbered in order, that agree with the placement table', () => {
+    expect(FAQ.entries.map(entry => entry.number)).toEqual(Array.from({ length: 82 }, (_, index) => index + 1));
     expect(FAQ.placement).toEqual(
       FAQ.entries.map(({ number, title, mainCategory, subcategory }) => ({ number, title, mainCategory, subcategory }))
     );
@@ -622,6 +626,7 @@ describe('fidelity to the FAQ', () => {
     }
 
     expect(articlesInSubcategory(helpCenterAllArticles, 'moving-across-chains')).toHaveLength(8);
+    expect(articlesInSubcategory(helpCenterAllArticles, 'swapping-tokens')).toHaveLength(13);
     expect(articlesInSubcategory(helpCenterAllArticles, 'earn')).toHaveLength(12);
   });
 
@@ -970,13 +975,13 @@ describe('fidelity to the FAQ', () => {
  */
 describe('the migrated article set', () => {
   it('carries every article in the approved mapping', () => {
-    expect(helpCenterAllArticles).toHaveLength(91);
-    expect(helpCenterAllArticles.filter(a => a.platforms.includes('extension-desktop'))).toHaveLength(91);
-    expect(helpCenterAllArticles.filter(a => a.platforms.includes('mobile'))).toHaveLength(81);
+    expect(helpCenterAllArticles).toHaveLength(105);
+    expect(helpCenterAllArticles.filter(a => a.platforms.includes('extension-desktop'))).toHaveLength(105);
+    expect(helpCenterAllArticles.filter(a => a.platforms.includes('mobile'))).toHaveLength(95);
   });
 
   it('publishes every article except the ones held back', () => {
-    expect(helpCenterArticles).toHaveLength(88);
+    expect(helpCenterArticles).toHaveLength(102);
     const published = helpCenterArticles.map(article => article.id);
     expect(published).not.toContain('how-to-restore-the-wallet-using-an-encrypted-file');
     expect(published).not.toContain('how-to-download-the-encrypted-file');

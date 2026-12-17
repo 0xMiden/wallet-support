@@ -20,7 +20,7 @@ On Mainnet, only **LambdaClass** and **Para** support it right now. If your Guar
 **Steps**
 
 1. Select **Profile** (the person icon), then select **Cryptography** under **Security**.
-2. Select **Switch signature scheme**. Next to it, Bread shows the scheme your keys use now, **ECDSA** or **Falcon**.
+2. **Cryptography** shows the scheme your keys use now, **ECDSA** or **Falcon**. Select **Switch signature scheme**.
 
    ![Bread's Cryptography page, with Switch signature scheme reading ECDSA](E83-pq-cryptography.png)
 

@@ -111,7 +111,7 @@ export function parseArticle(source: string, origin: string): HelpCenterArticle 
 
 export function loadArticles(modules: Readonly<Record<string, string>>): readonly HelpCenterArticle[] {
   return Object.keys(modules)
-    .sort()
+    .sort(new Intl.Collator('en', { numeric: true }).compare)
     .map(path => parseArticle(modules[path] as string, path));
 }
 

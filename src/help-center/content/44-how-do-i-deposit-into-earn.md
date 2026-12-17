@@ -26,7 +26,7 @@ Depositing spends USDCx from your Miden balance. The supported route supplies na
 
    ![Bread Wallet's Deposit Amount page, with an amount entered](E37-earn-deposit-amount.png)
 
-4. Check the **Deposit Amount**, market, **Route**, **Estimated time** and **Max network fee**. Select **Open position** only when the details are correct and the action is available.
+4. Check the **Deposit Amount**, market, **You receive**, **Minimum received**, **Route fee**, **Route**, **Estimated time** and **Max network fee**. Select **Open position** only when the details are correct and the action is available. If Bread then says the quote changed, nothing was sent. Check the new amounts and select **Open position** again.
 
    ![Bread Wallet's deposit review, with the Open position button](E38-earn-deposit-review.png)
 

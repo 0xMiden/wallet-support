@@ -5,7 +5,7 @@ test('the topic directory stays in reading order and adapts without orphaned nar
     await page.setViewportSize({width,height:900});
     await page.goto('/');
     const rows = page.locator('.help-home-card');
-    await expect(rows).toHaveCount(7);
+    await expect(rows).toHaveCount(8);
     const boxes = await rows.evaluateAll(rows => rows.map(row => { const r=row.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width}; }));
     expect(boxes.filter(box => Math.abs(box.y - boxes[0]!.y) <= 1)).toHaveLength(columns);
     for (let i=columns;i<boxes.length;i++) {

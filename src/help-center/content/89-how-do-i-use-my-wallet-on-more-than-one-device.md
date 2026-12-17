@@ -6,7 +6,7 @@ subcategory: security-and-recovery
 platforms: [extension-desktop, mobile]
 ---
 
-On a Guardian-backed account, you can use Bread on more than one device. Each device has its own everyday key. You can see and remove devices in **Profile** › **Security** › **Devices**.
+On a Guardian-backed account, you can use Bread on more than one device. Each device has its own everyday key. You can see and remove devices in **Profile** (the person icon) › **Security** › **Devices**.
 
 **Add a device**
 

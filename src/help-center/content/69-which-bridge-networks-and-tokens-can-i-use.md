@@ -44,7 +44,7 @@ USDC sent through this route arrives in Bread as USDCX. If a Fast transfer gets 
 
 **NEAR Intents**
 
-In **Send**, Bread labels this route **NEAR Intents**. In **Receive**, it's the **Near Intents** tab. Availability depends on your region, so the route may not appear for you.
+In **Send**, Bread labels this route **NEAR Intents**. To deposit with it, open **Receive**, select **Cross-chain**, then **Deposit from another chain**. Availability depends on your region, so the route may not appear for you.
 
 **Before you move funds**
 
