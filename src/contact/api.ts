@@ -24,7 +24,8 @@ export const FIELD_LABELS: Readonly<Record<string, string>> = {
   version: 'App version',
   network: 'Network',
   screenshot: 'Screenshot or video',
-  email: 'Email'
+  email: 'Email',
+  telegram: 'Telegram handle'
 };
 
 /** Sentences shown above the form when a report is not sent. */
