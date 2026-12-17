@@ -22,11 +22,11 @@ On Mainnet, only **LambdaClass** and **Para** support it right now. If your Guar
 1. Select **Profile** (the person icon), then select **Cryptography** under **Security**.
 2. **Cryptography** shows the scheme your keys use now, **ECDSA** or **Falcon**. Select **Switch signature scheme**.
 
-   ![Bread's Cryptography page, with Switch signature scheme reading ECDSA](E83-pq-cryptography.png)
+   ![Bread's Cryptography page, showing ECDSA under Signature scheme, with the Switch signature scheme button at the bottom](E83-pq-cryptography.png)
 
 3. Choose **Falcon**, marked **Post-quantum signing**, then select **Review switch**.
 
-   ![Bread's Switch signature scheme page, with Falcon selected, marked Post-quantum signing, and the Review switch button](E84-pq-choose-scheme.png)
+   ![Bread's Signature scheme page, with Falcon selected, marked Post-quantum signing, and the Review switch button](E84-pq-choose-scheme.png)
 
 4. On **Switch to Falcon**, check that **Everyday key** and **Recovery key** read **Falcon**, and that **Guardian acknowledgement** reads **ECDSA**. **Recovery key** is your emergency key. Check the **Maximum network fee**, then select **Confirm switch**.
 

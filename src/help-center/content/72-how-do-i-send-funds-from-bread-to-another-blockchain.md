@@ -33,11 +33,11 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
 1. Tap **Send**. Under **Send to**, paste your MetaMask address, or pick it from **Recent** or **Address Book**.
 
-   ![Bread's Send to page, with Paste, Address Book, Scan QR code and the Recent list](M15-send-out-send-to.png)
+   ![Bread's Send to page, with Paste, Address Book, the QR code button and the Recent list](M15-send-out-send-to.png)
 
-2. Under **Network**, which reads **Select network** until you choose one, tap it and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. The list also shows **Polygon** and **Robinhood Chain**, which Circle's route doesn't serve. Then tap **Continue**.
+2. Tap the network button under the address, which reads **Select network** until you choose one, and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. The list also shows **Polygon** and **Robinhood Chain**, which Circle's route doesn't serve. Then tap **Continue**.
 
-   ![Bread's Send to page, with a saved MetaMask contact and Network set to Ethereum](M15a-send-out-network.png)
+   ![Bread's Send to page, with a saved MetaMask contact and Ethereum chosen as the network](M15a-send-out-network.png)
 
    ![Bread's Select network list, with Ethereum, Base, Arbitrum One, Arc, Polygon and Robinhood Chain](M15b-send-out-select-network.png)
 
