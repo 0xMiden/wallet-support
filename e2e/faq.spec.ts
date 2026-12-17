@@ -96,7 +96,6 @@ test('the Swap card opens Swapping tokens, with every swap article', async ({ pa
     'How do I cancel a swap?',
     'Why does my swap say Payout stuck?',
     "Why can't I select a token in Swap?",
-    "Why didn't I get the First Swap badge?",
     'How do I swap tokens in Bread?'
   ]);
 });

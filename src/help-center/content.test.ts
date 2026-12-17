@@ -204,11 +204,11 @@ describe('coverage', () => {
     expect(helpCenterAllArticles.map(article => article.id)).toEqual(ARTICLE_IDS);
   });
 
-  it('spans 8 main categories, 10 subcategories and 105 articles', () => {
+  it('spans 8 main categories, 10 subcategories and 104 articles', () => {
     const navigation = createHelpCenterNavigation(helpCenterMainCategories);
     expect(navigation.mainCategories).toHaveLength(8);
     expect(navigation.categories).toHaveLength(10);
-    expect(helpCenterAllArticles).toHaveLength(105);
+    expect(helpCenterAllArticles).toHaveLength(104);
   });
 
   it('resolves every article to exactly one position, through navigation.ts', () => {
@@ -238,7 +238,7 @@ describe('coverage', () => {
       taken.set(position, article.id);
     }
 
-    expect(taken.size).toBe(105);
+    expect(taken.size).toBe(104);
   });
 
   it('keeps Activity and transaction status in the hierarchy, with its FAQ articles after the first', () => {
@@ -418,7 +418,7 @@ describe('article sources', () => {
     }
 
     expect(helpCenterAllArticles.filter(article => pages.has(article.title))).toHaveLength(23);
-    expect(helpCenterAllArticles.filter(article => FAQ_TITLES.has(article.title))).toHaveLength(82);
+    expect(helpCenterAllArticles.filter(article => FAQ_TITLES.has(article.title))).toHaveLength(81);
   });
 });
 
@@ -545,7 +545,6 @@ const ARTICLE_IDS: readonly string[] = [
   'why-does-my-swap-say-payout-stuck',
   'why-cant-i-select-a-token-in-swap',
   'how-do-i-move-funds-across-chains-with-near-intents',
-  'why-didnt-i-get-the-first-swap-badge',
   'how-do-i-know-a-message-is-really-from-bread-support',
   'how-do-i-swap-tokens-in-bread'
 ];
@@ -560,8 +559,8 @@ const FAQ_PLACEMENT: Readonly<Record<string, readonly number[]>> = {
   'moving-across-chains': [13, 14, 15, 36, 46, 49, 56, 79],
   earn: [16, 17, 20, 21, 22, 23, 24, 25, 26, 27, 28, 51],
   'activity-and-transaction-status': [18, 67],
-  'common-issues-and-support': [19, 40, 41, 47, 48, 50, 53, 54, 55, 57, 58, 59, 60, 61, 62, 65, 81],
-  'swapping-tokens': [43, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 80, 82]
+  'common-issues-and-support': [19, 40, 41, 47, 48, 50, 53, 54, 55, 57, 58, 59, 60, 61, 62, 65, 80],
+  'swapping-tokens': [43, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 81]
 };
 
 /** Alt text for each image, taken from the heading drawn inside it. */
@@ -658,8 +657,8 @@ describe('fidelity to the FAQ', () => {
     return article;
   };
 
-  it('reads 82 FAQ articles, numbered in order, that agree with the placement table', () => {
-    expect(FAQ.entries.map(entry => entry.number)).toEqual(Array.from({ length: 82 }, (_, index) => index + 1));
+  it('reads 81 FAQ articles, numbered in order, that agree with the placement table', () => {
+    expect(FAQ.entries.map(entry => entry.number)).toEqual(Array.from({ length: 81 }, (_, index) => index + 1));
     expect(FAQ.placement).toEqual(
       FAQ.entries.map(({ number, title, mainCategory, subcategory }) => ({ number, title, mainCategory, subcategory }))
     );
@@ -744,7 +743,7 @@ describe('fidelity to the FAQ', () => {
     }
 
     expect(articlesInSubcategory(helpCenterAllArticles, 'moving-across-chains')).toHaveLength(8);
-    expect(articlesInSubcategory(helpCenterAllArticles, 'swapping-tokens')).toHaveLength(13);
+    expect(articlesInSubcategory(helpCenterAllArticles, 'swapping-tokens')).toHaveLength(12);
     expect(articlesInSubcategory(helpCenterAllArticles, 'earn')).toHaveLength(12);
   });
 
@@ -1093,13 +1092,13 @@ describe('fidelity to the FAQ', () => {
  */
 describe('the migrated article set', () => {
   it('carries every article in the approved mapping', () => {
-    expect(helpCenterAllArticles).toHaveLength(105);
-    expect(helpCenterAllArticles.filter(a => a.platforms.includes('extension-desktop'))).toHaveLength(105);
-    expect(helpCenterAllArticles.filter(a => a.platforms.includes('mobile'))).toHaveLength(95);
+    expect(helpCenterAllArticles).toHaveLength(104);
+    expect(helpCenterAllArticles.filter(a => a.platforms.includes('extension-desktop'))).toHaveLength(104);
+    expect(helpCenterAllArticles.filter(a => a.platforms.includes('mobile'))).toHaveLength(94);
   });
 
   it('publishes every article except the ones held back', () => {
-    expect(helpCenterArticles).toHaveLength(102);
+    expect(helpCenterArticles).toHaveLength(101);
     const published = helpCenterArticles.map(article => article.id);
     expect(published).not.toContain('how-to-restore-the-wallet-using-an-encrypted-file');
     expect(published).not.toContain('how-to-download-the-encrypted-file');

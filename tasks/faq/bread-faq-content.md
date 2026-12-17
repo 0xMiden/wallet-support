@@ -85,9 +85,8 @@ Revised for Brian's 2026-10-23 launch support audit. Sixty-six articles. Existin
 | 77 | Why does my swap say Payout stuck? | Swap | Swapping tokens |
 | 78 | Why can't I select a token in Swap? | Swap | Swapping tokens |
 | 79 | How do I move funds across chains with NEAR Intents? | Crosschain | Moving across chains |
-| 80 | Why didn't I get the First Swap badge? | Swap | Swapping tokens |
-| 81 | How do I know a message is really from Bread support? | Troubleshooting | Common issues |
-| 82 | How do I swap tokens in Bread? | Swap | Swapping tokens |
+| 80 | How do I know a message is really from Bread support? | Troubleshooting | Common issues |
+| 81 | How do I swap tokens in Bread? | Swap | Swapping tokens |
 
 ## Articles
 
@@ -1619,14 +1618,7 @@ On Mainnet, you can move funds between Miden and another blockchain with NEAR In
 
 Check the quoted amount and destination before confirming. If Bread says the amount is too small, or that there isn't enough liquidity for it, change the amount. When you send, if Bread says the quote changed or expired, review the new quote, then confirm again. If you're already waiting, check the transfer in **Activity** before trying again. A deposit shows **Waiting for deposit** until your funds reach its address. If the address expires first, it shows **Expired**: start a new deposit to get a new address. A refunded transfer shows **Failed**. If a transfer is refunded, a send from Bread goes back to your Miden account, and a deposit into Bread goes back to the **Refund address** you entered. See *What should I check if a bridge deposit or withdrawal is delayed?*.
 
-### 80. Why didn't I get the First Swap badge?
-Category: Swap › Swapping tokens
-
-The **First Swap** badge requires a completed Mainnet swap with spendable output. Open the swap in **Activity** and check that the payout was accepted. An unfilled order that returned your original tokens doesn't count. If you're still waiting for the payout, see *Why does my swap say Payout stuck?*.
-
-If you restored Bread on another device, open **Profile** › **My badges** so Bread can check your Mainnet activity. If the output is spendable and the badge is still missing, use [Contact Support](/contact) with the swap's **Transaction ID**.
-
-### 81. How do I know a message is really from Bread support?
+### 80. How do I know a message is really from Bread support?
 Category: Troubleshooting › Common issues
 
 Scammers pretend to be Bread support to get your recovery phrase or your funds. Is this email really from Bread? Check before you reply, click a link or send anything.
@@ -1653,7 +1645,7 @@ Report impersonation through our [contact form](/contact). Choose **General** un
 
 You can add a screenshot of the messages, but first check that it doesn't show your recovery phrase or keys.
 
-### 82. How do I swap tokens in Bread?
+### 81. How do I swap tokens in Bread?
 Category: Swap › Swapping tokens
 
 Swap trades one token for another inside Miden. You need at least $1 worth of a token to swap, and some USDCX for the Miden network fee, even if you're paying with a different token. See *What is the minimum amount I can swap?*
