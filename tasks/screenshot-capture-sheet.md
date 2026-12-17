@@ -50,7 +50,7 @@ given screenshot came from, and "the store release" stops meaning anything as so
 | FAQ 91, post-quantum signing | **1.19.1** | done, 2026-12-08, Extension side panel; four new, E83 to E86, see *Post-quantum signing, FAQ 91* below |
 | Extension, 1.19.1 update | **1.19.1** | done, 2026-12-08, automated on mainnet, Miden Bridge with real funds; see *Extension update to 1.19.1* below. MetaMask side-panel retakes (E66b, E67b, E67c) and E80 the same day; E67, E69b, E70 and E82 placed once their captions were approved (u191-03e, u191-72e, u191-72g, u191-85a) |
 | Extension, 1.19.5 update | **1.19.5** | partly done, 2026-12-17, automated on mainnet; twelve retaken, see *Extension update to 1.19.5* below. E35 not yet retaken |
-| Mobile, 1.19.5 update | **1.19.5** | partly done, 2026-12-17, on Android over adb; M05, M15, M15a and M15b retaken, see *Mobile update to 1.19.5* below. M17a not yet retaken |
+| Mobile, 1.19.5 update | **1.19.5** | partly done, 2026-12-17, on Android over adb; M05, M15, M15a and M15b retaken, see *Mobile update to 1.19.5* below. M17a kept from 1.19.1 for now (Ivan) |
 
 1.16.1 is what Settings reports in the build being captured. It supersedes the 1.16.0 this sheet carried,
 which came from the store listing — the installed build is the authority, not the listing.
@@ -68,7 +68,10 @@ Ivan said the phone shows the same screens as the iPhone (2026-12-17). File name
   its icon (`SelectRecipient.tsx` at v1.19.5), so step 2 and the M15 and M15a captions changed with cards
   act-s72c, act-s72d and act-s72e (approved by Ivan, 2026-12-17). M15b's caption still matches.
 - M17a not retaken: the phone's Activity has no withdrawal marked **Confirmed** (both of its **Burn USDCx**
-  entries read **Payout delayed**), and 0xMiden/wallet#2576 is still open. It needs Ivan's iPhone, as on 1.19.1.
+  entries read **Payout delayed**), and 0xMiden/wallet#2576 is still open. Ivan's iPhone still showed the
+  pre-1.19.5 Transaction page, with the detail rows in outlined boxes (`DetailSection.tsx`: outline at v1.19.4,
+  plain at v1.19.5), so Ivan kept the 1.19.1 M17a for now (2026-12-17). Its caption still holds. Retake it on
+  the iPhone once Bread there is on 1.19.5: the 3 Dec 2026 5 USDCX withdrawal, **Confirmed**, sent as a file.
 
 ## Extension update to 1.19.5 (2026-12-17)
 
