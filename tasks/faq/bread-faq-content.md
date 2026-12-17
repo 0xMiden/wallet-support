@@ -408,7 +408,7 @@ You need spendable **USDCx** in your Miden wallet to fund an Earn deposit. The e
 
 - Check **Activity** for incoming transfers that still need acceptance. Eligible USDCx transfers can be accepted automatically when **Auto-accept USDCX transfers** is on in **General** settings. Other transfers may need **Accept Transfer**. See *How do I accept a pending transfer?*
 - Keep a reserve for the network fee shown by Bread. On Mainnet, your USDCx balance must cover both the deposit and the displayed network fee; do not enter your entire balance without checking the fee reserve.
-- Check the exact account, network and supported market before requesting a quote. Testnet assets cannot fund a Mainnet position.
+- Check the exact account, network and supported market before requesting a quote.
 
 To make a deposit, see *How do I deposit into Earn?*
 
@@ -557,7 +557,7 @@ For a supported position on the same network, recovery uses your recovery phrase
 
 Your Earn position belongs to your account, not to a device. When you recover on another device, **Add this device** keeps your other devices working, and **Make this device the main one** removes them. Either way, the position stays with the account.
 
-Recovery does not move a Testnet position to Mainnet. Developer-created accounts without Guardian require a separate recovery plan.
+Developer-created accounts without Guardian require a separate recovery plan.
 
 To restore, see *How do I restore my wallet with a recovery phrase?*
 
@@ -745,7 +745,7 @@ The **Address Book** saves addresses under a name, so you can send to a person w
    ![Bread Wallet's Address Book page, with the New contact button](E61-address-book.png)
 
 2. Select **New contact**.
-3. Enter the **Address**, then a **Name**. Use the full Miden address supplied for the correct network. You can also save an Ethereum (0x) address with its network, for sending to another chain. Do not reuse a Testnet address for Mainnet.
+3. Enter the **Address**, then a **Name**. Use the full Miden address supplied for the correct network. You can also save an Ethereum (0x) address with its network, for sending to another chain.
 
    ![Bread Wallet's New contact page, with the Address and Name fields](E62-new-contact.png)
 
@@ -853,7 +853,7 @@ If your installed version offers **Profile** (the person icon) → **Security** 
 
 Restoring Guardian account state from a file does not by itself complete recovery. Replacing the everyday key can still need the Guardian operator; a compatible, previously saved everyday key pair can be another supported path in versions that offer it. Do not assume a file alone or an older snapshot guarantees recovery. If the operator is unavailable or you are unsure which backups you have, keep the working installation and contact [support](/feedback) before resetting.
 
-Resetting does not cancel a transaction already submitted to a network and does not move Testnet assets to Mainnet. See *How do I restore my wallet with a recovery phrase?*
+Resetting does not cancel a transaction already submitted to a network. See *How do I restore my wallet with a recovery phrase?*
 
 ### 40. What should I check if a bridge deposit or withdrawal is delayed?
 Category: Troubleshooting › Common issues
@@ -1020,7 +1020,7 @@ If Bread reports a Guardian connection or authentication error, such as 401, kee
 If your old device was lost or stolen, choose **Make this device the main one** when you recover, so that device can no longer sign for your account. When you recover with your recovery phrase on another device, Bread asks how this device should join your wallet. **Add this device** keeps your other devices working, so you can use the account on both. **Make this device the main one** removes every other device. Either way, this device gets its own everyday key, and a small network fee is paid from the account. A removed device shows **Another device holds this account**. If it still holds the recovery phrase, it can take the account back with **Make this device the main one**, which removes the other devices in turn. If you have already recovered elsewhere, continue on the device where recovery completed instead of repeatedly recovering back and forth.
 
 1. Check your internet connection and update through the official store. If the wallet is still syncing or rotating an everyday key after recovery, let that operation finish before starting another one.
-2. Confirm that the wallet is on the network used by the original account. Mainnet and Testnet have different account state. Do not replace RPC or Guardian endpoints with addresses supplied by strangers.
+2. Confirm that the wallet is on the network used by the original account. Do not replace RPC or Guardian endpoints with addresses supplied by strangers.
 3. If the error continues, record the exact message, the time it occurred, your platform, wallet version, network and the Guardian name shown by the wallet. Keep recovery information and signing keys out of the report.
 4. Contact [support](/feedback) before resetting, reinstalling or trying repeated recovery attempts. Keep any working installation while the issue is investigated.
 
