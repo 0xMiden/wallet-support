@@ -12,6 +12,8 @@ The support redesign uses artwork and font binaries from `0xMiden/wallet` main
 - `wallet-icons/`: geometry from `src/app/icons/v2`. For the download, key and
   settings SVGs, the root fill is `currentColor` instead of `none` so the paths
   render when used as CSS masks; the wallet's icon renderer supplies that fill.
+  `convert.svg`, the Swap glyph, is unchanged from `src/app/icons/v2/convert.svg`
+  at wallet tag `v1.19.5`: its strokes are already `currentColor`.
 
 Inter and Nunito are distributed under the SIL Open Font License 1.1. Their
 licenses are included in the fonts directory. Assets load from the support

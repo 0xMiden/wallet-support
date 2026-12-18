@@ -20,6 +20,8 @@ const lookups: HelpCenterRouteLookups = {
   hasCategory: categoryId => ['setup-and-basic-use', 'guardian-protection'].includes(categoryId),
   hasArticle: (categoryId, articleId) =>
     categoryId === 'setup-and-basic-use' && articleId === 'how-to-install-bread-wallet',
+  subcategoryOfArticle: articleId =>
+    articleId === 'how-to-install-bread-wallet' ? 'setup-and-basic-use' : undefined,
   hasGlossaryEntry: entryId => entryId === 'commitment'
 };
 
@@ -72,11 +74,14 @@ describe('parsing a route', () => {
     });
   });
 
-  it('refuses an article that belongs to a different subcategory', () => {
-    // The article exists, but not here. Routing must not lift it into this one.
+  it('never lifts an article into a subcategory it does not belong to', () => {
+    // The article exists, but not here. It opens where it lives, marked as
+    // moved so the page corrects the address, and never under this one.
     expect(parseRoute('#guardian-protection/how-to-install-bread-wallet', lookups)).toEqual({
       view: 'category',
-      categoryId: 'guardian-protection'
+      categoryId: 'setup-and-basic-use',
+      articleId: 'how-to-install-bread-wallet',
+      moved: true
     });
   });
 
@@ -89,12 +94,61 @@ describe('parsing a route', () => {
   });
 });
 
+describe('an address from before an article moved', () => {
+  it('still opens it when the old subcategory no longer exists', () => {
+    expect(parseRoute('#retired-subcategory/how-to-install-bread-wallet', lookups)).toEqual({
+      view: 'category',
+      categoryId: 'setup-and-basic-use',
+      articleId: 'how-to-install-bread-wallet',
+      moved: true
+    });
+  });
+
+  it('leaves the other fallbacks as they were', () => {
+    // The current address is not a move.
+    expect(parseRoute('#setup-and-basic-use/how-to-install-bread-wallet', lookups)).not.toHaveProperty('moved');
+    // A real subcategory with an unknown article still opens the subcategory.
+    expect(parseRoute('#guardian-protection/no-such-article', lookups)).toEqual({
+      view: 'category',
+      categoryId: 'guardian-protection'
+    });
+    // Neither part known, or a one-part anchor such as the skip link: not a route.
+    expect(parseRoute('#retired-subcategory/no-such-article', lookups)).toBeNull();
+    expect(parseRoute('#help-center-content', lookups)).toBeNull();
+  });
+
+  it('opens What should I check before a Swap? from its Crosschain address', () => {
+    const real: HelpCenterRouteLookups = {
+      hasCategory: categoryId => helpCenterArticles.some(article => article.subcategory === categoryId),
+      hasArticle: (categoryId, articleId) =>
+        findArticle(helpCenterArticles, categoryId, articleId) !== undefined,
+      subcategoryOfArticle: articleId => helpCenterArticles.find(article => article.id === articleId)?.subcategory,
+      hasGlossaryEntry: () => false
+    };
+    expect(parseRoute('#moving-across-chains/what-should-i-check-before-a-swap', real)).toEqual({
+      view: 'category',
+      categoryId: 'swapping-tokens',
+      articleId: 'what-should-i-check-before-a-swap',
+      moved: true
+    });
+
+    // A held-back article is not published, so no address opens it, old or new.
+    const held = helpCenterAllArticles.find(article => article.hidden === true);
+    expect(held).toBeDefined();
+    expect(parseRoute(`#guardian-protection/${held?.id ?? ''}`, real)).toEqual({
+      view: 'category',
+      categoryId: 'guardian-protection'
+    });
+  });
+});
+
 describe('building hrefs', () => {
   it('round-trips every shipped article through its own href', () => {
     const real: HelpCenterRouteLookups = {
       hasCategory: categoryId => helpCenterArticles.some(article => article.subcategory === categoryId),
       hasArticle: (categoryId, articleId) =>
         findArticle(helpCenterArticles, categoryId, articleId) !== undefined,
+      subcategoryOfArticle: articleId => helpCenterArticles.find(article => article.id === articleId)?.subcategory,
       hasGlossaryEntry: () => false
     };
 
@@ -113,6 +167,7 @@ describe('building hrefs', () => {
       hasCategory: categoryId => helpCenterArticles.some(article => article.subcategory === categoryId),
       hasArticle: (categoryId, articleId) =>
         findArticle(helpCenterArticles, categoryId, articleId) !== undefined,
+      subcategoryOfArticle: articleId => helpCenterArticles.find(article => article.id === articleId)?.subcategory,
       hasGlossaryEntry: () => false
     };
 
@@ -131,6 +186,7 @@ describe('building hrefs', () => {
       hasCategory: categoryId => helpCenterAllArticles.some(a => a.subcategory === categoryId),
       hasArticle: (categoryId, articleId) =>
         findArticle(helpCenterAllArticles, categoryId, articleId) !== undefined,
+      subcategoryOfArticle: articleId => helpCenterAllArticles.find(a => a.id === articleId)?.subcategory,
       hasGlossaryEntry: () => false
     };
     expect(parseRoute(href, everything)).toEqual({
@@ -250,6 +306,7 @@ describe('the glossary route', () => {
     const real: HelpCenterRouteLookups = {
       hasCategory: () => false,
       hasArticle: () => false,
+      subcategoryOfArticle: () => undefined,
       hasGlossaryEntry: entryId => helpCenterGlossaryEntries.some(entry => entry.id === entryId)
     };
 

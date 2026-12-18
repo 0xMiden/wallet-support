@@ -14,6 +14,6 @@ You need spendable **USDCx** in your Miden wallet to fund an Earn deposit. The e
 
 - Check **Activity** for incoming transfers that still need acceptance. Eligible USDCx transfers can be accepted automatically when **Auto-accept USDCX transfers** is on in **General** settings. Other transfers may need **Accept Transfer**. See [*How do I accept a pending transfer?*](#activity-and-transaction-status/how-do-i-accept-a-pending-transfer)
 - Keep a reserve for the network fee shown by Bread. On Mainnet, your USDCx balance must cover both the deposit and the displayed network fee; do not enter your entire balance without checking the fee reserve.
-- Check the exact account, network and supported market before requesting a quote. Testnet assets cannot fund a Mainnet position.
+- Check the exact account, network and supported market before requesting a quote.
 
 To make a deposit, see [*How do I deposit into Earn?*](#earn/how-do-i-deposit-into-earn)

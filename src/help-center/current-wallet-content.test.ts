@@ -105,13 +105,16 @@ describe('verified wallet behavior', () => {
     }
   });
 
-  it('sends readers from Groups to List before the Pending tab', () => {
+  // 1.19.5 removed View options: Activity always opens as the list, with Pending in its filter row
+  // (activity-view-switcher.ts SHOW_VIEW_SWITCHER false). Ivan, 2026-12-17: 1.19.5 is in the stores.
+  it('goes straight to the Pending tab, with no View options step', () => {
     for (const id of [
       'how-do-i-accept-a-pending-transfer', 'what-should-i-do-if-accepting-a-transfer-fails',
       'my-token-is-stuck-on-consuming-receiver-address', 'why-is-my-token-taking-so-long-to-arrive',
-      'my-transfer-shows-as-completed-but-the-token-never-arrived'
+      'my-transfer-shows-as-completed-but-the-token-never-arrived', 'why-is-my-swap-blocked-by-a-pending-transaction'
     ]) {
-      expect(body(id)).toMatch(/\*\*View options\*\* and choose \*\*List\*\*/);
+      expect(body(id)).toContain('**Pending**');
+      expect(body(id)).not.toContain('**View options**');
     }
   });
 

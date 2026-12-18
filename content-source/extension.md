@@ -172,11 +172,11 @@ Protect your recovery phrase and the device that holds your wallet.
 - Write your recovery phrase on paper and store it safely offline.
 - Use a strong, unique wallet password or passcode, and supported biometric unlock on mobile.
 - On Chrome, you can turn on **Passkey unlock**. Your wallet password still works.
-- The mobile and desktop apps lock after time in the background. Choose how long in **Profile** › **General** › **Auto-lock**.
+- The mobile and desktop apps lock after time in the background. Choose how long in **Profile** (the person icon) › **General** › **Auto-lock**.
 - On mobile, a copied recovery phrase or key is cleared from the clipboard after 60 seconds. Copy it only when you must.
 - The desktop app keeps its window out of screenshots and recordings while a secret is shown.
 - Download and update Bread only through official sources.
-- Keep your operating system secure and be cautious of fake apps, sites and support messages.
+- Keep your operating system secure and be cautious of fake apps, sites and support messages. See [*How do I know a message is really from Bread support?*](#common-issues-and-support/how-do-i-know-a-message-is-really-from-bread-support)
 - Never share your recovery phrase, signing keys or password, including in screenshots or feedback.
 
 **Guardian and recovery:**
@@ -191,7 +191,7 @@ Developer-created accounts and older account types can have different recovery r
 
 ### What should I do if I lose my recovery phrase?
 
-If you can still unlock Bread, keep that device secure. If the recovery phrase is still stored there, open **Profile**, then **Recovery Phrase** under **Security**, and follow the reveal and authentication prompts. Back it up offline.
+If you can still unlock Bread, keep that device secure. If the recovery phrase is still stored there, open **Profile** (the person icon), then **Recovery Phrase** under **Security**, and follow the reveal and authentication prompts. Back it up offline.
 
 If you previously removed the phrase, Bread cannot display it again. Do not reset, sign out, uninstall, or erase app data while this is your only working access.
 
@@ -267,7 +267,7 @@ When a send shows as **Confirmed** in **Activity**, the transaction is on the bl
 
 **1. Ask the recipient to check their Pending tab**
 
-Incoming tokens wait in **Activity**, on the **Pending** tab, until the recipient selects **Accept Transfer**. If their **Activity** opens in **Groups**, they open **View options** and choose **List** to see the **Pending** tab. Eligible USDCX transfers can be accepted automatically when **Auto-accept USDCX transfers** is on. Other transfers may need manual acceptance. If the recipient selected **Decline**, the transfer is only hidden on their device, and they can restore it in **Activity**. For the steps, see [*How do I accept a pending transfer?*](#activity-and-transaction-status/how-do-i-accept-a-pending-transfer)
+Incoming tokens wait in **Activity**, on the **Pending** tab, until the recipient selects **Accept Transfer**. Eligible USDCX transfers can be accepted automatically when **Auto-accept USDCX transfers** is on. Other transfers may need manual acceptance. If the recipient selected **Decline**, the transfer is only hidden on their device, and they can restore it in **Activity**. For the steps, see [*How do I accept a pending transfer?*](#activity-and-transaction-status/how-do-i-accept-a-pending-transfer)
 
 **2. If the recipient never accepts it**
 
@@ -302,7 +302,7 @@ Retry your stuck transfers one at a time instead of all together.
 2. Turn off **Auto-accept USDCX transfers**.
 
 3. Wait until nothing shows **Accepting…**. Turning the setting off does not stop a transfer that is already being claimed.
-4. Open **Activity**. If it opens in **Groups**, open **View options** and choose **List**. Then select the **Pending** tab. Choose one transfer. If its acceptance failed and it shows **Retry**, select that button only after checking the synced status and balance. A transfer that has not been accepted shows **Accept Transfer** instead. Wait for it to finish before you continue with the next one.
+4. Open **Activity**. Then select the **Pending** tab. Choose one transfer. If its acceptance failed and it shows **Retry**, select that button only after checking the synced status and balance. A transfer that has not been accepted shows **Accept Transfer** instead. Wait for it to finish before you continue with the next one.
 5. When all your stuck transfers have gone through, turn **Auto-accept USDCX transfers** back on.
 
 Each transfer you retry is a separate transaction with its own network fee, so retrying them one at a time costs more than claiming them together.
@@ -328,7 +328,7 @@ If the send shows as **Confirmed** but the recipient doesn't have it, see [*My t
 Incoming tokens usually show up within a few moments. If they're taking longer, check these first:
 
 1. **Open and unlock your wallet.** Bread checks for incoming tokens every few seconds while it's open. On mobile it only checks while the app is open; on the browser extension it also checks in the background about once a minute.
-2. **Check the Pending tab.** Incoming tokens wait in **Activity**, on the **Pending** tab, until you select **Accept Transfer**. If **Activity** opens in **Groups**, open **View options** and choose **List** to see the **Pending** tab. Eligible USDCX transfers can be accepted automatically when **Auto-accept USDCX transfers** is on. See [*How do I accept a pending transfer?*](#activity-and-transaction-status/how-do-i-accept-a-pending-transfer)
+2. **Check the Pending tab.** Incoming tokens wait in **Activity**, on the **Pending** tab, until you select **Accept Transfer**. Eligible USDCX transfers can be accepted automatically when **Auto-accept USDCX transfers** is on. See [*How do I accept a pending transfer?*](#activity-and-transaction-status/how-do-i-accept-a-pending-transfer)
 3. **Check for a connection banner.** If a banner at the top of the wallet says **You appear to be offline** or **Cannot reach the Miden node**, the wallet can't check for new tokens. Check your internet connection, then select **Try again** or **Retry sync**. If the Miden network is down or busy, your tokens appear once it's reachable again.
 
 If there is still nothing after an hour, report it to our [**SUPPORT**](/feedback).

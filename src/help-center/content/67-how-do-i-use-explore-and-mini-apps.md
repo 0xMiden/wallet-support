@@ -8,7 +8,7 @@ platforms: [extension-desktop, mobile]
 
 **Explore** opens the catalog of apps you can use with Bread on Mainnet. The apps shown can differ between wallet versions. An app appearing in the catalog does not guarantee every feature inside it is available.
 
-1. Open **Explore** and choose an app.
+1. Open **Explore** (the compass icon) and choose an app.
 2. Check the app's address and the account it asks to connect. Never enter your recovery phrase, signing keys or wallet password into a mini-app or website.
 3. Review each request in the wallet before approving it. Bread won't let you approve a transaction it can't simulate. A signature request that says it cannot authorize a transaction from your account can't move your funds. Connecting an app is separate from approving a transfer or signing a transaction. Cancel requests you do not understand.
 

@@ -60,6 +60,7 @@ function routeFromHash(hash: string) {
     hasCategory: categoryId => navigation.has(categoryId),
     hasArticle: (categoryId, articleId) =>
       findArticle(helpCenterArticles, categoryId, articleId) !== undefined,
+    subcategoryOfArticle: articleId => helpCenterArticles.find(article => article.id === articleId)?.subcategory,
     hasGlossaryEntry: entryId => helpCenterGlossaryEntries.some(entry => entry.id === entryId)
   });
 }
@@ -167,6 +168,17 @@ export function HelpCenter() {
       // Not a route — an in-document anchor such as the skip link. Leave the
       // reader where they are rather than sending them to the first page.
       if (route === null) return;
+
+      // An address from before the article moved. Correct it in place: no new
+      // history entry and no hashchange, so Back leads where it did, the search
+      // and platform stay, and Copy link copies the address that works now.
+      if (route.view === 'category' && 'moved' in route) {
+        window.history.replaceState(
+          window.history.state,
+          '',
+          `${window.location.pathname}${window.location.search}${articleHref(route.categoryId, route.articleId)}`
+        );
+      }
 
       // Any route move hands the highlight to the page it arrives at. This was an
       // effect on the active category and article, which fired only when those

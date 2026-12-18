@@ -30,7 +30,7 @@ for (const { width, platform } of [
     });
     await page.setViewportSize({ width, height: 900 });
     const applicable = articles.filter(article => article.platforms.includes(platform));
-    expect(articles).toHaveLength(88);
+    expect(articles).toHaveLength(101);
     for (const article of applicable) {
       await page.goto(`/?platform=${platform}#${article.sub}/${article.id}`);
       await expect(page.locator('#help-center-category-title'), article.id).toHaveText(article.title);
@@ -45,7 +45,7 @@ for (const { width, platform } of [
         expect(href, article.id).not.toContain('miden-feedback-relay.workers.dev');
         if (href === FEEDBACK) await expect(link).not.toHaveAttribute('target', '_blank');
       }
-      if (Number(article.file.slice(0, 2)) >= 59) await page.screenshot({ path: testInfo.outputPath(`${width}-${article.id}.png`), fullPage: true });
+      if (Number.parseInt(article.file, 10) >= 59) await page.screenshot({ path: testInfo.outputPath(`${width}-${article.id}.png`), fullPage: true });
     }
     for (const path of ['/', '/topics', '/feedback']) {
       await page.goto(path);

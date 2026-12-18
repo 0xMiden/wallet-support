@@ -18,6 +18,6 @@ The vaults Bread offers are listed under **Available Vaults** in **Earn**. On Ma
 
 You can withdraw positions on Base and Ethereum. Withdrawals from Arbitrum aren't available at the moment. If you have a position on Arbitrum, contact [support](/feedback).
 
-Review the market, network, fees and expected amount before confirming. A missing or disabled deposit control means you should not start a deposit. Testnet uses test assets and estimated rewards there do not represent real returns.
+Review the market, network, fees and expected amount before confirming. A missing or disabled deposit control means you should not start a deposit.
 
 The external lending-market portion can be publicly visible. See [*Are my funds private while they earn?*](#earn/are-my-funds-private-while-they-earn)

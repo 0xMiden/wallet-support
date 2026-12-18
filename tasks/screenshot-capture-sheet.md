@@ -49,9 +49,54 @@ given screenshot came from, and "the store release" stops meaning anything as so
 | Mobile, 1.19.1 update | **1.19.1** | done, 2026-12-08, on Android over adb, M17a and M01 on Ivan's iPhone; 18 retaken, see *Mobile update to 1.19.1* below |
 | FAQ 91, post-quantum signing | **1.19.1** | done, 2026-12-08, Extension side panel; four new, E83 to E86, see *Post-quantum signing, FAQ 91* below |
 | Extension, 1.19.1 update | **1.19.1** | done, 2026-12-08, automated on mainnet, Miden Bridge with real funds; see *Extension update to 1.19.1* below. MetaMask side-panel retakes (E66b, E67b, E67c) and E80 the same day; E67, E69b, E70 and E82 placed once their captions were approved (u191-03e, u191-72e, u191-72g, u191-85a) |
+| Extension, 1.19.5 update | **1.19.5** | partly done, 2026-12-17, automated on mainnet; twelve retaken, see *Extension update to 1.19.5* below. E35 not yet retaken |
+| Mobile, 1.19.5 update | **1.19.5** | partly done, 2026-12-17, on Android over adb; M05, M15, M15a and M15b retaken, see *Mobile update to 1.19.5* below. M17a kept from 1.19.1 for now (Ivan) |
 
 1.16.1 is what Settings reports in the build being captured. It supersedes the 1.16.0 this sheet carried,
 which came from the store listing — the installed build is the authority, not the listing.
+
+## Mobile update to 1.19.5 (2026-12-17)
+
+Taken on **1.19.5** on mainnet, on the Samsung SM-A276B, the same way as the 1.19.1 run: a debug build of the
+`v1.19.5` tag (the release plus the intercom fallback and a `.debug` app id), `adb exec-out screencap`, the
+status and navigation bars cropped off, scaled to 540 wide, addresses removed and the QR code on M05 kept.
+Ivan said the phone shows the same screens as the iPhone (2026-12-17). File names and sizes are unchanged.
+
+- Retaken for article 03: M05 (card act-s03). Its caption still matches.
+- Retaken for article 72: M15, M15a and M15b (card act-s72), stopped on **Send to** with Ethereum chosen;
+  nothing was sent. On 1.19.5 the Send to page has no **Network** heading and the QR code button shows only
+  its icon (`SelectRecipient.tsx` at v1.19.5), so step 2 and the M15 and M15a captions changed with cards
+  act-s72c, act-s72d and act-s72e (approved by Ivan, 2026-12-17). M15b's caption still matches.
+- M17a not retaken: the phone's Activity has no withdrawal marked **Confirmed** (both of its **Burn USDCx**
+  entries read **Payout delayed**), and 0xMiden/wallet#2576 is still open. Ivan's iPhone still showed the
+  pre-1.19.5 Transaction page, with the detail rows in outlined boxes (`DetailSection.tsx`: outline at v1.19.4,
+  plain at v1.19.5), so Ivan kept the 1.19.1 M17a for now (2026-12-17). Its caption still holds. Retake it on
+  the iPhone once Bread there is on 1.19.5: the 3 Dec 2026 5 USDCX withdrawal, **Confirmed**, sent as a file.
+
+## Extension update to 1.19.5 (2026-12-17)
+
+Taken on **1.19.5** on mainnet in the capture profile (read on **Profile** as *Version 1.19.5*, installed as
+`1.19.5_0`, the `v1.19.5` tag), after Chrome updated the extension and the wallet's **Restart to update** was
+pressed. File names, IDs and sizes are unchanged. The retakes were approved on the review cards act-s21,
+act-s31a, act-s31b, act-s41, act-s42, act-s52, u195-e83 and u195-e84.
+
+- Retaken: E19 (Home), E20, E28 and E48 (Profile); E24 to E27 (a real 0.1 USDCX transfer from Ivan, accepted with
+  **Auto-accept USDCX transfers** off, then turned back on); E83 and E84, with the captions of u195-e83 and u195-e84.
+- E48 is scrolled so **Recovery Phrase** under **Security** sits above the bottom bar: the **Rewards** card on 1.19.5
+  pushes it below the fold at the top of **Profile**, where E28 is taken.
+- E83, E84 and E19 were taken after the capture wallet was switched back from Falcon to ECDSA (Ivan's yes,
+  2026-12-17; maximum network fee 0.00021 USDCX). New accounts start on ECDSA (`NEW_ACCOUNT_AUTH_SCHEME` in
+  `src/lib/miden/back/vault.ts`), and on Falcon Home shows a **PQ** badge most users never see
+  (`WalletPostQuantumBadge`). E84 stops on the picker with Falcon selected; **Review switch** is not pressed.
+- E30 and E31: a third real 0.1 USDCX transfer from Ivan, with **Auto-accept USDCX transfers** off. The wallet was
+  closed 5 seconds after **Accept Transfer**; on the next start the row read **Failed** with **Retry**. Why the timing
+  matters: at v1.19.5 an accept still **Queued** when the browser closes is resumed on the next start
+  (`setupTransactionProcessor` in `src/lib/miden/back/transaction-processor.ts`), and one already being generated is
+  failed on the cold start and not retried (`failInterruptedTransactions` in `src/lib/miden/transaction/cancel.ts`).
+  A first try closed the wallet the moment it read **Accepting…**; the accept resumed and finished, **Confirmed**.
+  After the pictures, **Retry** accepted the transfer, **Confirmed**, and auto-accept was turned back on.
+- Not retaken: E35. Earn showed **Temporarily unavailable** (its outside
+  service was down) on every try that day. E38, E41, E42 and E47 wait for Earn on mainnet.
 
 ## Post-quantum signing, FAQ 91 (2026-12-08)
 
