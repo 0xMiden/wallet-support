@@ -14,10 +14,14 @@
  * - dist/deploy-record.json is written into the build before upload, so every
  *   deployment serves its own commit and asset hashes at /deploy-record.json.
  *   What a preview URL is serving can be read from the URL itself.
- * - tasks/deployments.jsonl gains one line per deploy: the served record plus
- *   the deployment id, URL, alias, environment and timestamp Wrangler reports,
- *   and the result of checking the deployed files against the build. Commit it
- *   in the pull request being previewed.
+ * - tasks/deployments/ gains one file per deploy: the served record plus the
+ *   deployment id, URL, alias, environment and timestamp Wrangler reports, and
+ *   the result of checking the deployed files against the build. Commit it in
+ *   the pull request being previewed. A file each, named by when Cloudflare
+ *   deployed it, so two pull requests that both deploy a preview never change
+ *   the same file and never clash over their records. Records from before
+ *   this change are the lines of tasks/deployments.jsonl; a branch made before
+ *   it still adds its line there until it brings in main.
  *
  * Refuses to run on anything a record could not honestly describe: a dirty
  * tree, a commit that is not on GitHub, a failing `yarn verify`, or the
@@ -26,6 +30,7 @@
 import { spawnSync } from 'node:child_process';
 import { deployedFilePath } from './asset-validation.mjs';
 import { headersForPath, parseHeadersFile } from './lib/cloudflare-headers.mjs';
+import { writeRecordFile } from './lib/deploy-record.mjs';
 import { createHash } from 'node:crypto';
 import { appendFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,13 +42,13 @@ const WRANGLER = 'wrangler@4.131.1';
 // The Pages project's production branch. Production is published separately,
 // never through this command.
 const PRODUCTION_BRANCH = 'main';
-const RECORDS = 'tasks/deployments.jsonl';
+const RECORDS = 'tasks/deployments';
 const SERVED_RECORD = 'deploy-record.json';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
 // CI records are retained as workflow artifacts, never committed back to main.
-// Manual deployments retain the existing tracked ledger behavior.
+// Manual deployments write one tracked file each under RECORDS.
 const ci = process.env.GITHUB_ACTIONS === 'true';
 const runnerTemp = process.env.RUNNER_TEMP;
 if (ci && (!runnerTemp || !isAbsolute(runnerTemp) || !relative(root, runnerTemp).startsWith(`..${sep}`))) {
@@ -189,7 +194,9 @@ if (reported.pages_project !== PROJECT) problems.push(`project is ${reported.pag
 // --- record ----------------------------------------------------------------
 
 const record = {
-  deployedAt: reported.timestamp,
+  // Cloudflare's time, or this machine's if Wrangler reports none, so the
+  // record and its file name always carry the same time.
+  deployedAt: reported.timestamp ?? new Date().toISOString(),
   project: reported.pages_project,
   environment: reported.environment,
   branch,
@@ -203,12 +210,14 @@ const record = {
   assets,
   checked: { files: checkedFiles.length, headers: [...headers], headerPaths: HEADER_PATHS.map(path => `/${path}`), problems }
 };
-appendFileSync(records, `${JSON.stringify(record)}\n`);
+let recordFile = records;
+if (ci) appendFileSync(records, `${JSON.stringify(record)}\n`);
+else recordFile = writeRecordFile(records, record);
 
 console.log(`\ndeploy:preview: ${record.deploymentId} (${record.environment}) from ${commit.slice(0, 7)}`);
 console.log(`  ${record.url}\n  ${record.alias ?? '(no alias reported)'}`);
 console.log(ci
   ? `  CI record appended to ${records}; retain as a workflow artifact`
-  : `  record appended to ${RECORDS}; commit it in this branch's pull request`);
+  : `  record written to ${relative(root, recordFile)}; commit it in this branch's pull request`);
 if (problems.length > 0) fail(`the deployment does not match the build:\n  ${problems.join('\n  ')}`);
 console.log(`  ${checkedFiles.length} files, and ${headers.size} headers on ${HEADER_PATHS.length} pages, match the build`);
