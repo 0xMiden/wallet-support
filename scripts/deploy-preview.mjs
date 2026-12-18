@@ -30,6 +30,7 @@
 import { spawnSync } from 'node:child_process';
 import { deployedFilePath } from './asset-validation.mjs';
 import { headersForPath, parseHeadersFile } from './lib/cloudflare-headers.mjs';
+import { writeRecordFile } from './lib/deploy-record.mjs';
 import { createHash } from 'node:crypto';
 import { appendFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -193,7 +194,9 @@ if (reported.pages_project !== PROJECT) problems.push(`project is ${reported.pag
 // --- record ----------------------------------------------------------------
 
 const record = {
-  deployedAt: reported.timestamp,
+  // Cloudflare's time, or this machine's if Wrangler reports none, so the
+  // record and its file name always carry the same time.
+  deployedAt: reported.timestamp ?? new Date().toISOString(),
   project: reported.pages_project,
   environment: reported.environment,
   branch,
@@ -207,13 +210,9 @@ const record = {
   assets,
   checked: { files: checkedFiles.length, headers: [...headers], headerPaths: HEADER_PATHS.map(path => `/${path}`), problems }
 };
-// Sorted by name is sorted by time: 2026-12-10T08-09-23-142Z-contact-csp-fb9e9ef.json.
-// 'wx' refuses to overwrite, so no deploy can replace another's record.
-const recordFile = ci
-  ? records
-  : join(records, `${(record.deployedAt ?? new Date().toISOString()).replace(/[:.]/g, '-')}-${branch}-${commit.slice(0, 7)}.json`);
-if (ci) appendFileSync(recordFile, `${JSON.stringify(record)}\n`);
-else writeFileSync(recordFile, `${JSON.stringify(record)}\n`, { flag: 'wx' });
+let recordFile = records;
+if (ci) appendFileSync(records, `${JSON.stringify(record)}\n`);
+else recordFile = writeRecordFile(records, record);
 
 console.log(`\ndeploy:preview: ${record.deploymentId} (${record.environment}) from ${commit.slice(0, 7)}`);
 console.log(`  ${record.url}\n  ${record.alias ?? '(no alias reported)'}`);
