@@ -907,7 +907,7 @@ Swap trades one token for another inside Miden. On Partner Mainnet you can swap 
 - USDCX and USDT
 - ETH, WBTC, Wrapped SOL, NEAR, PAXG or WBNB, each with USDT or USDCX
 
-Wrapped SOL can appear as **SOL** in the token picker. The token picker shows the current pairs. Swap prices come from [Forkchoice](https://forkchoice.xyz/). For the steps, see *How do I swap tokens in Bread?*
+Wrapped SOL can appear as **SOL** in the token picker. The token picker shows the current pairs. For the steps, see *How do I swap tokens in Bread?*
 
 Swap only works within Miden. To move tokens to or from another blockchain, see *Which bridge networks and tokens can I use?*
 
