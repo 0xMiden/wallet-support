@@ -170,6 +170,10 @@ export function ContactPage() {
           <section className="contact-sent" aria-labelledby="contact-sent-title">
             <h1 id="contact-sent-title" ref={sentHeading} tabIndex={-1}>Sent. Thanks for your feedback.</h1>
             <p>{`We'll reply to ${state.email}.`}</p>
+            <p className="contact-sent-spam">If you don't see our email in your inbox, please check your spam folder.</p>
+            <div className="contact-warning" role="note">
+              <p><strong>Never share your recovery phrase or signing keys.</strong> We'll never ask for them.</p>
+            </div>
             <button className="help-center-contact-button" type="button" onClick={() => setState({ kind: 'editing' })}>Send another report</button>
           </section>
         ) : (
@@ -223,11 +227,19 @@ export function ContactPage() {
                 <p className="contact-count" id="contact-description-count">{descriptionLength.toLocaleString('en-US')} / {MAX_DESCRIPTION.toLocaleString('en-US')}</p>
               </div>
 
-              <div className="contact-row contact-row-3">
+              {/* How to reach the reporter: Email, and Telegram for those who have it. */}
+              <div className="contact-row contact-row-2">
                 <div className="contact-field">
                   <Label htmlFor="contact-email" required>Email</Label>
                   <input id="contact-email" {...describe('email')} name="email" type="email" required maxLength={254} autoComplete="email" placeholder="Your email address" />
                 </div>
+                <div className="contact-field">
+                  <Label htmlFor="contact-telegram">Telegram handle (optional)</Label>
+                  <input id="contact-telegram" {...describe('telegram')} name="telegram" type="text" maxLength={45} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="@username" />
+                </div>
+              </div>
+
+              <div className="contact-row contact-row-2">
                 <div className="contact-field">
                   <Label htmlFor="contact-version">App version</Label>
                   <input id="contact-version" {...describe('version')} name="version" type="text" maxLength={40} placeholder="Optional" autoComplete="off" />
