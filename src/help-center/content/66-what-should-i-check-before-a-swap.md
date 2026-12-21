@@ -21,7 +21,7 @@ After you choose **Review Swap**, check the heading, which shows what you pay an
 
 **How a swap fills**
 
-A swap is an order. If there isn't enough liquidity at the current price, Bread warns you that only part of it may fill right away. The rest waits until the time you set in **Cancel if not filled within**. With **Auto accept** on, which is the default, anything still unfilled then comes back to you the next time Bread is open and unlocked. Until then, that amount stays reserved for the order. **Auto accept** is the switch below **Cancel if not filled within**. It's a different setting from **Auto-accept USDCX transfers**.
+A swap is an order. If there isn't enough liquidity at the current price, Bread warns you that only part of it may fill right away. The rest waits until the time you set in **Cancel if not filled within**. Anything still unfilled then comes back to you the next time Bread is open and unlocked. Until then, that amount stays reserved for the order. **Auto accept** is the switch below **Cancel if not filled within**. With it on, Bread adds the tokens you get from the swap to your balance by itself. With it off, you accept them yourself in **Activity**. It's a different switch from **Auto-accept USDCX transfers**, which is for incoming USDCX.
 
 You can follow the order in **Activity** and stop it there with **Cancel swap**.
 

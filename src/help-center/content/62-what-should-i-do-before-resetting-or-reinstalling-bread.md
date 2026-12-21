@@ -16,8 +16,8 @@ Before you continue:
 
 1. Confirm that you have the recovery phrase written correctly and stored offline. A passcode, password or biometric unlock alone cannot restore a wallet on a new installation.
 2. Check which network and Guardian the account uses. Standard Guardian recovery needs your phrase and the Guardian operator that keeps your account state.
-3. Check **Activity**, balances and any in-flight bridge or Earn transfers. Record non-secret references you may need to follow up.
-4. Keep any working installation until you have confirmed a supported recovery path. Do not assume an encrypted-file guide applies to your released version.
+3. Check **Activity**, balances and any in-flight bridge or Earn transfers. If a swap is still open, select **Cancel swap** if Bread offers it, and don't reset until the funds are back in your balance. Record non-secret references you may need to follow up.
+4. If Bread still works on one of your devices, don't remove it yet. First make sure you can get your wallet back another way, such as with your recovery phrase. Instructions for restoring from an encrypted wallet file might not match the version of Bread you have. That option may be missing from your version, or it may work differently. So don't count on the file alone to get your wallet back.
 
 If you forgot the wallet password, use the wallet's recovery flow to reimport the account and choose new protection. Until you choose **Erase and restore wallet**, **Back to sign in** leaves your current wallet as it was. Support cannot reset your recovery phrase. If the phrase is missing, do not sign out or reset; contact [support](/feedback).
 

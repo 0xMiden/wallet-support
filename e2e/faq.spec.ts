@@ -32,7 +32,8 @@ test('the Crosschain and Earn cards each open their own subcategory, and the sid
     'Which bridge networks and tokens can I use?',
     'How do I send funds from Bread to another blockchain?',
     'Which wallets can I use to add funds to Bread from another blockchain?',
-    'How do I move funds across chains with NEAR Intents?'
+    'How do I move funds across chains with NEAR Intents?',
+    'How do I add funds without connecting a wallet?'
   ]);
 
   // Earn is a group of its own, so its row is reached through its heading. A

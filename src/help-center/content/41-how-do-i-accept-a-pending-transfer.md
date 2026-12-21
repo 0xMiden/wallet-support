@@ -10,7 +10,7 @@ When someone sends you tokens, they show up as a pending transfer on the **Activ
 
 **Steps:**
 
-1. Open Bread. On **Home**, select the round button at the top right to open **Activity**.
+1. Open Bread and select **Activity** (the pulse-line icon).
 
    ![Bread Wallet's Activity page, with a pending transfer and the Accept Transfer button](E24-accept-activity.png)
 
