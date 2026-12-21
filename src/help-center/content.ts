@@ -195,7 +195,7 @@ export const SCREENSHOT_SIZES: Readonly<Record<string, ScreenshotSize>> = {
   'M16a-send-out-review.png': [540, 1050, 'narrow'],
   'M16b-send-out-generating.png': [540, 1050, 'narrow'],
   'M17-send-out-burn-submitted.png': [540, 1050, 'narrow'],
-  'M17a-send-out-confirmed.png': [540, 1048, 'narrow'],
+  'M17a-send-out-confirmed.png': [540, 1050, 'narrow'],
   'E01-install-web-store.png': [1782, 325],
   'E01a-install-add-extension.png': [870, 486, 'narrow'],
   'E02-install-pin.png': [870, 487, 'narrow'],

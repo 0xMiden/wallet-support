@@ -51,9 +51,48 @@ given screenshot came from, and "the store release" stops meaning anything as so
 | Extension, 1.19.1 update | **1.19.1** | done, 2026-12-08, automated on mainnet, Miden Bridge with real funds; see *Extension update to 1.19.1* below. MetaMask side-panel retakes (E66b, E67b, E67c) and E80 the same day; E67, E69b, E70 and E82 placed once their captions were approved (u191-03e, u191-72e, u191-72g, u191-85a) |
 | Extension, 1.19.5 update | **1.19.5** | partly done, 2026-12-17, automated on mainnet; twelve retaken, see *Extension update to 1.19.5* below. E35 not yet retaken |
 | Mobile, 1.19.5 update | **1.19.5** | partly done, 2026-12-17, on Android over adb; M05, M15, M15a and M15b retaken, see *Mobile update to 1.19.5* below. M17a kept from 1.19.1 for now (Ivan) |
+| Extension, 1.19.6 update | **1.19.6** | done, 2026-12-21, automated on mainnet; E24 to E27, E30 and E31 retaken, see *Extension update to 1.19.6* below |
+| Mobile, 1.19.6 update | **1.19.6** | done, 2026-12-21, on Android over adb; M05a, M17 and M17a retaken, see *Mobile update to 1.19.6* below |
 
 1.16.1 is what Settings reports in the build being captured. It supersedes the 1.16.0 this sheet carried,
 which came from the store listing — the installed build is the authority, not the listing.
+
+## Mobile update to 1.19.6 (2026-12-21)
+
+Taken on **1.19.6** on mainnet, on the Samsung SM-A276B (`com.miden.wallet.debug`, *1.19.6-debug*), the same way
+as the 1.19.5 run: `adb exec-out screencap`, the status and navigation bars cropped off, scaled to 540 wide,
+addresses removed. File names and sizes are unchanged.
+
+- M05a (article 03, phone step 2): **Receive**, **Cross-chain**, with MetaMask disconnected first through
+  **Connect another wallet**, so **Bridge in** shows the **Bring your crypto to Miden** picture and **Connect wallet**
+  (`WalletDepositEntry.tsx` at v1.19.6). No address on it. Caption from card u196-m05a.
+- M17 (article 72, phone step 8): a real send of 4 USDCX to Ivan's MetaMask on Ethereum over Circle xReserve
+  (Ivan's yes, 2026-12-21; 4 rather than 5 because the phone held 4.83 USDCX). The **You bridged** page, Status
+  **Awaiting burn**; the **To** address and its explorer arrow are removed. The caption in card u196-m17 named
+  **Transfer Details**, a heading only screen readers get (`DetailSection.tsx` at v1.19.6, `sr-only`), so the
+  caption is the corrected card u196-m17b (approved by Ivan, 2026-12-21).
+- M17a (article 72, phone step 9): the same withdrawal's **Transaction** page, Status **Confirmed**, with the
+  **To** address removed. It replaces the 1.19.1 iPhone picture. On Android the status can't pass **Burn
+  confirmed** on its own (0xMiden/wallet#2576, still open on 2026-12-21: the mapping endpoint drops
+  `Access-Control-Allow-Origin` for the WebView's headers; `withdrawal-status-api.ts` reads it natively on iOS
+  only). With Ivan's yes, the debug build's DevTools port answered that one route, at the response stage, with
+  the server's own reply plus the missing header (`C:\BreadCapture\phone-cdp\relay-mapping.mjs`, the same idea
+  as E70's `midenWithdrawalId`). Circle had already paid out, so Bread read **Confirmed** and **Receiving Tx**
+  from Circle's own reply. The relay ran about a minute, then was stopped and the port forward removed. The
+  caption still matches.
+
+## Extension update to 1.19.6 (2026-12-21)
+
+Taken on **1.19.6** on mainnet in the capture profile (read on **Profile** and as installed: *1.19.6*, the
+`v1.19.6` tag), after Ivan restarted the wallet to update it. File names, IDs and sizes are unchanged. On 1.19.6
+**Activity** is back in the bottom bar (the pulse-line icon), as articles 41 and 42 now say.
+
+- E24 to E27: a real 0.1 USDCX transfer from Ivan's phone wallet, with **Auto-accept USDCX transfers** off,
+  accepted with **Accept Transfer** (flow `accept-1196`).
+- E30 and E31: a second 0.1 USDCX transfer, the wallet closed 5 seconds after **Accept Transfer**; on the next
+  start the row read **Failed** with **Retry** (flows `interrupt-1196`, `retry-1196`). `failInterruptedTransactions`
+  (`src/lib/miden/transaction/cancel.ts`) is unchanged from v1.19.5; `transaction-processor.ts` only adds a wallet
+  storage check. Afterwards **Retry** accepted it, **Confirmed**, and auto-accept was turned back on.
 
 ## Mobile update to 1.19.5 (2026-12-17)
 
