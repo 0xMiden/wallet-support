@@ -12,6 +12,6 @@ For a supported position on the same network, recovery uses your recovery phrase
 
 Your Earn position belongs to your account, not to a device. When you recover on another device, **Add this device** keeps your other devices working, and **Make this device the main one** removes them. Either way, the position stays with the account.
 
-Recovery does not move a Testnet position to Mainnet. Developer-created accounts without Guardian require a separate recovery plan.
+Developer-created accounts without Guardian require a separate recovery plan.
 
 To restore, see [*How do I restore my wallet with a recovery phrase?*](#security-and-recovery/how-do-i-restore-my-wallet-with-a-recovery-phrase)

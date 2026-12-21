@@ -44,7 +44,7 @@ USDC sent through this route arrives in Bread as USDCX. If a Fast transfer gets 
 
 **NEAR Intents**
 
-In **Send**, Bread labels this route **NEAR Intents**. In **Receive**, it's the **Near Intents** tab. Availability depends on your region, so the route may not appear for you.
+In **Send**, Bread labels this route **NEAR Intents**. To deposit with it, open **Receive**, select **Cross-chain**, then **Deposit from another chain**. If you turned on **Deposit without connecting a wallet** in **Advanced Settings**, Bread opens a different page instead; turn that setting off to follow these steps, or see [*How do I add funds without connecting a wallet?*](#moving-across-chains/how-do-i-add-funds-without-connecting-a-wallet) Availability depends on your region, so the route may not appear for you.
 
 **Before you move funds**
 

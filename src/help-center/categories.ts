@@ -118,5 +118,17 @@ export const helpCenterMainCategories: readonly HelpCenterMainCategory[] = [
         description: 'How earning yield works in Bread Wallet, and what is visible while funds earn.'
       }
     ]
+  },
+  {
+    id: 'swap',
+    title: 'Swap',
+    description: 'Trade one token for another inside Miden, and fix a swap that doesn’t go as planned.',
+    subcategories: [
+      {
+        id: 'swapping-tokens',
+        title: 'Swapping tokens',
+        description: 'How swaps work in Bread Wallet, what they cost, and what to do when one doesn’t fill.'
+      }
+    ]
   }
 ] as const;

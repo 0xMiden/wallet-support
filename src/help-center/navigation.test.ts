@@ -181,7 +181,8 @@ const EXPECTED = [
   { id: 'guardian-protection', mainCategory: 'guardian', mainIndex: 4, local: 1, siblings: 1 },
   { id: 'common-issues-and-support', mainCategory: 'troubleshooting', mainIndex: 5, local: 1, siblings: 1 },
   { id: 'moving-across-chains', mainCategory: 'cross-chain', mainIndex: 6, local: 1, siblings: 1 },
-  { id: 'earn', mainCategory: 'earning', mainIndex: 7, local: 1, siblings: 1 }
+  { id: 'earn', mainCategory: 'earning', mainIndex: 7, local: 1, siblings: 1 },
+  { id: 'swapping-tokens', mainCategory: 'swap', mainIndex: 8, local: 1, siblings: 1 }
 ] as const;
 
 const EXPECTED_CROSSINGS = [
@@ -192,7 +193,8 @@ const EXPECTED_CROSSINGS = [
   { from: 'public-and-private-transactions', to: 'guardian-protection', crosses: true },
   { from: 'guardian-protection', to: 'common-issues-and-support', crosses: true },
   { from: 'common-issues-and-support', to: 'moving-across-chains', crosses: true },
-  { from: 'moving-across-chains', to: 'earn', crosses: true }
+  { from: 'moving-across-chains', to: 'earn', crosses: true },
+  { from: 'earn', to: 'swapping-tokens', crosses: true }
 ] as const;
 
 describe('the shipped hierarchy', () => {

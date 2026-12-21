@@ -49,9 +49,93 @@ given screenshot came from, and "the store release" stops meaning anything as so
 | Mobile, 1.19.1 update | **1.19.1** | done, 2026-12-08, on Android over adb, M17a and M01 on Ivan's iPhone; 18 retaken, see *Mobile update to 1.19.1* below |
 | FAQ 91, post-quantum signing | **1.19.1** | done, 2026-12-08, Extension side panel; four new, E83 to E86, see *Post-quantum signing, FAQ 91* below |
 | Extension, 1.19.1 update | **1.19.1** | done, 2026-12-08, automated on mainnet, Miden Bridge with real funds; see *Extension update to 1.19.1* below. MetaMask side-panel retakes (E66b, E67b, E67c) and E80 the same day; E67, E69b, E70 and E82 placed once their captions were approved (u191-03e, u191-72e, u191-72g, u191-85a) |
+| Extension, 1.19.5 update | **1.19.5** | partly done, 2026-12-17, automated on mainnet; twelve retaken, see *Extension update to 1.19.5* below. E35 not yet retaken |
+| Mobile, 1.19.5 update | **1.19.5** | partly done, 2026-12-17, on Android over adb; M05, M15, M15a and M15b retaken, see *Mobile update to 1.19.5* below. M17a kept from 1.19.1 for now (Ivan) |
+| Extension, 1.19.6 update | **1.19.6** | done, 2026-12-21, automated on mainnet; E24 to E27, E30 and E31 retaken, see *Extension update to 1.19.6* below |
+| Mobile, 1.19.6 update | **1.19.6** | done, 2026-12-21, on Android over adb; M05a, M17 and M17a retaken, see *Mobile update to 1.19.6* below |
 
 1.16.1 is what Settings reports in the build being captured. It supersedes the 1.16.0 this sheet carried,
 which came from the store listing — the installed build is the authority, not the listing.
+
+## Mobile update to 1.19.6 (2026-12-21)
+
+Taken on **1.19.6** on mainnet, on the Samsung SM-A276B (`com.miden.wallet.debug`, *1.19.6-debug*), the same way
+as the 1.19.5 run: `adb exec-out screencap`, the status and navigation bars cropped off, scaled to 540 wide,
+addresses removed. File names and sizes are unchanged.
+
+- M05a (article 03, phone step 2): **Receive**, **Cross-chain**, with MetaMask disconnected first through
+  **Connect another wallet**, so **Bridge in** shows the **Bring your crypto to Miden** picture and **Connect wallet**
+  (`WalletDepositEntry.tsx` at v1.19.6). No address on it. Caption from card u196-m05a.
+- M17 (article 72, phone step 8): a real send of 4 USDCX to Ivan's MetaMask on Ethereum over Circle xReserve
+  (Ivan's yes, 2026-12-21; 4 rather than 5 because the phone held 4.83 USDCX). The **You bridged** page, Status
+  **Awaiting burn**; the **To** address and its explorer arrow are removed. The caption in card u196-m17 named
+  **Transfer Details**, a heading only screen readers get (`DetailSection.tsx` at v1.19.6, `sr-only`), so the
+  caption is the corrected card u196-m17b (approved by Ivan, 2026-12-21).
+- M17a (article 72, phone step 9): the same withdrawal's **Transaction** page, Status **Confirmed**, with the
+  **To** address removed. It replaces the 1.19.1 iPhone picture. On Android the status can't pass **Burn
+  confirmed** on its own (0xMiden/wallet#2576, still open on 2026-12-21: the mapping endpoint drops
+  `Access-Control-Allow-Origin` for the WebView's headers; `withdrawal-status-api.ts` reads it natively on iOS
+  only). With Ivan's yes, the debug build's DevTools port answered that one route, at the response stage, with
+  the server's own reply plus the missing header (`C:\BreadCapture\phone-cdp\relay-mapping.mjs`, the same idea
+  as E70's `midenWithdrawalId`). Circle had already paid out, so Bread read **Confirmed** and **Receiving Tx**
+  from Circle's own reply. The relay ran about a minute, then was stopped and the port forward removed. The
+  caption still matches.
+
+## Extension update to 1.19.6 (2026-12-21)
+
+Taken on **1.19.6** on mainnet in the capture profile (read on **Profile** and as installed: *1.19.6*, the
+`v1.19.6` tag), after Ivan restarted the wallet to update it. File names, IDs and sizes are unchanged. On 1.19.6
+**Activity** is back in the bottom bar (the pulse-line icon), as articles 41 and 42 now say.
+
+- E24 to E27: a real 0.1 USDCX transfer from Ivan's phone wallet, with **Auto-accept USDCX transfers** off,
+  accepted with **Accept Transfer** (flow `accept-1196`).
+- E30 and E31: a second 0.1 USDCX transfer, the wallet closed 5 seconds after **Accept Transfer**; on the next
+  start the row read **Failed** with **Retry** (flows `interrupt-1196`, `retry-1196`). `failInterruptedTransactions`
+  (`src/lib/miden/transaction/cancel.ts`) is unchanged from v1.19.5; `transaction-processor.ts` only adds a wallet
+  storage check. Afterwards **Retry** accepted it, **Confirmed**, and auto-accept was turned back on.
+
+## Mobile update to 1.19.5 (2026-12-17)
+
+Taken on **1.19.5** on mainnet, on the Samsung SM-A276B, the same way as the 1.19.1 run: a debug build of the
+`v1.19.5` tag (the release plus the intercom fallback and a `.debug` app id), `adb exec-out screencap`, the
+status and navigation bars cropped off, scaled to 540 wide, addresses removed and the QR code on M05 kept.
+Ivan said the phone shows the same screens as the iPhone (2026-12-17). File names and sizes are unchanged.
+
+- Retaken for article 03: M05 (card act-s03). Its caption still matches.
+- Retaken for article 72: M15, M15a and M15b (card act-s72), stopped on **Send to** with Ethereum chosen;
+  nothing was sent. On 1.19.5 the Send to page has no **Network** heading and the QR code button shows only
+  its icon (`SelectRecipient.tsx` at v1.19.5), so step 2 and the M15 and M15a captions changed with cards
+  act-s72c, act-s72d and act-s72e (approved by Ivan, 2026-12-17). M15b's caption still matches.
+- M17a not retaken: the phone's Activity has no withdrawal marked **Confirmed** (both of its **Burn USDCx**
+  entries read **Payout delayed**), and 0xMiden/wallet#2576 is still open. Ivan's iPhone still showed the
+  pre-1.19.5 Transaction page, with the detail rows in outlined boxes (`DetailSection.tsx`: outline at v1.19.4,
+  plain at v1.19.5), so Ivan kept the 1.19.1 M17a for now (2026-12-17). Its caption still holds. Retake it on
+  the iPhone once Bread there is on 1.19.5: the 3 Dec 2026 5 USDCX withdrawal, **Confirmed**, sent as a file.
+
+## Extension update to 1.19.5 (2026-12-17)
+
+Taken on **1.19.5** on mainnet in the capture profile (read on **Profile** as *Version 1.19.5*, installed as
+`1.19.5_0`, the `v1.19.5` tag), after Chrome updated the extension and the wallet's **Restart to update** was
+pressed. File names, IDs and sizes are unchanged. The retakes were approved on the review cards act-s21,
+act-s31a, act-s31b, act-s41, act-s42, act-s52, u195-e83 and u195-e84.
+
+- Retaken: E19 (Home), E20, E28 and E48 (Profile); E24 to E27 (a real 0.1 USDCX transfer from Ivan, accepted with
+  **Auto-accept USDCX transfers** off, then turned back on); E83 and E84, with the captions of u195-e83 and u195-e84.
+- E48 is scrolled so **Recovery Phrase** under **Security** sits above the bottom bar: the **Rewards** card on 1.19.5
+  pushes it below the fold at the top of **Profile**, where E28 is taken.
+- E83, E84 and E19 were taken after the capture wallet was switched back from Falcon to ECDSA (Ivan's yes,
+  2026-12-17; maximum network fee 0.00021 USDCX). New accounts start on ECDSA (`NEW_ACCOUNT_AUTH_SCHEME` in
+  `src/lib/miden/back/vault.ts`), and on Falcon Home shows a **PQ** badge most users never see
+  (`WalletPostQuantumBadge`). E84 stops on the picker with Falcon selected; **Review switch** is not pressed.
+- E30 and E31: a third real 0.1 USDCX transfer from Ivan, with **Auto-accept USDCX transfers** off. The wallet was
+  closed 5 seconds after **Accept Transfer**; on the next start the row read **Failed** with **Retry**. Why the timing
+  matters: at v1.19.5 an accept still **Queued** when the browser closes is resumed on the next start
+  (`setupTransactionProcessor` in `src/lib/miden/back/transaction-processor.ts`), and one already being generated is
+  failed on the cold start and not retried (`failInterruptedTransactions` in `src/lib/miden/transaction/cancel.ts`).
+  A first try closed the wallet the moment it read **Accepting…**; the accept resumed and finished, **Confirmed**.
+  After the pictures, **Retry** accepted the transfer, **Confirmed**, and auto-accept was turned back on.
+- Not retaken: E35. Earn showed **Temporarily unavailable** (its outside
+  service was down) on every try that day. E38, E41, E42 and E47 wait for Earn on mainnet.
 
 ## Post-quantum signing, FAQ 91 (2026-12-08)
 

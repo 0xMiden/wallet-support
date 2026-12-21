@@ -48,7 +48,7 @@ Revised for Brian's 2026-10-23 launch support audit. Sixty-six articles. Existin
 | 40 | What should I check if a bridge deposit or withdrawal is delayed? | Troubleshooting | Common issues |
 | 41 | How do I send feedback or report a problem? | Troubleshooting | Common issues |
 | 42 | How do I send or receive tokens on Miden? | Manage wallet | Sending, receiving, and claiming |
-| 43 | What should I check before a Swap? | Crosschain | Moving across chains |
+| 43 | What should I check before a Swap? | Swap | Swapping tokens |
 | 44 | How do I use Explore and mini-apps? | Getting started | Setup and basic use |
 | 45 | How do GameCoins and Arcade work? | Getting started | Setup and basic use |
 | 46 | Which bridge networks and tokens can I use? | Crosschain | Moving across chains |
@@ -58,7 +58,7 @@ Revised for Brian's 2026-10-23 launch support audit. Sixty-six articles. Existin
 | 50 | My USDC or USDCX bridge transfer hasn't arrived. Who can help? | Troubleshooting | Common issues |
 | 51 | What happens to my funds if an Earn deposit fails? | Earn | Earning yield |
 | 52 | Why can't I install Bread on my device? | Getting started | Setup and basic use |
-| 53 | Why is Bread or Earn unavailable here? | Troubleshooting | Common issues |
+| 53 | Why is Bread or Earn unavailable? | Troubleshooting | Common issues |
 | 54 | Why does Miden Bridge show a different balance from my wallets? | Troubleshooting | Common issues |
 | 55 | Why does MetaMask show a 500 error when I bridge to Bread? | Troubleshooting | Common issues |
 | 56 | Which wallets can I use to add funds to Bread from another blockchain? | Crosschain | Moving across chains |
@@ -74,6 +74,20 @@ Revised for Brian's 2026-10-23 launch support audit. Sixty-six articles. Existin
 | 66 | How do I use my wallet on more than one device? | Manage wallet | Security and recovery |
 | 67 | What is local proving? | Manage wallet | Activity and transaction status |
 | 68 | How do I switch to post-quantum signing? | Guardian | Guardian protection |
+| 69 | What is the minimum amount I can swap? | Swap | Swapping tokens |
+| 70 | Why did my swap come back unfilled? | Swap | Swapping tokens |
+| 71 | Why is my swap blocked by a pending transaction? | Swap | Swapping tokens |
+| 72 | Why is Swap unavailable? | Swap | Swapping tokens |
+| 73 | How long does a swap take? | Swap | Swapping tokens |
+| 74 | How does slippage work on a swap? | Swap | Swapping tokens |
+| 75 | What fees do I pay on a swap? | Swap | Swapping tokens |
+| 76 | How do I cancel a swap? | Swap | Swapping tokens |
+| 77 | Why does my swap say Payout stuck? | Swap | Swapping tokens |
+| 78 | Why can't I select a token in Swap? | Swap | Swapping tokens |
+| 79 | How do I move funds across chains with NEAR Intents? | Crosschain | Moving across chains |
+| 80 | How do I know a message is really from Bread support? | Troubleshooting | Common issues |
+| 81 | How do I swap tokens in Bread? | Swap | Swapping tokens |
+| 82 | How do I add funds without connecting a wallet? | Crosschain | Moving across chains |
 
 ## Articles
 
@@ -273,25 +287,24 @@ When you move funds between Miden and another chain, the route screen shows how 
 - **Fast · Epoch**: a third party delivers the funds on the other chain for you. The wallet estimates about 30 seconds.
 - **Slow · Agglayer**: the funds go through the bridge itself. The wallet estimates about 30 minutes and shows no bridge fee. Check any network fee separately.
 - **USDCx (Circle xReserve)**: for USDCX. Circle turns your USDCX into USDC on the other chain, and USDC back into USDCX. How long it takes depends on that chain.
+- **NEAR Intents**: you pay to a deposit address and NEAR Intents delivers the funds on the other chain. In **Send**, its card shows the **Bridge fee** and an **Estimated arrival** from the quote. For a deposit, Bread estimates 2 to 3 minutes, and the network fee is included in the fee.
 
 The Fast route works on Ethereum, Base, Arbitrum, Polygon and Robinhood Chain. USDC also moves through Circle on Ethereum, Base, Arbitrum and Arc. On Ethereum, the Slow route carries native ETH and these tokens: WBTC, USDT, PYUSD, PAXG, wrapped SOL, wrapped BNB, NEAR, USDG and POL. ETH can also use the Fast route. For the full list, see *Which bridge networks and tokens can I use?*
 
 Before you confirm, check the route, the amount and the fees on the review screen.
-
-On Testnet, use test tokens only. A route that works on Testnet may not be on Mainnet yet.
 
 If a transfer is still pending, don't start it again. Open it in **Activity** to check its status. A Fast transfer usually finishes on its own. If a transfer into Bread gets stuck, **Activity** shows **Deposit locked**: your deposit is safe, and you can select **Retry bridge** or **Withdraw deposit**. If a transfer out of Bread fails, your funds stay on Miden. **Activity** shows **Awaiting Return** until the block after which you can claim them, then **Ready to Claim**. See *How do I get my funds back from a locked or failed transfer in Bread?* A Slow transfer out of Miden may need a manual claim; some withdrawals are claimed automatically. Select **Claim Asset** only if the transfer details in **Activity** still show funds ready to claim, and connect the wallet for the matching destination address. See *What should I check if a bridge deposit or withdrawal is delayed?*
 
 ### 15. Can I swap tokens across chains?
 Category: Crosschain › Moving across chains
 
-Partner Mainnet does not currently offer crosschain swaps. The Fast, Circle and Agglayer routes move their supported assets between chains; do not treat them as a general token-swap service. A Swap within Miden is a different operation.
+Partner Mainnet does not currently offer crosschain swaps. The Fast, Circle, Agglayer and NEAR Intents routes move their supported assets between chains; do not treat them as a general token-swap service. To use NEAR Intents, see *How do I move funds across chains with NEAR Intents?* A Swap within Miden is a different operation.
 
 Use a crosschain swap only if your installed version and selected network explicitly offer that source token, destination token and route.
 
 Check the quote, expected received amount, fees and recipient before signing. If the quote expires or changes, review the updated quote. Do not assume a route is available because another token or network works.
 
-Use test assets on Testnet. Use Mainnet routes only when your installed released version supports them. See *What is the difference between the Fast and Slow routes?*
+Use Mainnet routes only when your installed released version supports them. See *What is the difference between the Fast and Slow routes?*
 
 ### 16. Can I earn yield in Bread?
 Category: Earn › Earning yield
@@ -308,7 +321,7 @@ The vaults Bread offers are listed under **Available Vaults** in **Earn**. On Ma
 
 You can withdraw positions on Base and Ethereum. Withdrawals from Arbitrum aren't available at the moment. If you have a position on Arbitrum, contact [support](/feedback).
 
-Review the market, network, fees and expected amount before confirming. A missing or disabled deposit control means you should not start a deposit. Testnet uses test assets and estimated rewards there do not represent real returns.
+Review the market, network, fees and expected amount before confirming. A missing or disabled deposit control means you should not start a deposit.
 
 The external lending-market portion can be publicly visible. See *Are my funds private while they earn?*
 
@@ -322,7 +335,7 @@ Earn does not provide the same privacy as holding assets in your private Miden a
 - **In an external lending market:** the amount, activity and rewards may be publicly visible.
 - **On return:** the assets go back to your Miden account after the route completes and the transfer is accepted.
 
-Earn availability depends on your installed wallet, network, eligibility and provider route. Testnet uses test assets. Review the available route and quote before starting a deposit. See *Can I earn yield in Bread?*
+Earn availability depends on your installed wallet, network, eligibility and provider route. Review the available route and quote before starting a deposit. See *Can I earn yield in Bread?*
 
 ![](earn-across-the-privacy-line.png)
 
@@ -333,11 +346,11 @@ When someone sends you tokens, they show up as a pending transfer on the **Activ
 
 **Steps:**
 
-1. Open Bread and select the **Activity** tab.
+1. Open Bread and select **Activity** (the pulse-line icon).
 
    ![Bread Wallet's Activity page, with a pending transfer and the Accept Transfer button](E24-accept-activity.png)
 
-2. If **Activity** opens in **Groups**, open **View options** and choose **List**. Bread remembers your choice. Then select the **Pending** tab to see only the transfers you haven't accepted yet.
+2. Select the **Pending** tab to see only the transfers you haven't accepted yet.
 
    ![Bread Wallet's Activity page, with the Pending tab selected](E25-accept-pending-tab.png)
 
@@ -367,16 +380,16 @@ If accepting a transfer fails, the transfer stays in your **Activity** list and 
 
 **Steps:**
 
-1. Open Bread and select the **Activity** tab.
+1. Open Bread and select **Activity** (the pulse-line icon).
 
    ![Bread Wallet's Activity page, with a transfer showing the Retry button](E30-accept-fails-activity.png)
 
-2. If **Activity** opens in **Groups**, open **View options** and choose **List**. Then select the **Pending** tab and find the transfer card that shows a **Retry** button.
+2. Select the **Pending** tab and find the transfer card that shows a **Retry** button.
 
    ![Bread Wallet's Activity page, with the Pending tab selected and the Retry button](E31-accept-fails-pending-tab.png)
 
 3. Let the wallet sync and check the transfer status and your balance. A failed or interrupted screen does not prove that nothing reached the network. Wait while an acceptance is still processing.
-4. If the card shows **Claim queued**, Bread will retry by itself, so wait. Select **Retry** only when those checks confirm the acceptance failed. If the outcome is uncertain, contact [support](/feedback) before trying again. If the card shows **You can retry after** a time, Guardian is holding the transaction, and **Retry** works once that countdown ends.
+4. If the card shows **Claim queued**, Bread will retry by itself, so wait. If the expanded card says **The wallet tries again after** a time, Bread will try again by itself then. If it shows **Copy error details**, select it and paste the text into your support report. Select **Retry** only when those checks confirm the acceptance failed. If the outcome is uncertain, contact [support](/feedback) before trying again. If the card shows **You can retry after** a time, Guardian is holding the transaction, and **Retry** works once that countdown ends.
 
 If the expanded card shows an expiration date, accept the transfer before then. After that date, a recallable transfer can be reclaimed by the sender; after expiry, a USDCX transfer may return to the sender automatically if it is worth more than its network fee and they have **Auto-accept USDCX transfers** on. If the card shows **Accept Transfer** rather than **Retry**, it is a pending transfer awaiting acceptance.
 
@@ -395,7 +408,7 @@ You need spendable **USDCx** in your Miden wallet to fund an Earn deposit. The e
 
 - Check **Activity** for incoming transfers that still need acceptance. Eligible USDCx transfers can be accepted automatically when **Auto-accept USDCX transfers** is on in **General** settings. Other transfers may need **Accept Transfer**. See *How do I accept a pending transfer?*
 - Keep a reserve for the network fee shown by Bread. On Mainnet, your USDCx balance must cover both the deposit and the displayed network fee; do not enter your entire balance without checking the fee reserve.
-- Check the exact account, network and supported market before requesting a quote. Testnet assets cannot fund a Mainnet position.
+- Check the exact account, network and supported market before requesting a quote.
 
 To make a deposit, see *How do I deposit into Earn?*
 
@@ -422,7 +435,7 @@ Depositing spends USDCx from your Miden balance. The supported route supplies na
 
    ![Bread Wallet's Deposit Amount page, with an amount entered](E37-earn-deposit-amount.png)
 
-4. Check the **Deposit Amount**, market, **Route**, **Estimated time** and **Max network fee**. Select **Open position** only when the details are correct and the action is available.
+4. Check the **Deposit Amount**, market, **You receive**, **Minimum received**, **Route fee**, **Route**, **Estimated time** and **Max network fee**. Select **Open position** only when the details are correct and the action is available. If Bread then says the quote changed, nothing was sent. Check the new amounts and select **Open position** again.
 
    ![Bread Wallet's deposit review, with the Open position button](E38-earn-deposit-review.png)
 
@@ -504,10 +517,10 @@ Category: Earn › Earning yield
 
 Earn depends on your installed version, network, eligibility and an available provider quote. If a control is disabled or a quote is unavailable, do not submit a new transaction. See *Can I earn yield in Bread?*
 
-- **Depositing** costs a Miden network fee. Check the displayed fee asset and **Max network fee** before confirming; keep enough USDCx on Mainnet for the deposit and that fee. The completed transaction shows the **Network Fee** paid.
+- **Depositing** costs a Miden network fee, and a route fee comes out of the amount you deposit, so **You receive** can be less than you enter. Check **You receive**, **Minimum received**, **Route fee**, the displayed fee asset and **Max network fee** before confirming; keep enough USDCx on Mainnet for the deposit and the network fee. The completed transaction shows the **Network Fee** paid.
 - **Withdrawing** on the supported Earn route has its network fee covered for you. Accepting the returned USDCx into your balance is a normal Miden transaction with a small network fee, paid in USDCx. That does not mean the withdrawal has no costs: route costs are reflected in the quoted receipt. Check **You withdraw**, the expected receipt, the minimum receipt and **Route fees** before confirming.
 
-Amounts and fees depend on the route and quote. Testnet fees and balances do not establish Mainnet costs. See *What do I need before I can use Earn?*
+Amounts and fees depend on the route and quote. See *What do I need before I can use Earn?*
 
 ### 26. What should I do if an Earn deposit or withdrawal fails?
 Category: Earn › Earning yield
@@ -544,7 +557,7 @@ For a supported position on the same network, recovery uses your recovery phrase
 
 Your Earn position belongs to your account, not to a device. When you recover on another device, **Add this device** keeps your other devices working, and **Make this device the main one** removes them. Either way, the position stays with the account.
 
-Recovery does not move a Testnet position to Mainnet. Developer-created accounts without Guardian require a separate recovery plan.
+Developer-created accounts without Guardian require a separate recovery plan.
 
 To restore, see *How do I restore my wallet with a recovery phrase?*
 
@@ -691,7 +704,7 @@ The page then shows your limit, for example **Current limit: $500 a day**.
 **Good to know:**
 
 - **Stored on this device.** Limits and spending history are kept only on this installation. Resetting app data or reinstalling the wallet removes them.
-- **Priced assets only.** Assets the wallet cannot price are not covered by this USD limit. Review any price warning before confirming.
+- **Priced assets only.** Assets the wallet cannot price are not covered by this USD limit. If Bread says **This transaction's value cannot be checked right now. Authenticate to send it anyway.**, it can't value the transaction, so the amount won't count toward your limit. Authenticate only if you still want to send it.
 - **A local safety check.** The limit is not an on-chain restriction. Anyone with direct access to your keys can bypass it.
 
 Your daily spending limit does not raise or replace the Partner Mainnet total wallet-balance cap. See *What is the Partner Mainnet deposit limit?*
@@ -732,7 +745,7 @@ The **Address Book** saves addresses under a name, so you can send to a person w
    ![Bread Wallet's Address Book page, with the New contact button](E61-address-book.png)
 
 2. Select **New contact**.
-3. Enter the **Address**, then a **Name**. Use the full Miden address supplied for the correct network. You can also save an Ethereum (0x) address with its network, for sending to another chain. Do not reuse a Testnet address for Mainnet.
+3. Enter the **Address**, then a **Name**. Use the full Miden address supplied for the correct network. You can also save an Ethereum (0x) address with its network, for sending to another chain.
 
    ![Bread Wallet's New contact page, with the Address and Name fields](E62-new-contact.png)
 
@@ -831,16 +844,16 @@ Before you continue:
 
 1. Confirm that you have the recovery phrase written correctly and stored offline. A passcode, password or biometric unlock alone cannot restore a wallet on a new installation.
 2. Check which network and Guardian the account uses. Standard Guardian recovery needs your phrase and the Guardian operator that keeps your account state.
-3. Check **Activity**, balances and any in-flight bridge or Earn transfers. Record non-secret references you may need to follow up.
-4. Keep any working installation until you have confirmed a supported recovery path. Do not assume an encrypted-file guide applies to your released version.
+3. Check **Activity**, balances and any in-flight bridge or Earn transfers. If a swap is still open, select **Cancel swap** if Bread offers it, and don't reset until the funds are back in your balance. Record non-secret references you may need to follow up.
+4. If Bread still works on one of your devices, don't remove it yet. First make sure you can get your wallet back another way, such as with your recovery phrase. Instructions for restoring from an encrypted wallet file might not match the version of Bread you have. That option may be missing from your version, or it may work differently. So don't count on the file alone to get your wallet back.
 
 If you forgot the wallet password, use the wallet's recovery flow to reimport the account and choose new protection. Until you choose **Erase and restore wallet**, **Back to sign in** leaves your current wallet as it was. Support cannot reset your recovery phrase. If the phrase is missing, do not sign out or reset; contact [support](/feedback).
 
-If your installed version offers **Profile** → **Security** → **Encrypted Wallet File**, treat that file as a sensitive backup. It is a snapshot, not a continuously updated copy; save a new snapshot after account changes. Keep it protected and never attach it to a support report. Availability depends on your wallet version and account type.
+If your installed version offers **Profile** (the person icon) → **Security** → **Encrypted Wallet File**, treat that file as a sensitive backup. It is a snapshot, not a continuously updated copy; save a new snapshot after account changes. Keep it protected and never attach it to a support report. Availability depends on your wallet version and account type.
 
 Restoring Guardian account state from a file does not by itself complete recovery. Replacing the everyday key can still need the Guardian operator; a compatible, previously saved everyday key pair can be another supported path in versions that offer it. Do not assume a file alone or an older snapshot guarantees recovery. If the operator is unavailable or you are unsure which backups you have, keep the working installation and contact [support](/feedback) before resetting.
 
-Resetting does not cancel a transaction already submitted to a network and does not move Testnet assets to Mainnet. See *How do I restore my wallet with a recovery phrase?*
+Resetting does not cancel a transaction already submitted to a network. See *How do I restore my wallet with a recovery phrase?*
 
 ### 40. What should I check if a bridge deposit or withdrawal is delayed?
 Category: Troubleshooting › Common issues
@@ -848,7 +861,7 @@ Category: Troubleshooting › Common issues
 A bridge transfer can include a source-chain transaction, route processing and a destination-chain claim or arrival. Confirmation on the source chain alone does not mean the destination balance has updated.
 
 1. Check the source and destination networks, token and recipient in the original transfer.
-2. Open **Activity** and read the existing transfer's status and any claim or recovery action. On the Fast route, a transfer into Bread can show **Deposit locked**, and a transfer out can show **Awaiting Return**, **Ready to Claim**, **Returning Funds** or **Funds Returned**. Keep the wallet connected and let it sync.
+2. Open **Activity** and read the existing transfer's status and any claim or recovery action. On the Fast route, a transfer into Bread can show **Deposit locked**, and a transfer out can show **Awaiting Return**, **Ready to Claim**, **Returning Funds** or **Funds Returned**. On NEAR Intents, a deposit shows **Waiting for deposit** until your funds reach its address: select it, then **Show deposit address** to see the address again. A refunded transfer shows **Failed**. Keep the wallet connected and let it sync.
 3. Check whether an incoming Miden transfer is waiting to be accepted. See *How do I accept a pending transfer?*
 4. If the outcome is uncertain, check the source and destination balances before retrying. Do not submit a second deposit or withdrawal just because the screen was interrupted.
 5. If it remains delayed, report the route, networks, wallet version and a non-secret transaction reference. Hide sensitive information in screenshots. See *How do I send feedback or report a problem?*
@@ -864,13 +877,13 @@ If Bread shows **Bridge deposit failed**, see *What should I do if a bridge depo
 ### 41. How do I send feedback or report a problem?
 Category: Troubleshooting › Common issues
 
-Open [the Bread feedback form](/feedback), or choose **Send feedback** from the wallet's **Profile** and **About** section.
+Open [the Bread feedback form](/feedback), or choose **Send feedback** from the wallet's **Profile** (the person icon) and **About** section.
 
-Use **Short title** for one clear summary and **Description** for the details. Choose the feedback type. For a bug, include what you did, what you expected, what happened, your platform, app version and network. Describe one problem per report where possible.
+Use **Title** for one clear summary and **Description** for the details. Choose the **Feedback type**, **Platform** and **Network**, and enter your **Email**. You can also add your **Telegram handle**. For a bug, also fill in **App version**, **Steps to reproduce**, **Expected result** and **Actual result**. Describe one problem per report where possible.
 
-Before adding a screenshot, hide recovery information, signing keys, passwords, invitation codes and any other sensitive information. Never attach a wallet backup file. Never enter a recovery phrase in the form. Support will never ask for it.
+Before adding a screenshot, hide recovery information, signing keys, passwords and any other sensitive information. Never attach a wallet backup file. Never enter a recovery phrase in the form. Support will never ask for it.
 
-Choose **Submit feedback** when your report is ready. If the form cannot open, check your connection and try the link again. Do not reset the wallet to fix a feedback-page problem.
+Choose **Submit feedback** when your report is ready. If the form cannot open, check your connection and try the link again.
 
 ### 42. How do I send or receive tokens on Miden?
 Category: Manage wallet › Sending, receiving, and claiming
@@ -888,29 +901,24 @@ Open **Send**, enter or select the recipient, choose the token and amount, then 
 Track the send in **Activity**. A confirmed send can still require the recipient to accept the transfer. See *My transfer shows as confirmed, but the token never arrived.*
 
 ### 43. What should I check before a Swap?
-Category: Crosschain › Moving across chains
+Category: Swap › Swapping tokens
 
 Swap trades one token for another inside Miden. On Partner Mainnet you can swap these pairs, in either direction:
 
-- ETH and USDT
-- WBTC and USDT
-- Wrapped SOL and USDT
 - USDCX and USDT
-- ETH and USDCX
-- WBTC and USDCX
-- Wrapped SOL and USDCX
+- ETH, WBTC, Wrapped SOL, NEAR, PAXG or WBNB, each with USDT or USDCX
 
-Wrapped SOL can appear as **SOL** in the token picker. WBNB and PYUSD can't be swapped yet. The token picker shows the current pairs. Swap prices come from [Forkchoice](https://forkchoice.xyz/).
+Wrapped SOL can appear as **SOL** in the token picker. The token picker shows the current pairs. For the steps, see *How do I swap tokens in Bread?*
 
 Swap only works within Miden. To move tokens to or from another blockchain, see *Which bridge networks and tokens can I use?*
 
 **Before you confirm**
 
-After you choose **Review Swap**, check **You Send**, **You Receive**, **Rate**, **Slippage** and **Max network fee**. Slippage is how far below the current rate your order may fill. The network fee is paid in USDCX, so keep some in your wallet.
+After you choose **Review Swap**, check the heading, which shows what you pay and about how much you receive. Then check **Order type**, **Rate**, **Fill**, **Max network fee** and **Slippage**. **Private** is the default order type, which Bread describes as **Only you and the solver see this order**. For **Public**, it says **Anyone can see this order on chain**. Slippage is how far below the current rate your order may fill. The network fee is paid in USDCX, so keep some in your wallet.
 
 **How a swap fills**
 
-A swap is an order. If there isn't enough liquidity at the current price, Bread warns you that only part of it may fill right away. The rest waits until the time you set in **Cancel if not filled within**. Anything still unfilled then comes back to you, and until then that amount stays reserved for the order.
+A swap is an order. If there isn't enough liquidity at the current price, Bread warns you that only part of it may fill right away. The rest waits until the time you set in **Cancel if not filled within**. Anything still unfilled then comes back to you the next time Bread is open and unlocked. Until then, that amount stays reserved for the order. **Auto accept** is the switch below **Cancel if not filled within**. With it on, Bread adds the tokens you get from the swap to your balance by itself. With it off, you accept them yourself in **Activity**. It's a different switch from **Auto-accept USDCX transfers**, which is for incoming USDCX.
 
 You can follow the order in **Activity** and stop it there with **Cancel swap**.
 
@@ -926,7 +934,7 @@ Category: Getting started › Setup and basic use
 
 **Explore** opens the catalog of apps you can use with Bread on Mainnet. The apps shown can differ between wallet versions. An app appearing in the catalog does not guarantee every feature inside it is available.
 
-1. Open **Explore** and choose an app.
+1. Open **Explore** (the compass icon) and choose an app.
 2. Check the app's address and the account it asks to connect. Never enter your recovery phrase, signing keys or wallet password into a mini-app or website.
 3. Review each request in the wallet before approving it. Bread won't let you approve a transaction it can't simulate. A signature request that says it cannot authorize a transaction from your account can't move your funds. Connecting an app is separate from approving a transfer or signing a transaction. Cancel requests you do not understand.
 
@@ -991,7 +999,7 @@ USDC sent through this route arrives in Bread as USDCX. If a Fast transfer gets 
 
 **NEAR Intents**
 
-In **Send**, Bread labels this route **NEAR Intents**. In **Receive**, it's the **Near Intents** tab. Availability depends on your region, so the route may not appear for you.
+In **Send**, Bread labels this route **NEAR Intents**. To deposit with it, open **Receive**, select **Cross-chain**, then **Deposit from another chain**. If you turned on **Deposit without connecting a wallet** in **Advanced Settings**, Bread opens a different page instead; turn that setting off to follow these steps, or see *How do I add funds without connecting a wallet?* Availability depends on your region, so the route may not appear for you.
 
 **Before you move funds**
 
@@ -1012,7 +1020,7 @@ If Bread reports a Guardian connection or authentication error, such as 401, kee
 If your old device was lost or stolen, choose **Make this device the main one** when you recover, so that device can no longer sign for your account. When you recover with your recovery phrase on another device, Bread asks how this device should join your wallet. **Add this device** keeps your other devices working, so you can use the account on both. **Make this device the main one** removes every other device. Either way, this device gets its own everyday key, and a small network fee is paid from the account. A removed device shows **Another device holds this account**. If it still holds the recovery phrase, it can take the account back with **Make this device the main one**, which removes the other devices in turn. If you have already recovered elsewhere, continue on the device where recovery completed instead of repeatedly recovering back and forth.
 
 1. Check your internet connection and update through the official store. If the wallet is still syncing or rotating an everyday key after recovery, let that operation finish before starting another one.
-2. Confirm that the wallet is on the network used by the original account. Mainnet and Testnet have different account state. Do not replace RPC or Guardian endpoints with addresses supplied by strangers.
+2. Confirm that the wallet is on the network used by the original account. Do not replace RPC or Guardian endpoints with addresses supplied by strangers.
 3. If the error continues, record the exact message, the time it occurred, your platform, wallet version, network and the Guardian name shown by the wallet. Keep recovery information and signing keys out of the report.
 4. Contact [support](/feedback) before resetting, reinstalling or trying repeated recovery attempts. Keep any working installation while the issue is investigated.
 
@@ -1066,11 +1074,11 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
 1. Tap **Send**. Under **Send to**, paste your MetaMask address, or pick it from **Recent** or **Address Book**.
 
-   ![Bread's Send to page, with Paste, Address Book, Scan QR code and the Recent list](M15-send-out-send-to.png)
+   ![Bread's Send to page, with Paste, Address Book, the QR code button and the Recent list](M15-send-out-send-to.png)
 
-2. Under **Network**, which reads **Select network** until you choose one, tap it and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. The list also shows **Polygon** and **Robinhood Chain**, which Circle's route doesn't serve. Then tap **Continue**.
+2. Tap the network button under the address, which reads **Select network** until you choose one, and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. The list also shows **Polygon** and **Robinhood Chain**, which Circle's route doesn't serve. Then tap **Continue**.
 
-   ![Bread's Send to page, with a saved MetaMask contact and Network set to Ethereum](M15a-send-out-network.png)
+   ![Bread's Send to page, with a saved MetaMask contact and Ethereum chosen as the network](M15a-send-out-network.png)
 
    ![Bread's Select network list, with Ethereum, Base, Arbitrum One, Arc, Polygon and Robinhood Chain](M15b-send-out-select-network.png)
 
@@ -1094,9 +1102,9 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
    ![Bread's Generating Transaction page, with its progress steps and the Hide button](M16b-send-out-generating.png)
 
-8. When **Burn submitted** appears, tap **View in Activities** to follow the transfer.
+8. When Bread is done, tap **View in Activities** to follow the transfer.
 
-   ![Bread's Burn submitted page, with the Done and View in Activities buttons](M17-send-out-burn-submitted.png)
+   ![Bread's You bridged page, with the amount, its Status and details, and the Done and View in Activities buttons](M17-send-out-burn-submitted.png)
 
 9. In **Activity**, tap the transfer to open it. When its **Status** reads **Confirmed**, Circle reports the withdrawal as confirmed. When Circle also reports the payout transaction, **Receiving Tx** links to it. If it shows **Payout failed**, or the USDC doesn't arrive while it shows **Burn confirmed** or, after two hours, **Payout delayed**, see *My USDC or USDCX bridge transfer hasn't arrived. Who can help?*
 
@@ -1159,12 +1167,12 @@ On an older version, the store may not offer Bread, or it may not install. The s
 
 If your device meets these minimums and Bread still won't install or open, contact [support](/feedback). Include your device model, its system version and your Bread version.
 
-### 53. Why is Bread or Earn unavailable here?
+### 53. Why is Bread or Earn unavailable?
 Category: Troubleshooting › Common issues
 
-Bread blocks access in certain countries and regions. There, Bread shows **Wallet unavailable in your region** and the whole wallet is blocked, including withdrawals. New Earn deposits are blocked in the United Kingdom and New York. Individual games and apps may have additional regional restrictions.
+Bread blocks access in certain countries and regions. There, Bread shows **Wallet unavailable in your region** and the whole wallet is blocked, including withdrawals. New Earn deposits are blocked in the United Kingdom and New York. Individual games and apps may have additional regional restrictions. Swap can also be restricted where you are. See *Why is Swap unavailable?*
 
-If Bread can't check your region, for example, during a service problem, the wallet stays open, but new Earn deposits show **Temporarily unavailable**. Existing Earn positions can still be withdrawn. Restart Bread to check again.
+If Bread can't check your region, for example, during a service problem, the wallet stays open, but new Earn deposits and Swap show **Temporarily unavailable**. Existing Earn positions can still be withdrawn. Restart Bread to check again.
 
 See the full list of restrictions on the [compliance page](https://0xmiden.github.io/wallet/compliance/).
 
@@ -1197,6 +1205,7 @@ Category: Crosschain › Moving across chains
 You can use a wallet app that supports WalletConnect, such as MetaMask, Rainbow or Uniswap Wallet. The wallet also needs to support the network you're sending from. See *Which bridge networks and tokens can I use?*
 
 - **Bread on your phone:** open **Receive**, tap **Cross-chain** and choose your wallet from the list.
+- **No wallet to connect:** under **Connect wallet**, choose **Deposit from another chain** to deposit with NEAR Intents instead. See *How do I move funds across chains with NEAR Intents?* If you turned on **Deposit without connecting a wallet** in **Advanced Settings**, Bread opens a different page instead; turn that setting off to follow these steps, or see *How do I add funds without connecting a wallet?*
 - **Bread extension:** scan the QR code with a wallet app on your phone. Browser-extension wallets, such as the MetaMask extension, can't connect to the Bread extension.
 - **Miden Bridge:** to use a browser-extension wallet such as MetaMask, go to [Miden Bridge](https://bridge.miden.xyz/) on your computer. See *How to add funds into Bread?*
 
@@ -1431,12 +1440,12 @@ The Bread app on your phone or computer locks itself after it has been in the ba
 ### 65. Why don't I see a token on Home?
 Category: Troubleshooting › Common issues
 
-Bread hides very small balances from Home. **Hide dust tokens** in **Profile** › **General** is on by default. It hides tokens worth less than $0.001, including a zero balance of a token Bread can price. Your native token always stays visible, and so does any token Bread can't price. To see every token, turn **Hide dust tokens** off.
+Bread hides very small balances from Home. **Hide dust tokens** in **Profile** (the person icon) › **General** is on by default. It hides tokens worth less than $0.001, including a zero balance of a token Bread can price. Your native token always stays visible, and so does any token Bread can't price. To see every token, turn **Hide dust tokens** off.
 
 ### 66. How do I use my wallet on more than one device?
 Category: Manage wallet › Security and recovery
 
-On a Guardian-backed account, you can use Bread on more than one device. Each device has its own everyday key. You can see and remove devices in **Profile** › **Security** › **Devices**.
+On a Guardian-backed account, you can use Bread on more than one device. Each device has its own everyday key. You can see and remove devices in **Profile** (the person icon) › **Security** › **Devices**.
 
 **Add a device**
 
@@ -1487,13 +1496,13 @@ On Mainnet, only **LambdaClass** and **Para** support it right now. If your Guar
 **Steps**
 
 1. Select **Profile** (the person icon), then select **Cryptography** under **Security**.
-2. Select **Switch signature scheme**. Next to it, Bread shows the scheme your keys use now, **ECDSA** or **Falcon**.
+2. **Cryptography** shows the scheme your keys use now, **ECDSA** or **Falcon**. Select **Switch signature scheme**.
 
-   ![Bread's Cryptography page, with Switch signature scheme reading ECDSA](E83-pq-cryptography.png)
+   ![Bread's Cryptography page, showing ECDSA under Signature scheme, with the Switch signature scheme button at the bottom](E83-pq-cryptography.png)
 
 3. Choose **Falcon**, marked **Post-quantum signing**, then select **Review switch**.
 
-   ![Bread's Switch signature scheme page, with Falcon selected, marked Post-quantum signing, and the Review switch button](E84-pq-choose-scheme.png)
+   ![Bread's Signature scheme page, with Falcon selected, marked Post-quantum signing, and the Review switch button](E84-pq-choose-scheme.png)
 
 4. On **Switch to Falcon**, check that **Everyday key** and **Recovery key** read **Falcon**, and that **Guardian acknowledgement** reads **ECDSA**. **Recovery key** is your emergency key. Check the **Maximum network fee**, then select **Confirm switch**.
 
@@ -1509,3 +1518,171 @@ If you leave before the switch finishes, **Cryptography** shows **View switch pr
 **Switch back to ECDSA**
 
 Follow the same steps, and choose **ECDSA** in step 3. The review page then reads **Switch to ECDSA**.
+
+### 69. What is the minimum amount I can swap?
+Category: Swap › Swapping tokens
+
+You need to swap at least $1 worth of a token, based on its current price. With USDCX, that's 1 USDCX. Keep some USDCX in your wallet for the Miden network fee, even if you're paying with a different token. If your wallet is empty, see *How to add funds into Bread?*.
+
+To place a swap, see *How do I swap tokens in Bread?*
+
+If you see **Offer at least $1 worth of assets to swap**, check the dollar value of the amount you're offering. If Bread shows **The USD price is unavailable. Try again shortly**, Bread has no current dollar price for the token you're paying with. Wait a few minutes. If the message stays, choose another token under **You Pay**.
+
+### 70. Why did my swap come back unfilled?
+Category: Swap › Swapping tokens
+
+Bread places a swap order at the rate you reviewed. If there aren't enough tokens available at that rate, the order may fill in part or wait without a match. After you select **Review Swap**, check **Fill** to see whether Bread expects a full fill, a partial fill, or difficulty finding a match.
+
+Bread returns any unfilled amount after the time you set in **Cancel if not filled within**, the next time Bread is open and unlocked. Until then, the order can still fill. This happens whether **Auto accept** is on or off. That switch, below **Cancel if not filled within** after you select **Review Swap**, is only about the tokens you get from the swap. With it on, Bread adds them to your balance by itself. With it off, you accept them yourself in **Activity**. **Returning funds** means the return is being processed. If **Solver** on the swap's page says **Not accepted by the solver. Returning funds**, the order was refused, so Bread is returning it before the time you set. On the swap's page in **Activity**, **Reclaimed** or **Partially filled, remainder reclaimed** means the unfilled part came back. The part that filled stays exchanged.
+
+If you closed Bread, reopen it, let it sync, and check the order in **Activity** and both token balances. If the return stays stuck and the token coming back isn't USDCX, check that you have some USDCX for the network fee. If it's still stuck, use [Contact Support](/contact) with the swap's **Transaction ID**. If an order has already returned, you can get a fresh quote later or choose a longer window for a new order.
+
+### 71. Why is my swap blocked by a pending transaction?
+Category: Swap › Swapping tokens
+
+Bread may show **Wait for your pending transaction to finish before swapping**. Bread waits for earlier transactions to finish so it can check what you can spend and what you need for fees.
+
+1. Select **Activity** (the pulse-line icon), then choose **Pending**.
+2. Select **All** and look for a transaction marked **Not confirmed**. Also check any recent swap, incoming bridge transfer or Earn withdrawal for a claim in progress. These can block a swap even when **Pending** looks empty.
+3. Keep Bread open and connected so it can sync. Check **Activity** and your balances before trying again.
+
+If the message stays with nothing visibly pending, use [Contact Support](/contact). Add a screenshot of the warning, and say in **Description** what **Activity** shows. Keep your current installation while support checks the issue.
+
+### 72. Why is Swap unavailable?
+Category: Swap › Swapping tokens
+
+The message in Bread tells you what to check.
+
+- **Temporarily unavailable** means Bread couldn't reach the swap service or couldn't check your location. It can also show for a moment after you open Bread, while that check runs. Wait a few minutes, then restart Bread. If the message stays, use [Contact Support](/contact).
+- **Swap is not available on this network** means there are no configured swap tokens for the selected network. See *How do I prepare for Mainnet and check my network?*.
+- **Not available where you are** means Swap is restricted in your location. See [Miden's compliance disclosures](https://0xmiden.github.io/wallet/compliance/).
+- **Swaps are paused. Try again shortly** shows after you select **Review Swap** when Bread can't confirm that the swap service is taking private orders. It can show for a moment as the screen opens. Stay on the screen: Bread checks again every 20 seconds, and you can confirm once the service answers.
+
+### 73. How long does a swap take?
+Category: Swap › Swapping tokens
+
+After you select **Review Swap**, **Usually fills in** gives you an estimate from the swap service. When the service has no estimate, Bread shows **~30s**. After you place the order, Bread also says it usually fills in about 30 seconds. That's a general guide, not an estimate for your order. The order can take longer, fill in parts, or expire if there aren't enough tokens available at the rate you reviewed.
+
+**Cancel if not filled within** defaults to **2 min** for a new order. You can also choose **1 hour**, **1 day**, or **7 days**. After that time, Bread starts returning any unfilled amount the next time Bread is open and unlocked, whether the **Auto accept** switch below **Cancel if not filled within** is on or off. The return can take additional time to confirm.
+
+Open the original swap in **Activity** to check how much filled and whether a payout or return is complete. **Solver** on that page shows how far the order has got: **Sending to solver**, **Waiting for a match**, then **Filling**. **Not yet with the solver** means Bread has been trying to send the order for more than 5 minutes. It keeps trying while the order is open. See *Why did my swap come back unfilled?*.
+
+### 74. How does slippage work on a swap?
+Category: Swap › Swapping tokens
+
+You set **Slippage** after you select **Review Swap**. When you enter how much to pay, it's how far below the current rate your order may fill. Bread starts at **0.05%**. You can enter **0.01%** to **1%**, with up to two decimal places. A higher setting can reduce what you receive. Check **You Receive** after changing slippage to decide whether you're comfortable with the new amount.
+
+If you type the **You Receive** amount yourself, that target stays fixed and slippage adjusts the calculated payment. Check **Exact pay amount** before confirming. An order that fills only in part can still deliver less than your target.
+
+### 75. What fees do I pay on a swap?
+Category: Swap › Swapping tokens
+
+After you select **Review Swap**, the **Rate** already includes the fee charged by the service that matches your order. The info button next to **Rate** shows that fee. Bread shows the most you could pay in Miden network fees to place the order under **Max network fee**.
+
+Miden network fees are paid in USDCX. Claiming a payout or returning an unfilled amount can also cost a network fee. Keep some USDCX available even when you're swapping USDCX itself. See *Why do I need USDCX for network fees?*.
+
+### 76. How do I cancel a swap?
+Category: Swap › Swapping tokens
+
+1. Open the swap in **Activity** and check whether any of it filled.
+2. If **Cancel swap** is available, select it and confirm. Bread returns the amount still on offer. Anything that already filled stays exchanged.
+3. Let Bread sync while it shows **Returning funds**. Check the status and your balance before placing another order.
+
+If the button is missing, the order may have filled, the return may be in progress, or the time you set may have passed. Bread then returns the unfilled amount on its own, whether **Auto accept** is on or off. If you still have an unfilled amount and can't cancel or see a return, use [Contact Support](/contact) with the swap's **Transaction ID**. Keep some USDCX available for the fee to return the unfilled amount.
+
+### 77. Why does my swap say Payout stuck?
+Category: Swap › Swapping tokens
+
+**Payout stuck** means part or all of the swap matched, and Bread keeps running into a problem accepting those tokens into your spendable balance. Open the original swap in **Activity** and read the reason shown.
+
+- If Bread can't pay the network fee, add USDCX first. See *Why do I need USDCX for network fees?*.
+- If the network is unavailable, let Bread reconnect. If the payout is failing at Guardian, see *What should I do if Guardian cannot connect?*.
+
+Bread keeps trying on its own while it's open and unlocked, waiting longer after each failure, up to once a day. To try now, choose **Retry payout**.
+
+If the payout still fails, use [Contact Support](/contact) with the swap's **Transaction ID** and the message in **Activity**.
+
+### 78. Why can't I select a token in Swap?
+Category: Swap › Swapping tokens
+
+The **You Receive** picker shows the tokens currently paired with the token under **You Pay**. The available pairs can change. If the token you want is missing, check the token you're paying with and use a pair shown in the current picker.
+
+If Bread says **This pair can no longer be swapped. Go back and choose another token**, the pair is no longer listed, or you changed the token under **You Pay** after typing a **You Receive** amount. Choose a token in the **You Receive** picker again. If both tokens are available and Bread shows **Price unavailable. Try again shortly**, wait for a new quote and review it before confirming. If the issue continues, use [Contact Support](/contact) with the token pair and the message you see.
+
+### 79. How do I move funds across chains with NEAR Intents?
+Category: Crosschain › Moving across chains
+
+On Mainnet, you can move funds between Miden and another blockchain with NEAR Intents. Start from **Receive** to bring funds in, or from **Send** to send them out. Bread offers it only for some tokens and networks.
+
+- To bring funds into Bread, open **Receive**, select **Cross-chain**, then **Deposit from another chain**. You don't need to connect a wallet. If you connected one before, Bread opens **Enter amount** instead: select your wallet address next to it, then **Deposit from another chain**. Choose the token and the network you're sending from, enter the amount and your **Refund address** on that network, then select **Review**. Check what you'll receive, then select **Show deposit address**, or on a phone slide **Slide to show deposit address**. From your other wallet, send exactly the **Deposit amount** to the address under **To this address**, on that network, before the address expires. If Bread shows a **Memo**, include it, or the deposit can be lost. If you turned on **Deposit without connecting a wallet** in **Advanced Settings**, Bread opens a different page instead; turn that setting off to follow these steps, or see *How do I add funds without connecting a wallet?*
+- To send funds out of Bread, enter the address in **Send**. If Bread asks you to select a network, choose the network you're sending to. For a Solana, Bitcoin or NEAR address, Bread selects the network for you. After you enter the amount, look for **NEAR Intents** under **Choose a route**. It appears only on networks it serves.
+
+Check the quoted amount and destination before confirming. If Bread says the amount is too small, or that there isn't enough liquidity for it, change the amount. When you send, if Bread says the quote changed or expired, review the new quote, then confirm again. If you're already waiting, check the transfer in **Activity** before trying again. A deposit shows **Waiting for deposit** until your funds reach its address. If the address expires first, it shows **Expired**: start a new deposit to get a new address. A refunded transfer shows **Failed**. If a transfer is refunded, a send from Bread goes back to your Miden account, and a deposit into Bread goes back to the **Refund address** you entered. See *What should I check if a bridge deposit or withdrawal is delayed?*.
+
+### 80. How do I know a message is really from Bread support?
+Category: Troubleshooting › Common issues
+
+Scammers pretend to be Bread support to get your recovery phrase or your funds. Is this email really from Bread? Check before you reply, click a link or send anything.
+
+**How to check**
+
+- Bread support will never ask for your recovery phrase, keys or wallet backup file. Anyone who asks is a scam, however official they look.
+- Anyone who messages you first offering to recover your funds, or to fix a swap or a transfer, is a scam. This includes fake support accounts on social media and in group chats.
+- Bread support answers the reports you send through our [contact form](/contact). The reply comes by email, to the address you gave in the form. If you don't see our email in your inbox, please check your spam folder.
+- Enter your recovery phrase only in the Bread app, when it asks during a step you started yourself, such as restoring your wallet. Never type it into a website or a form.
+- Download Bread only from the official links in *How to install Bread*.
+- Fake websites can copy our pages. Check the address before you connect a wallet or type anything: this Help Center is support.miden.xyz, and Miden Bridge is bridge.miden.xyz.
+
+If you've already shared your recovery phrase or keys, move your remaining funds to a new wallet now. See *Can I recover stolen assets?*
+
+**How to report a fake**
+
+Report impersonation through our [contact form](/contact). Choose **General** under **Feedback type**, and tell us in **Description**:
+
+- the fake account's name or handle, or the email address or phone number it used
+- the website address, if there was one
+- where it happened, such as email, X or Telegram
+- roughly when it happened
+
+You can add a screenshot of the messages, but first check that it doesn't show your recovery phrase or keys.
+
+### 81. How do I swap tokens in Bread?
+Category: Swap › Swapping tokens
+
+Swap trades one token for another inside Miden. You need at least $1 worth of a token to swap, and some USDCX for the Miden network fee, even if you're paying with a different token. See *What is the minimum amount I can swap?*
+
+1. On **Home**, select **Swap** (the two-arrows icon) at the top. Select the token under **You Pay**, choose a supported token under **You Receive**, and enter the amount to pay.
+2. Select **Review Swap**. Check the heading, which shows what you pay and about how much you receive. Then check **Order type**, **Rate**, **Fill** and **Max network fee**. Check **Slippage**, and choose how long the order can stay open under **Cancel if not filled within**.
+3. Select **Swap** to place the order. On a phone, use **Swipe to swap**. Then select **View in Activities** to follow its progress.
+
+Before you confirm, see *What should I check before a Swap?*
+
+### 82. How do I add funds without connecting a wallet?
+Category: Crosschain › Moving across chains
+
+On Mainnet, you can add funds from another blockchain without connecting a wallet. You send them to an address, and Bread moves them into your wallet. This is off unless you turn it on.
+
+**Turn it on**
+
+1. Open **Profile** (the person icon). Under **Developer**, select **Advanced Settings**.
+2. Select **Deposit without connecting a wallet** so it's ticked.
+
+**Add funds**
+
+1. On **Home**, select **Deposit**. You can also open **Receive** and select **Cross-chain**. Bread opens **Deposit**.
+2. Select the token to choose the token and the network you're sending from. Enter the amount.
+3. Check **You receive**. Bread's fees come out of the amount you send. If there's more than one route, you can select **Change** next to **Route** to pick another. Then select **Review**.
+4. Check the details on **Review deposit**. In the extension, select **Show deposit address**. In the app, slide **Slide to show deposit address**.
+5. On **Deposit details**, select the amount to copy it. Under **To this address**, select **Copy**, or **QR code** to scan it with another device.
+6. From the wallet that holds your funds, send exactly that amount of that token, on that network, to that address.
+7. Bread shows **Waiting for your deposit**. You can leave this screen. When Bread sees your money, it shows **Deposit detected**. Keep Bread open until it starts bridging to Miden.
+8. When Bread shows **Deposit arrived**, select **Done**.
+
+**Good to know**
+
+- Bread uses the same address for every deposit from this account, and it doesn't expire. It's not the same as the one-time address you get with NEAR Intents, which expires. If you choose **NEAR Intents** as the route, see *How do I move funds across chains with NEAR Intents?*
+- Bread only looks for the token you chose, on the network you chose. It doesn't see anything else sent to this address.
+- If less arrives than you entered, Bread asks you to send the rest, or to deposit what arrived instead.
+- If you left the deposit screen, Bread can tell you **We see your deposit. Tap to follow it.** while it's open and unlocked, if you allowed notifications. If you closed Bread, open it again and select **Deposit received. Tap to finish.** on **Home**. Bread finishes the deposit while the deposit screen is open.
+- If Bread still shows **Bridge in** after you turn the setting on, this way of depositing isn't available for your account right now.
+- If Bread says **Over the deposit cap**, see *What is the Partner Mainnet deposit limit?*

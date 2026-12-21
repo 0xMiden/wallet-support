@@ -33,11 +33,11 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
 1. Tap **Send**. Under **Send to**, paste your MetaMask address, or pick it from **Recent** or **Address Book**.
 
-   ![Bread's Send to page, with Paste, Address Book, Scan QR code and the Recent list](M15-send-out-send-to.png)
+   ![Bread's Send to page, with Paste, Address Book, the QR code button and the Recent list](M15-send-out-send-to.png)
 
-2. Under **Network**, which reads **Select network** until you choose one, tap it and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. The list also shows **Polygon** and **Robinhood Chain**, which Circle's route doesn't serve. Then tap **Continue**.
+2. Tap the network button under the address, which reads **Select network** until you choose one, and choose where you want to receive the funds: **Ethereum**, **Base**, **Arbitrum One** or **Arc**. The list also shows **Polygon** and **Robinhood Chain**, which Circle's route doesn't serve. Then tap **Continue**.
 
-   ![Bread's Send to page, with a saved MetaMask contact and Network set to Ethereum](M15a-send-out-network.png)
+   ![Bread's Send to page, with a saved MetaMask contact and Ethereum chosen as the network](M15a-send-out-network.png)
 
    ![Bread's Select network list, with Ethereum, Base, Arbitrum One, Arc, Polygon and Robinhood Chain](M15b-send-out-select-network.png)
 
@@ -61,9 +61,9 @@ These steps send USDCX from Bread to your MetaMask wallet. It arrives in MetaMas
 
    ![Bread's Generating Transaction page, with its progress steps and the Hide button](M16b-send-out-generating.png)
 
-8. When **Burn submitted** appears, tap **View in Activities** to follow the transfer.
+8. When Bread is done, tap **View in Activities** to follow the transfer.
 
-   ![Bread's Burn submitted page, with the Done and View in Activities buttons](M17-send-out-burn-submitted.png)
+   ![Bread's You bridged page, with the amount, its Status and details, and the Done and View in Activities buttons](M17-send-out-burn-submitted.png)
 
 9. In **Activity**, tap the transfer to open it. When its **Status** reads **Confirmed**, Circle reports the withdrawal as confirmed. When Circle also reports the payout transaction, **Receiving Tx** links to it. If it shows **Payout failed**, or the USDC doesn't arrive while it shows **Burn confirmed** or, after two hours, **Payout delayed**, see [*My USDC or USDCX bridge transfer hasn't arrived. Who can help?*](#common-issues-and-support/my-usdc-or-usdcx-bridge-transfer-has-not-arrived)
 

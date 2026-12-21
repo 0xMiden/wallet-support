@@ -11,6 +11,13 @@
  * falls back to something it can verify — never to a guess, and never to an
  * article that does not belong to the subcategory in the hash.
  *
+ * The article id is the stable part of an address. An article keeps its id when
+ * it moves to another subcategory, so an address written before the move still
+ * names it: #old-subcategory/article opens the article where it lives now, and
+ * the route is marked as moved so the page can correct the address in place.
+ * That holds even when the old subcategory no longer exists. Only a published
+ * id has to stay the same, and content.test.ts lists them.
+ *
  * A hash that is not a route at all returns null, meaning "leave the page
  * where it is". The page also uses in-document anchors — the skip link targets
  * #help-center-content — and treating those as an unknown category used to
@@ -31,11 +38,20 @@
 export type HelpCenterRoute =
   | { readonly view: 'home' }
   | { readonly view: 'category'; readonly categoryId: string; readonly articleId?: string }
+  | {
+      readonly view: 'category';
+      readonly categoryId: string;
+      readonly articleId: string;
+      /** The hash named the article under a subcategory it is no longer in. */
+      readonly moved: true;
+    }
   | { readonly view: 'glossary'; readonly entryId?: string };
 
 export interface HelpCenterRouteLookups {
   hasCategory(categoryId: string): boolean;
   hasArticle(categoryId: string, articleId: string): boolean;
+  /** The subcategory a published article is in now, or undefined for an unknown id. */
+  subcategoryOfArticle(articleId: string): string | undefined;
   hasGlossaryEntry(entryId: string): boolean;
 }
 
@@ -55,7 +71,13 @@ export function parseRoute(hash: string, lookups: HelpCenterRouteLookups): HelpC
     return lookups.hasGlossaryEntry(entryId) ? { view: 'glossary', entryId } : glossary;
   }
 
-  if (!lookups.hasCategory(categoryPart)) return null;
+  const isCategory = lookups.hasCategory(categoryPart);
+  if (articlePart && !(isCategory && lookups.hasArticle(categoryPart, articlePart))) {
+    const current = lookups.subcategoryOfArticle(articlePart);
+    if (current !== undefined) return { view: 'category', categoryId: current, articleId: articlePart, moved: true };
+  }
+
+  if (!isCategory) return null;
   if (!articlePart) return { view: 'category', categoryId: categoryPart };
 
   return lookups.hasArticle(categoryPart, articlePart)

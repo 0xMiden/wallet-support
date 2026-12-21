@@ -58,13 +58,13 @@ The Partner Mainnet cap is $1,232.462 for the total wallet balance after a depos
 
 You add funds to Bread by bridging them from your MetaMask wallet. MetaMask needs the tokens you want to bring in, plus enough to pay that network's fee: ETH on Ethereum, Base, Arbitrum One or Robinhood Chain, POL on Polygon, or USDC on Arc.
 
-1. Tap **Receive**, then **Cross-chain**.
+1. Tap **Receive**, then **Cross-chain**. If you turned on **Deposit without connecting a wallet** in **Advanced Settings**, Bread opens a different page instead; turn that setting off to follow these steps, or see [*How do I add funds without connecting a wallet?*](#moving-across-chains/how-do-i-add-funds-without-connecting-a-wallet)
 
    ![Bread's Receive page, with the Share and Cross-chain options](M05-fund-receive.png)
 
-2. On **Connect your wallet**, tap **Connect wallet**, then choose **MetaMask**.
+2. On the **Bridge in** page, tap **Connect wallet**, then choose **MetaMask**.
 
-   ![Bread's Bridge in page, with Connect your wallet and the Connect wallet button](M05a-fund-connect-your-wallet.png)
+   ![Bread's Bridge in page, with the Bring your crypto to Miden banner and the Connect wallet button](M05a-fund-connect-your-wallet.png)
 
    ![Bread's Bridge in page, with the Connect wallet list open and MetaMask in it](M05b-fund-wallet-list.png)
 
